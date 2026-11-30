@@ -27,3 +27,7 @@ Thumbs.db
 
 # Keep the original proposal on this machine only.
 /FYP Proposal Alex Hospital Visitor and Pass Management System with Blockchain Technology.pdf
+
+# Move compilation outputs; the versioned Move.lock pins source dependencies.
+/Implementation/move/**/build/
+/Implementation/move/**/Pub.*.toml

@@ -133,3 +133,7 @@ node Implementation/scripts/manual-demo.mjs start --no-migrate --runtime-root 'C
 ```
 
 This switch does not merge main or include the in-progress Blockchain/WhatsApp branches. Account acceptance steps are in [MANUAL_ADMIN](MANUAL_ADMIN.md#current-account-flow-2026-11-30).
+
+## Blockchain source increment (2026-11-30)
+
+This branch adds V13, not yet executed. Deliberately starting this backend with Flyway enabled applies V13 to the dedicated native database even when capture is disabled; review/backup first. Optional --blockchain-config C:/PRIVATE_DIRECTORY/blockchain-capture.json enables public-coordinate Testnet capture only. Omission preserves disabled mode; no worker or wallet is started/read by the launcher. See [MANUAL_BLOCKCHAIN](MANUAL_BLOCKCHAIN.md) for project signer, separate worker, least-privilege grants and manual acceptance. No application/database/service change was performed during source delivery.

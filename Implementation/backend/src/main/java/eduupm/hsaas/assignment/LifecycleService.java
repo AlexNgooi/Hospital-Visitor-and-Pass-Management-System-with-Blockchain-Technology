@@ -307,7 +307,7 @@ public final class LifecycleService {
     }
     private void event(String type,String card,String assignment,Long registration,Long actor,String previous,String state,Long oldVersion,Long version,String reason,Instant now) {
         String event=audit.append(LocalAuditPort.Action.valueOf(type),"CARD",card,actor,new LocalAuditPort.Snapshot(previous,state,oldVersion,version,
-                (assignment!=null && store.assignment(assignment,false).origin().equals("MANUAL")) || store.card(card,false).origin().equals("SYNTHETIC")?"SYNTHETIC_MANUAL":"SIMULATED"));
+                (assignment!=null && store.assignment(assignment,false).origin().equals("MANUAL")) || store.card(card,false).origin().equals("SYNTHETIC")?"SYNTHETIC_MANUAL":"SIMULATED"),assignment);
         store.jdbc.update("INSERT INTO lifecycle_events(id,assignment_id,card_id,registration_id,event_type,actor_id,occurred_at,reason_code,commitment_event_id) VALUES(?,?,?,?,?,?,?,?,?)",
                 uuid(),assignment,card,registration,type,actor,DatabaseTime.sql(now),reason,event);
     }

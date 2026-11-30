@@ -9,3 +9,7 @@
 - **Outputs**: typed safe ports joined to the caller's transaction. No PII payload extension, external audit jobs or provider calls.
 - **Verification**: backend Maven verify; encoding vectors, old HMAC versions, same-key concurrency and JDBC/JPA rollback are tested on temporary MySQL.
 - **Review**: current authorization precedes replay. Recheck after domain locks; full rollback/retry on insertion races. Retention expiry never authorizes a second business command. Hashing secrets remain backend-only.
+
+## 2026-11-30 explicitly authorized Blockchain capture
+
+Older local-only/no-outbox statements above are superseded only for the finite Blockchain allowlist. LocalAuditPort calls BlockchainCapture in the same transaction; its assignment overload keeps one eventId for both views. Disabled mode still inserts no external work. No generic/PII snapshot extension, RPC or WhatsApp behavior is introduced. See blockchain/CONTEXT.md and MANUAL_BLOCKCHAIN.

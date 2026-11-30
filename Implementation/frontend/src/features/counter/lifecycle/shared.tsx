@@ -4,7 +4,7 @@ import type { History } from "./contracts";
 
 /** Manual custody confirmation remains explicitly synthetic and never claims a live hospital or reader integration. */
 export function SimulationNotice() {
-  return <aside className="lc-mode"><strong>MANUAL · synthetic demonstration data</strong><span>Confirm card custody in this demonstration. Local audit only · WhatsApp NOT_ENABLED · Blockchain NOT_ENABLED · No live hospital or reader claim.</span></aside>;
+  return <aside className="lc-mode"><strong>MANUAL · synthetic demonstration data</strong><span>Confirm card custody in this demonstration. Local audit records · WhatsApp NOT_ENABLED · Blockchain proofs do not confirm physical custody · No live hospital or reader claim.</span></aside>;
 }
 export function LifecycleHistory({ items }: { items: History | null }) {
   if (!items) return null;

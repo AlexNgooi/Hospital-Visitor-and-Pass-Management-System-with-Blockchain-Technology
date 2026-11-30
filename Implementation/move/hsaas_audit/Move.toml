@@ -1,0 +1,6 @@
+[package]
+name = "hsaas_audit"
+edition = "2024"
+
+[addresses]
+hsaas_audit = "0x0"

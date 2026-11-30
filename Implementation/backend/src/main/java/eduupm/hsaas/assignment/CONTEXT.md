@@ -43,3 +43,7 @@ ADMIN GET /api/admin/cards now accepts bounded search/category/destination/statu
 ## 2026-11-17 unbound physical stock
 
 V11/new manual enrollment removes required physical destination binding. New issue inherits and atomically snapshots every active registered destination in assignment_destinations, ignoring old physical bindings. Legacy assignment snapshots remain unchanged and readable. ManualInput preserves old shape/HMAC v2 replay and uses v3 encodings for destination-free enrollment/issue bodies. All old transaction, authority, category cardinality, UNKNOWN and partial-return rules remain. Existing inactive references do not prevent return/lost/history. Migration/SQL/business checks NOT_RUN.
+
+## 2026-11-30 Blockchain linkage
+
+Manual and historical lifecycle owners pass assignment context into the single existing audit append without changing authority, transitions or idempotent replay. Enabled finite capture shares eventId/outer transaction; disabled mode queues nothing. Issue/return staff remain independent; LOST is not actual return. No WhatsApp change.

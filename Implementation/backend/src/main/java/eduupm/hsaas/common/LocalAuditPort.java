@@ -17,9 +17,17 @@ public class LocalAuditPort {
     private final Clock clock;
     public LocalAuditPort(JdbcTemplate jdbc,JsonMapper json,Clock clock) { this.jdbc=jdbc; this.json=json; this.clock=clock; }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private eduupm.hsaas.blockchain.BlockchainCapture blockchain;
+
     /** No form data, credentials, MRN, or free notes are accepted by this structural whitelist. */
     @Transactional(propagation=Propagation.MANDATORY)
     public String append(Action action,String targetKind,String targetId,Long actorId,Snapshot snapshot) {
+        return append(action,targetKind,targetId,actorId,snapshot,null);
+    }
+    /** Lifecycle evidence uses the same event ID as the system audit and joins the outer domain transaction. */
+    @Transactional(propagation=Propagation.MANDATORY)
+    public String append(Action action,String targetKind,String targetId,Long actorId,Snapshot snapshot,String assignment) {
         // M05/M06 targets remain generated identifiers; a label, contact value or setting body cannot become an audit target.
         if(!Set.of("USER","COUNTER","REGISTRATION","CATEGORY","DESTINATION","BOOTSTRAP",
                 "CARD","ASSIGNMENT","SCAN","SETTING","REPORT_EXPORT").contains(targetKind)
@@ -31,6 +39,7 @@ public class LocalAuditPort {
         String id=UUID.randomUUID().toString();
         jdbc.update("INSERT INTO audit_events(event_id,action,target_ref,actor_id,snapshot_version,safe_snapshot,occurred_at) VALUES(?,?,?,?,1,?,?)",
                 id,action.name(),targetKind+":"+targetId,actorId,json.writeValueAsString(snapshot),DatabaseTime.sql(clock.instant()));
+        if(blockchain!=null)blockchain.append(id,action.name(),targetKind,targetId,actorId,assignment);
         return id;
     }
     /** Restricts values as well as field names, preventing a nominal status field from carrying PII. */

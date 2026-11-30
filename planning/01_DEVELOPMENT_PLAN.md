@@ -16,7 +16,7 @@
 | 库存、单/多 pass、部分归还、可选期限、报表 | 手动办理，不以 reader/scan job 为前置 |
 | MRN | MOCK/SYNTHETIC，命中不替代职员人工核实；live 医院接口待批准 |
 | 通知 | disabled；将来若明确启用，保留单条组合详情与 UNKNOWN 不盲重发规则 |
-| Sui | disabled；未来本机 worker/CLI + 远程 Testnet，见 [接入计划](SUI_TESTNET.md) |
+| Sui | 本分支已实现本机 worker/CLI + 远程 Testnet，默认 disabled、未发布，见 [接入计划](SUI_TESTNET.md) |
 | 实体读卡器 | 已退出当前办理流程；已有历史证据兼容读取，不重新启动旧 reader 模块 |
 | 云端托管 | 非当前运行前置，另有需要时再选择和验证 |
 

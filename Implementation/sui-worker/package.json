@@ -1,0 +1,25 @@
+{
+  "dependencies": {
+    "@mysten/sui": "3.0.1",
+    "mysql2": "3.24.6"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  },
+  "name": "hsaas-sui-worker",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.19.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js",
+    "wallet:create": "node dist/wallet.js",
+    "deployment:inspect": "node dist/inspect.js"
+  }
+}
