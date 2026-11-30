@@ -117,3 +117,19 @@ The `codex/admin-management-redesign` worktree requires the new V10 staff-onboar
 ## 2026-11-17 current admin worktree runtime
 
 After explicit user authorization, V11 was applied to hsaas_manual_native and the latest codex/admin-management-redesign worktree started with the existing runtime-root in place. Entry remains http://127.0.0.1:15417/login. Existing registrations/cards/loans and original keys are retained; no initialize/reseed/restore or MySQL restart. The source worktree and runtime directory remain separate, with no private configuration copied. The launcher's mysqldump invocation was corrected to omit mysql-only connect-timeout; its post-switch backup completed. [Current migration, process and startup verification](MANUAL_DESTINATIONS.md) supersedes earlier branch-prerequisite NOT_RUN statements for this dedicated native runtime only. Browser/business acceptance remains NOT_RUN.
+
+## 2026-11-30 current administrator-password runtime
+
+After explicit user authorization, the application now runs administrator-set-password code b336dfa from C:/Users/alexy/Documents/FYP Dev-admin-set-password, not the main checkout. Runtime configuration/data/keys remain at C:/Users/alexy/Documents/FYP Dev/Implementation in place. Pre/post schema checks report V12; startup explicitly disables Flyway. No initialize/seed/restore or MySQL restart occurred. Notification and blockchain remain disabled.
+
+Entry: http://127.0.0.1:15417/login. Startup/source readiness passed; real browser/login/create/reset/business checks remain user-run / NOT_RUN. Refresh an old browser page to load the new account form.
+
+From the new source worktree, stop or resume only when needed; do not start a second running instance:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/Documents/FYP Dev-admin-set-password'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --no-migrate --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+```
+
+This switch does not merge main or include the in-progress Blockchain/WhatsApp branches. Account acceptance steps are in [MANUAL_ADMIN](MANUAL_ADMIN.md#current-account-flow-2026-11-30).
