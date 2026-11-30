@@ -1,0 +1,8 @@
+# HSAAS native Testnet worker
+
+Build with Node 24+ / pnpm 11.19.0: `pnpm install --frozen-lockfile`, then `pnpm run check` and `pnpm run build`.
+Dependencies are pinned to `@mysten/sui` 3.0.1 and mysql2 3.24.6 in the lockfile; the official gRPC client is used, with no legacy JSON-RPC adapter.
+
+Default is disabled. Building does not start a worker. Operator configuration, dedicated wallet, V13 rollout, least-privilege database grants, exact command invocation, recovery and user acceptance are in [MANUAL_BLOCKCHAIN](../docs/runbooks/MANUAL_BLOCKCHAIN.md).
+
+The checked-in `.env.example` is documentation only; this process never auto-loads a repository `.env`. Backend and worker secrets stay separate. `start --once` claims at most one event; `start --watch` runs until Ctrl+C. `--replay-signed=EVENT_UUID` is an explicit single-event recovery command and never rebuilds or signs a replacement transaction.

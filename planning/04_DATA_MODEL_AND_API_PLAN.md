@@ -259,3 +259,9 @@ Current auth retains staffAccessEnabled as a derived capability: active AND COUN
 ## 2026-11-30 administrator-set credentials (supersedes onboarding)
 
 CreateStaff 使用 login/fullName/role/password/confirmPassword；返回 Saved，不返回凭据。EditStaff 的 password/confirmPassword 同时省略即保留 hash，否则完整验证、替换 hash、清除旧 onboarding hold；沿既有账户锁/version/security_epoch 事务撤销旧会话并记录 PASSWORD_CHANGED。密码至少12字符且最多72 UTF-8字节，不trim/normalize。Staff 返回 passwordRequired 仅标识旧待初始化账号，Me 不再返回 passwordChangeRequired。移除邮件 readiness/resend、初次自助改密和 SMTP 依赖/配置；旧 V10/V12 列及历史邮件审计保留，旧待初始化账号在管理员重设前禁止认证，不自动数据迁移。当前来源与用户验收入口见 MANUAL_ADMIN 和 admin-management.openapi.json。
+
+## 2026-11-30 Blockchain source increment
+
+This branch owns forward-only V13 after verified V12; V14 is reserved for the independent WhatsApp chat. V13 is NOT_RUN. Earlier future-only descriptions above are superseded for Blockchain source; notification contracts remain unchanged. blockchain_identities, blockchain_outbox and blockchain_worker_evidence implement finite same-transaction capture, private nonce/canonical evidence, lease fencing, pre-submit signed bytes/digest, separate verification and known-failure recovery. No historical enqueue. System/pass views share the existing audit eventId. Password/hash/PII fields are never selected. Only random event/actor IDs and a deployment-bound commitment reach Testnet.
+
+Actual protocol, allowlist/encoding, state transitions and user-run rollout: [MANUAL_BLOCKCHAIN](../Implementation/docs/runbooks/MANUAL_BLOCKCHAIN.md). HTTP wire: [blockchain.openapi.json](../Implementation/docs/api/blockchain.openapi.json). Default disabled; no migration/publication/transaction/application/SQL/browser/business/concurrency acceptance executed. Applied migrations and historical evidence are unchanged.

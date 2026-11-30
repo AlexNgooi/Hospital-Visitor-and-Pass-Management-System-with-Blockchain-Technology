@@ -9,6 +9,6 @@
 | 报表/CSV/时间 | 03 / 04 | administration/reporting、脱敏、计数口径、UTC/MYT |
 | 本机运行/备份/恢复 | 11 / MANUAL_NATIVE | scripts、infra模板、独立schema/account及持久keys |
 | SQL测试环境 | backend/LOCAL_TESTING | testing/LocalMysql、动态测试配置；只触达自建随机测试库 |
-| 后续Sui | SUI_TESTNET / 02 / 04 | 本机worker、Move、outbox/验证协议、UI实际能力状态 |
+| Sui证明与恢复 | SUI_TESTNET / 02 / 04 | 本机worker、Move、outbox/验证协议、UI实际能力状态 |
 
 上表简写均为本目录对应编号文件；运行说明在Implementation/docs/runbooks。详细职责见 [09](09_FOLDER_STRUCTURE.md)，根 [AGENTS](../AGENTS.md) 只路由与列操作边界。

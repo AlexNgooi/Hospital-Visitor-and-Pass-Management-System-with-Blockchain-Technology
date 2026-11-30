@@ -6,6 +6,7 @@ import { auditSchema, usersSchema } from "./contracts";
 import { LoadNotice } from "./data";
 import { useRemote } from "./hooks";
 import { AdminFilterDialog } from "./filter-dialog";
+import { BlockchainProof } from "./blockchain-proof";
 import { reportQuery } from "./report-query";
 
 const actions: Record<string, string> = {
@@ -36,7 +37,7 @@ export function AuditPage() {
       {close => <AuditFilters query={query} users={users.data ?? []} disabled={users.busy || Boolean(users.error)} onCancel={close} onApply={next => { setQuery(next); close(); }} />}
     </AdminFilterDialog>
   </div></header>
-    <div className="admin-local-notice"><ShieldCheck size={18} aria-hidden="true" /><strong>Local audit records</strong><span>Blockchain is not enabled.</span></div>
+    <div className="admin-local-notice"><ShieldCheck size={18} aria-hidden="true" /><strong>Local audit records</strong><span>Selected events can have a Testnet proof. Open an event to inspect its actual status.</span></div>
     <p className="admin-applied-summary">{applied.get("from")} — {applied.get("to")} · MYT · {actor ? users.data?.find(user => user.id === actor)?.fullName ?? `Staff ID ${actor}` : "All staff / system"} · {action ? actions[action] ?? action : "All actions"} · {module ? modules[module] : "All modules"}</p>
     <LoadNotice busy={users.busy} error={users.error} reload={users.reload} /><AuditResults key={query} query={query} users={users.data ?? []} />
   </div>;
@@ -61,6 +62,7 @@ function AuditResults({ query, users }: { query: string; users: { id: string; fu
       <h3>{event ? actions[event.action] ?? event.action : change!.kind}</h3><dl><dt>Date / time (MYT)</dt><dd>{formatMyt((event ?? change)!.occurredAt)}</dd><dt>Staff</dt><dd>{actor((event ?? change)!.actorId)}</dd><dt>Record</dt><dd>{event?.target ?? change?.target}</dd></dl>
       {event && <dl>{Object.entries(snapshot).map(([key, value]) => <div key={key}><dt>{fields[key]}</dt><dd>{display(value)}</dd></div>)}</dl>}
       {change && <><div className="admin-table-scroll" role="region" aria-label="Before and after comparison" tabIndex={0}><table><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>{keys.map(key => <tr key={key}><td>{fields[key]}</td><td>{display(before[key])}</td><td>{display(after[key])}</td></tr>)}</tbody></table></div><p className="muted">Version {change.previousVersion ?? "New"} → {change.version}</p></>}
+      {event && <BlockchainProof key={event.id} eventId={event.id} users={users} />}
       <p className="muted">Recorded automatically · {event?.id ?? change?.id}</p>
     </section>}
     </div><div className="admin-actions admin-list-pagination"><Button variant="secondary" disabled={page === 0 || data.busy} onClick={() => { setSelected(null); setPage(value => value - 1); }}>Previous</Button><Button variant="secondary" disabled={page >= 1000 || data.busy || !(tab === "events" ? data.data.moreEvents : data.data.moreHistory)} onClick={() => { setSelected(null); setPage(value => value + 1); }}>Next</Button><Button variant="secondary" disabled={data.busy} onClick={() => { setSelected(null); data.reload(); }}>Refresh</Button></div>

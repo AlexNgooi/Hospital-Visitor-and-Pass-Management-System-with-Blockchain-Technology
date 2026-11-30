@@ -19,12 +19,9 @@ public class FoundationController {
     /** Bootstrap does not publish counter scope, staff accounts, form fields, or fake task states. */
     @GetMapping({"/api/public/config/registration","/api/admin/integrations"})
     public Capabilities capabilities() {
-        return new Capabilities(1,properties.environment(),properties.readerMode(),properties.mrnMode(),"NOT_ENABLED","NOT_ENABLED","LOCAL_ONLY");
+        return new Capabilities(1,properties.environment(),properties.readerMode(),properties.mrnMode(),"NOT_ENABLED",properties.blockchainMode().equals("testnet")?"TESTNET_CONFIGURED":"NOT_ENABLED",properties.blockchainMode().equals("testnet")?"LOCAL_WITH_TESTNET_PROOFS":"LOCAL_ONLY");
     }
 
-    /** Disabled writes do not create provider or blockchain jobs. */
-    @PostMapping({"/api/admin/blockchain-proofs/{id}/verify","/api/admin/blockchain-proofs/{id}/retry"})
-    public void disabled() { throw new ApiFailure(409,"INTEGRATION_DISABLED","Integration is not enabled."); }
     /** Derived states describe configured capabilities, not successful external delivery. */
     public record Capabilities(int schemaVersion,String environment,String readerMode,String mrnMode,
             String notificationStatus,String blockchainStatus,String auditStatus) { }

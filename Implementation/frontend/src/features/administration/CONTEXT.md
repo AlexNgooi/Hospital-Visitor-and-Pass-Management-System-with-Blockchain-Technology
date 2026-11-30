@@ -49,3 +49,7 @@ Staff management exposes one Active/Inactive account status with explicit sign-i
 ## 2026-11-30 administrator-set passwords (supersedes onboarding above)
 
 Create account uses administrator-entered password and confirmation, with paste/show-hide and no email dependency. Edit may reset a password with confirmation/session revocation; omission preserves it. Legacy pending accounts show Admin must set password. Secrets stay only in the mounted form/request and inputs clear on submission/dismissal. Initial-password page, mail readiness/delivery/resend UI and session restriction field are removed. Existing audit records remain readable.
+
+## 2026-11-30 Blockchain proof details
+
+Event details mount a key-scoped, strictly validated proof panel with persisted submission/verification/deployment state, issuedBy/returnedBy projections, manual Refresh and explicit asynchronous Verify/eligible Retry. UNKNOWN cannot obtain a fresh signature. Errors retain recovery and stale/unauthorized handling. Configured Testnet is distinct from confirmation. No shell/generated/foundation/WhatsApp contract is changed. Build/lint do not constitute browser/business acceptance.

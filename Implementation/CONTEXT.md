@@ -6,3 +6,5 @@
 验证：必要frontend build/lint、backend skip-tests package、脚本语法及文档检查。实际应用、数据库、浏览器/业务和恢复由用户手动运行。
 运行入口：docs/runbooks/MANUAL_NATIVE.md；业务手测：MANUAL_R01_R03.md；隔离SQL测试：backend/LOCAL_TESTING.md。
 边界：不自动merge main/push/部署/执行迁移；本机demo与随机测试库隔离，不访问原hsaas_db。链和通知默认disabled，不自动启动后续模块。
+
+2026-11-30 Blockchain source is implemented on its isolated branch, with V13 unexecuted and all integration activity disabled by default. The native worker/Move and ADMIN proof contracts are described in docs/runbooks/MANUAL_BLOCKCHAIN.md. No WhatsApp scope or running process is changed.

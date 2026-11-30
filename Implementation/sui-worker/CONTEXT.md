@@ -1,0 +1,7 @@
+# Native Sui worker
+
+Input: V13 queue/evidence view and explicitly supplied private operator configuration; implementation contract is planning/SUI_TESTNET.md.
+Responsibility: one short MySQL lease, lock-free remote Testnet binding/receipt/digest reads, durable signed bytes before submission, fenced state updates and deliberate identical-transaction replay after reconciliation.
+Output: persisted status/error/checkpoint/verification only. No raw SDK/database error, secret, canonical snapshot or signing payload is logged. No visitor/account table SELECT grant is needed.
+Checks: pnpm install --frozen-lockfile; pnpm run check; pnpm run build. These do not run the worker. Runtime/database/wallet/live acceptance is operator-run / NOT_RUN.
+Boundary: default disabled; no automatic .env/key discovery, no containers/nodes/Mainnet, no personal Slush key, no WhatsApp. Project keys are created only by an explicit local wallet:create command and must be outside the checkout.

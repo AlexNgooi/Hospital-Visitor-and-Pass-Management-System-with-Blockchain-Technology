@@ -1,0 +1,380 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HSAAS Blockchain proof increment",
+    "version": "2026-11-30",
+    "description": "V13 source contract. Default disabled; no historical backfill. Supplements the frozen foundation and current admin contracts. ADMIN never inherits staff authority. Writes enqueue database work only; native worker performs remote Testnet I/O separately."
+  },
+  "paths": {
+    "/api/admin/blockchain-proofs/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read a local event proof and optional issue/actual-return projection",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted proof projection or accepted asynchronous request; not a live RPC success claim.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proof"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event identifier"
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "403": {
+            "description": "Current ADMIN authority / CSRF required"
+          },
+          "404": {
+            "description": "No local audit event"
+          },
+          "409": {
+            "description": "INTEGRATION_DISABLED, NO_LOCAL_PROOF, PROOF_BUSY or PROOF_RECONCILIATION_REQUIRED"
+          }
+        }
+      }
+    },
+    "/api/admin/blockchain-proofs/{id}/verify": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Queue read-only evidence and chain verification",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted proof projection or accepted asynchronous request; not a live RPC success claim.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proof"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event identifier"
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "403": {
+            "description": "Current ADMIN authority / CSRF required"
+          },
+          "404": {
+            "description": "No local audit event"
+          },
+          "409": {
+            "description": "INTEGRATION_DISABLED, NO_LOCAL_PROOF, PROOF_BUSY or PROOF_RECONCILIATION_REQUIRED"
+          }
+        }
+      }
+    },
+    "/api/admin/blockchain-proofs/{id}/retry": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Retry an unsigned or definitively failed event; never reset UNKNOWN",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted proof projection or accepted asynchronous request; not a live RPC success claim.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proof"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event identifier"
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "403": {
+            "description": "Current ADMIN authority / CSRF required"
+          },
+          "404": {
+            "description": "No local audit event"
+          },
+          "409": {
+            "description": "INTEGRATION_DISABLED, NO_LOCAL_PROOF, PROOF_BUSY or PROOF_RECONCILIATION_REQUIRED"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "HSAAS_SESSION"
+      },
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN"
+      }
+    },
+    "schemas": {
+      "Proof": {
+        "type": "object",
+        "required": [
+          "submittedDigest",
+          "confirmedDigest",
+          "checkpoint",
+          "error",
+          "chainIdentifier",
+          "packageId",
+          "registryId",
+          "payloadHash",
+          "enabled",
+          "retryAllowed",
+          "network",
+          "status",
+          "verificationStatus",
+          "checkedAt",
+          "attempts",
+          "passTransaction"
+        ],
+        "properties": {
+          "submittedDigest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmedDigest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkpoint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chainIdentifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "packageId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registryId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payloadHash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "retryAllowed": {
+            "type": "boolean"
+          },
+          "network": {
+            "const": "testnet"
+          },
+          "status": {
+            "enum": [
+              "LOCAL_ONLY",
+              "PENDING",
+              "RETRY",
+              "SUBMITTING",
+              "UNKNOWN",
+              "CONFIRMED",
+              "FAILED",
+              "MISMATCH"
+            ]
+          },
+          "verificationStatus": {
+            "enum": [
+              "NOT_CHECKED",
+              "QUEUED",
+              "VERIFIED",
+              "LOCAL_MISMATCH",
+              "CHAIN_MISMATCH",
+              "RPC_UNAVAILABLE",
+              "MISSING_ON_CHAIN"
+            ]
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passTransaction": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "assignmentId",
+                  "passReference",
+                  "cardId",
+                  "registrationId",
+                  "issuedBy",
+                  "operationOrigin",
+                  "environment",
+                  "issuedAt",
+                  "dueAt",
+                  "returnedAt",
+                  "returnedBy",
+                  "eventType"
+                ],
+                "properties": {
+                  "assignmentId": {
+                    "type": "string"
+                  },
+                  "passReference": {
+                    "type": "string"
+                  },
+                  "cardId": {
+                    "type": "string"
+                  },
+                  "registrationId": {
+                    "type": "string"
+                  },
+                  "issuedBy": {
+                    "type": "string"
+                  },
+                  "operationOrigin": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "string"
+                  },
+                  "issuedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "dueAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "returnedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "returnedBy": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "eventType": {
+                    "enum": [
+                      "ISSUED",
+                      "RETURNED"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "BlockchainCapabilities": {
+        "type": "object",
+        "properties": {
+          "blockchainStatus": {
+            "enum": [
+              "NOT_ENABLED",
+              "TESTNET_CONFIGURED"
+            ]
+          },
+          "auditStatus": {
+            "enum": [
+              "LOCAL_ONLY",
+              "LOCAL_WITH_TESTNET_PROOFS"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

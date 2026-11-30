@@ -14,7 +14,7 @@
 | Implementation/frontend/tests/ | 组件/API/proxy等测试；历史容器E2E启动器已退役，业务浏览器手测使用实际应用 |
 | Implementation/docs/runbooks/ | 当前native运行与R01–R03业务手测指南 |
 | Implementation/docs/evidence/ | 历史交付/检查收据；原PASS仅属于当时版本 |
-| Implementation/sui-worker/ / move/ | 后续链集成保留位置，不代表当前实现 |
+| Implementation/sui-worker/ / move/ | 本分支已实现 Testnet worker/Move；默认 disabled、未发布，V13未执行 |
 | Implementation/tmp/ | 忽略的运行日志、control、keys和私有备份 |
 | output/ | 既有导出原型/材料，非当前代码或运行指南 |
 

@@ -9,7 +9,7 @@
 | MySQL | 本机专用演示库保存业务、会话、grant、幂等/审计；Flyway V1–V9，Hibernate validate |
 | MRN adapter | 服务端 MOCK/SYNTHETIC，患者最少字段、proof/context/expiry绑定；live 待获批 |
 | 通知 adapter | disabled，不创建发送任务，不把未启用显示为已发送 |
-| sui-worker / Move | 后续本机 Node/官方 SDK 与 CLI，对接远程 Testnet；当前未实施/发布，见 [计划](SUI_TESTNET.md) |
+| sui-worker / Move | 本分支实现本机 Node/官方 SDK 3.0.1 与 CLI，对接远程 Testnet；默认 disabled、未发布，见 [计划](SUI_TESTNET.md) |
 | reader-agent | 已退出当前手动办理路径；不为新 manual 命令制造扫描证据 |
 
 ## 安全与会话
@@ -39,3 +39,9 @@ Node/Vite、Java 后端、MySQL 均使用本机进程。启动/备份/停止见 
 SQL 测试以受限 test runner 创建随机测试库；故障场景仅断开测试 fixture 自己的 loopback 代理连接，不暂停 MySQL 或影响其他库。应用不读测试凭据，测试不读应用 .env。
 
 通知/上链将来启用时采用同事务 durable outbox；worker 领取短 lease 后释放数据库锁再调用外部接口。未知链提交先对账，eventId 去重；历史本地事件不自动补发。证明重算 canonical snapshot/nonce并核对实际链绑定；本地缺证据、RPC故障与 mismatch 分开。PII 不上链，Sui Testnet 不作为永久保存业务记录的数据库。
+
+## 2026-11-30 native Blockchain implementation
+
+LocalAuditPort calls finite capture in the outer domain transaction only when explicitly configured for Testnet. Lifecycle supplies assignment context to the same audit event. Backend never reads a signer or calls RPC. Native worker owns one 45-second fenced lease and releases row locks before gRPC/signing/submission. Durable signed bytes/digest precede submission; UNKNOWN first reconciles receipt/digest and only deliberate original-transaction replay is available. Live genesis/package/registry/type/publisher and recomputed local evidence must match. V13's narrow worker evidence view requires no form/account-credential SELECT grant.
+
+Native --blockchain-config admits only explicitly selected public deployment coordinates, preserving child-environment isolation and disabled defaults. Worker configuration/key remain separate outside Git. WhatsApp is unchanged. [MANUAL_BLOCKCHAIN](../Implementation/docs/runbooks/MANUAL_BLOCKCHAIN.md) owns rollout and limitations.

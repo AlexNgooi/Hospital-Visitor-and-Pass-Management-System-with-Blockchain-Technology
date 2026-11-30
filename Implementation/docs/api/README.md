@@ -41,3 +41,7 @@ The current [administrator contract](admin-management.openapi.json) includes acc
 ## 2026-11-30 administrator-set credentials
 
 The incremental admin OpenAPI now describes password/confirmPassword creation, optional versioned password replacement, passwordRequired for legacy pending accounts, and CurrentMe without the first-login field. Staff-email readiness, initial-email resend and initial self-change routes are removed. The frozen foundation mirror/generated declarations and historical evidence remain unchanged. See MANUAL_ADMIN for current rollout and user-run checks.
+
+## 2026-11-30 Blockchain increment
+
+[blockchain.openapi.json](blockchain.openapi.json) owns the V13 ADMIN proof read/verify/retry contract and configured capability values. Frontend uses feature-local runtime schemas; frozen foundation/generated contracts remain unchanged. Writes enqueue database work only; native worker owns remote Testnet I/O. [MANUAL_BLOCKCHAIN](../runbooks/MANUAL_BLOCKCHAIN.md) records encoding, reconciliation, disabled defaults and NOT_RUN runtime checks.

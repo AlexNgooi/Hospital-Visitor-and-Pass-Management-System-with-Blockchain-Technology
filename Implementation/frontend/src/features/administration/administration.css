@@ -52,3 +52,7 @@
 @media (max-width: 650px) { .admin-account-facts { grid-template-columns: 1fr; gap: 16px; } }
 @media (max-width: 1000px) { .admin-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } .admin-inline-form { grid-template-columns: 1fr; } }
 @media (max-width: 650px) { .admin-card { padding: 16px; } .admin-two-col, .admin-metrics { grid-template-columns: 1fr; } .admin-capabilities { grid-template-columns: 1fr; gap: 6px; } .admin-capabilities dd { margin-bottom: 12px; } }
+
+/* Long public deployment identifiers wrap inside the existing audit detail scroll region. */
+.admin-proof { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px; min-width: 0; }
+.admin-proof-id { overflow-wrap: anywhere; }

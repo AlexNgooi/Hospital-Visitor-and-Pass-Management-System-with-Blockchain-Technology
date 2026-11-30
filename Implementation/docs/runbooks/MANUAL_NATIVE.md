@@ -117,3 +117,7 @@ The `codex/admin-management-redesign` worktree requires the new V10 staff-onboar
 ## 2026-11-17 current admin worktree runtime
 
 After explicit user authorization, V11 was applied to hsaas_manual_native and the latest codex/admin-management-redesign worktree started with the existing runtime-root in place. Entry remains http://127.0.0.1:15417/login. Existing registrations/cards/loans and original keys are retained; no initialize/reseed/restore or MySQL restart. The source worktree and runtime directory remain separate, with no private configuration copied. The launcher's mysqldump invocation was corrected to omit mysql-only connect-timeout; its post-switch backup completed. [Current migration, process and startup verification](MANUAL_DESTINATIONS.md) supersedes earlier branch-prerequisite NOT_RUN statements for this dedicated native runtime only. Browser/business acceptance remains NOT_RUN.
+
+## Blockchain source increment (2026-11-30)
+
+This branch adds V13, not yet executed. Deliberately starting this backend with Flyway enabled applies V13 to the dedicated native database even when capture is disabled; review/backup first. Optional --blockchain-config C:/PRIVATE_DIRECTORY/blockchain-capture.json enables public-coordinate Testnet capture only. Omission preserves disabled mode; no worker or wallet is started/read by the launcher. See [MANUAL_BLOCKCHAIN](MANUAL_BLOCKCHAIN.md) for project signer, separate worker, least-privilege grants and manual acceptance. No application/database/service change was performed during source delivery.
