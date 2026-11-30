@@ -19,3 +19,7 @@ Verification: component/transport tests, disposable MySQL/servlet and browser ev
 ## 2026-11-17 v3 forms
 
 Current metadata requires Executive Ward/patient name/bed. Ward/Other kind filters apply only to Executive/Penjaga; vendor/company and multiple destinations are retained. The existing server-bound Penjaga lookup and explicit failure/manual fallback remain. V3 is required for new submissions; old history/replay remains server-readable. Build/lint are separate from user-run SQL/business acceptance (NOT_RUN).
+
+## 2026-11-30 independent WhatsApp consent
+
+Grant-bound metadata adds nullable WhatsApp policy and NOT_ENABLED/TRYOUT_RESTRICTED/AVAILABLE capability. Optional checkbox starts unchecked, separate from privacy/terms, explaining per-assignment multi-pass messages. Only explicit true adds whatsappOptIn to the immutable submission; draft/recovery memory retains it. Disabled/restricted show no consent control. Receipt never claims delivery; existing grant/MRN/category/UNKNOWN fences remain.

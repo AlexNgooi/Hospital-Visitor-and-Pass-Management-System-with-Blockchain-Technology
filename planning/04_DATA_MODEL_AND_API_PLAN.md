@@ -48,7 +48,7 @@ V8/V9已包含新表单/consent/location、nullable due_at、分类活动借用�
 
 ## 1. 聚合与实体（旧实现/长期模型，冲突处以上方增量为准）
 
-当前V1–V9包含核心数据、QR、幂等、手动pass、历史扫描兼容和本地审计。notification_jobs/receipts、audit_outbox、proof_verification_jobs 为后续迁移目标，disabled 时不建任务。下面长表同时列出长期模型，不能据此声称当前已存在这些表。
+当前V1–V9包含核心数据、QR、幂等、手动pass、历史扫描兼容和本地审计。notification_jobs/receipts 已在 WhatsApp 独立分支 V14 编写（未执行），audit_outbox、proof_verification_jobs 仍由独立链模块规范维护；disabled 时不建新任务。下面长表同时列出长期模型，不能据此声称当前已存在这些表。
 
 | 表 / 模型 | 主要字段与约束 |
 |---|---|
@@ -259,3 +259,17 @@ Current auth retains staffAccessEnabled as a derived capability: active AND COUN
 ## 2026-11-30 administrator-set credentials (supersedes onboarding)
 
 CreateStaff 使用 login/fullName/role/password/confirmPassword；返回 Saved，不返回凭据。EditStaff 的 password/confirmPassword 同时省略即保留 hash，否则完整验证、替换 hash、清除旧 onboarding hold；沿既有账户锁/version/security_epoch 事务撤销旧会话并记录 PASSWORD_CHANGED。密码至少12字符且最多72 UTF-8字节，不trim/normalize。Staff 返回 passwordRequired 仅标识旧待初始化账号，Me 不再返回 passwordChangeRequired。移除邮件 readiness/resend、初次自助改密和 SMTP 依赖/配置；旧 V10/V12 列及历史邮件审计保留，旧待初始化账号在管理员重设前禁止认证，不自动数据迁移。当前来源与用户验收入口见 MANUAL_ADMIN 和 admin-management.openapi.json。
+
+## 2026-11-30 WhatsApp V14 与接口增量（覆盖上文通知目标模型）
+
+基线最高 V12，独立 Blockchain 预留 V13，本分支只编写 V14，不建 V13 占位、不执行迁移。最终整合顺序由用户审阅，禁止先应用 V14 后再用 repair/out-of-order 掩盖低版本冲突。V1–V12 不修改。
+
+- registration_consents 复用 `(registration_id,purpose)` PK，加 revoked_at 与 WHATSAPP_PASS_DETAILS；不制造 consent_id。仅新登记显式 true 记录版本/服务端时间；缺同意无 job。新增可选请求字段参与 canonical v4，缺字段保留原 v1/v2/v3 字节/replay。
+- notification_jobs 的 assignment_id + kind UNIQUE，provider_message_id UNIQUE nullable；复合 FK 指向原同意 PK。受控 payload 仅批准消息字段，phone 在发送时通过根读取。记录 template_version、dispatch_profile、version、lease_token/expiry、submitted_at 和 safe_error；profile 绑定 environment/account/sender/mode/ContentSid，配置变化不套用到旧队列。
+- 45s SUBMITTING 短 lease，不在锁内发 HTTP；过期/不明 UNKNOWN，永不自动回 QUEUED。gate 同序锁及 attempt fencing 防止旧 worker 释放新 lease；明确响应后保留三秒间隔。原始交付、审计、幂等与 job 同事务；历史不补发。
+- Twilio 状态 webhook 没有保证的 event ID/time：notification_receipts.receipt_key 是 job/SID/归一化状态/error 的 SHA-256 去重键，时间只记本地 received_at，不假造 occurred_at。不存 raw callback/PII。DELIVERED 不被晚到 sent/queued/failed 降级；read 仅映射 DELIVERED，不宣称已读。
+- notification_inbound 按 provider SID 去重，只存 HMAC contact digest/接收时间；notification_sessions 保存 provider 核验的实际入站时间和 STOP 状态。hash 绑定环境/账号/sender，不按 webhook 到达时间延长窗口。provider GET 在事务外；STOP 撤销相应已有登记 grant，START 不恢复旧 grant。恢复后的非终结快照任务转 UNKNOWN，不重发。
+- `GET /api/{admin|staff}/notifications` 是当前权限下安全分页；`POST .../{id}/reconcile` 显式只读既有 SID，不接收任意 provider ID；请求 version 不得领先当前版本，同一只读请求可在回调推进版本后安全重复，更新仍锁当前行并 fencing。`POST .../consents/{registration}/revoke` 为幂等负向偏好，不能替人授权 opt-in；已提交不谎报撤回。读取可见历史状态，disabled/restricted 写操作拒绝。
+- 仅 `/api/integrations/whatsapp/inbound` 和 `/api/integrations/whatsapp/status/{job}/{attempt}` 的精确签名 POST 替代浏览器 CSRF；验证 URL 来自私有配置，不信任 Host/Forwarded。callback-before-response、重复与乱序通过行锁/SID 约束处理。其他 integration 路径继续 disabled。
+
+当前接口补充：[whatsapp.openapi.json](../Implementation/docs/api/whatsapp.openapi.json)。原 foundation OpenAPI/generated declarations 保留历史，不冒充全应用当前合同。运行/迁移/真实投递验收 NOT_RUN，见 [MANUAL_WHATSAPP](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md)。Sui 接口/迁移仍由另一模块维护，本次不改变其语义。

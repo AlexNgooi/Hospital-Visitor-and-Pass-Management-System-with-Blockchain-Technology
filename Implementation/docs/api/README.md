@@ -41,3 +41,7 @@ The current [administrator contract](admin-management.openapi.json) includes acc
 ## 2026-11-30 administrator-set credentials
 
 The incremental admin OpenAPI now describes password/confirmPassword creation, optional versioned password replacement, passwordRequired for legacy pending accounts, and CurrentMe without the first-login field. Staff-email readiness, initial-email resend and initial self-change routes are removed. The frozen foundation mirror/generated declarations and historical evidence remain unchanged. See MANUAL_ADMIN for current rollout and user-run checks.
+
+## 2026-11-30 WhatsApp increment
+
+[whatsapp.openapi.json](whatsapp.openapi.json) supplements current source with protected status/revoke/reconcile, exact signed callbacks, optional grant and capability values. It documents this increment; the frozen foundation mirror/generated declaration stays historical and untouched. No live acceptance. See [MANUAL_WHATSAPP](../runbooks/MANUAL_WHATSAPP.md).

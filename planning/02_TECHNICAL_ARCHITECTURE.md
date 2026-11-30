@@ -8,7 +8,7 @@
 | backend | Java 21/Spring Boot，服务端会话/CSRF、权限、登记/审核、手动发还、管理与本地审计 |
 | MySQL | 本机专用演示库保存业务、会话、grant、幂等/审计；Flyway V1–V9，Hibernate validate |
 | MRN adapter | 服务端 MOCK/SYNTHETIC，患者最少字段、proof/context/expiry绑定；live 待获批 |
-| 通知 adapter | disabled，不创建发送任务，不把未启用显示为已发送 |
+| 通知 adapter | 默认 disabled；独立分支实现 Twilio durable jobs/本机 worker/签名回调。新 Tryout 内容受限时不采集 opt-in/建任务；受理、发送、送达分开，见 MANUAL_WHATSAPP |
 | sui-worker / Move | 后续本机 Node/官方 SDK 与 CLI，对接远程 Testnet；当前未实施/发布，见 [计划](SUI_TESTNET.md) |
 | reader-agent | 已退出当前手动办理路径；不为新 manual 命令制造扫描证据 |
 
@@ -39,3 +39,9 @@ Node/Vite、Java 后端、MySQL 均使用本机进程。启动/备份/停止见 
 SQL 测试以受限 test runner 创建随机测试库；故障场景仅断开测试 fixture 自己的 loopback 代理连接，不暂停 MySQL 或影响其他库。应用不读测试凭据，测试不读应用 .env。
 
 通知/上链将来启用时采用同事务 durable outbox；worker 领取短 lease 后释放数据库锁再调用外部接口。未知链提交先对账，eventId 去重；历史本地事件不自动补发。证明重算 canonical snapshot/nonce并核对实际链绑定；本地缺证据、RPC故障与 mismatch 分开。PII 不上链，Sui Testnet 不作为永久保存业务记录的数据库。
+
+## 2026-11-30 WhatsApp 独立实施增量
+
+`codex/whatsapp-notifications` 基于账号简化 b336dfa，默认关闭。仅对新的手动 pass 交付，在原事务写每 assignment 唯一 COMBINED_PASS_DETAILS job；No pass、归还、逾期及历史不补发。RegistrationNotificationPort 保持根/同意/最少联系信息唯一归属。短事务锁根/consent → card → assignment → gate → job，提交 SUBMITTING 后释放锁再调 Twilio；45 秒 lease/fencing，过期或未知转 UNKNOWN，不自动重发。回调只开放精确 POST 路径，以官方 SDK 校验配置的公网 HTTPS URL、全部 form 参数和 AccountSid，其他 integration 路径保持关闭；浏览器仍受 session/epoch/角色/CSRF 限制。状态 UI 不含消息正文、姓名/电话/患者字段，ADMIN 不因此获得发还权限。
+
+新 Tryout 不支持真实 HSAAS 自定义内容，按 TRYOUT_RESTRICTED 阻止 opt-in/jobs/sends；兼容 legacy Sandbox API 仅在已验证真实入站 24h 窗口发送，正式自定义模板需注册 sender/审批。Console 演示消息不作为 HSAAS 投递或 Meta 解锁证据。配置、模板、HTTPS 回调、状态恢复和未执行项见 [MANUAL_WHATSAPP](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md)。不实施或发送 Sui 交易。

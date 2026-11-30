@@ -31,6 +31,9 @@ public final class RegistrationService {
     private final IdempotencyPort commands;
     private final FoundationProperties properties;
     private final HospitalVerificationPort hospital;
+    private eduupm.hsaas.notification.NotificationProperties notifications;
+    /** Installed by composition; legacy test constructors retain disabled behavior. */
+    public void notifications(eduupm.hsaas.notification.NotificationProperties value) { notifications=value; }
     private final SecureRandom random = new SecureRandom();
 
     public RegistrationService(JdbcTemplate jdbc, JsonMapper json, Clock clock, TransactionTemplate tx, QrEntryService entries,
@@ -54,9 +57,10 @@ public final class RegistrationService {
             if (categories.isEmpty()) { throw RegistrationFields.invalid("categoryCode"); }
             var destinations = store.destinations().stream()
                     .map(destination -> new DestinationOption(destination.code(), RegistrationMasking.destination(destination.label()), destination.kind())).toList();
-            return new SchemaReply(context, RegistrationFields.VERSION, "SYNTHETIC", "NOT_ENABLED",
+            return new SchemaReply(context, RegistrationFields.VERSION, "SYNTHETIC", notifications==null?"NOT_ENABLED":notifications.capability(properties),
                     new PrivacyPolicy(RegistrationFields.PRIVACY_VERSION, RegistrationFields.PRIVACY_TEXT), categories, destinations,
-                    new PrivacyPolicy(RegistrationFields.TERMS_VERSION, RegistrationFields.TERMS_TEXT));
+                    new PrivacyPolicy(RegistrationFields.TERMS_VERSION, RegistrationFields.TERMS_TEXT),
+                    notifications!=null && notifications.ready(properties)?new PrivacyPolicy(eduupm.hsaas.notification.NotificationProperties.POLICY,eduupm.hsaas.notification.NotificationProperties.POLICY_TEXT):null);
         });
     }
 
@@ -149,9 +153,18 @@ public final class RegistrationService {
                     if (!RegistrationFields.TERMS_VERSION.equals(terms.path("policyVersion").asString()))
                         throw new ApiFailure(409, "TERMS_POLICY_CHANGED", "Read the current pass terms.");
                 } else if (parsed.input().has("termsAcknowledgement")) throw RegistrationFields.invalid("termsAcknowledgement");
+                var opt=parsed.input().path("whatsappOptIn");
+                boolean opted=false;
+                if(!opt.isMissingNode()) {
+                    if(notifications==null || !notifications.ready(properties)) throw new ApiFailure(409,"INTEGRATION_DISABLED","WhatsApp pass details are unavailable.");
+                    if(!opt.path("granted").isBoolean() || !eduupm.hsaas.notification.NotificationProperties.POLICY.equals(opt.path("policyVersion").asString()))
+                        throw RegistrationFields.invalid("whatsappOptIn");
+                    opted=opt.path("granted").asBoolean();
+                }
                 long registration = store.create(access, anonymous.scope(), category, destination, form, properties.mrnMode(), feedback);
                 store.recordDestinations(registration, destinations);
                 store.acknowledge(registration);
+                if(opted) store.optInWhatsApp(registration);
                 if (penjaga) store.acknowledgeTerms(registration);
                 entries.consume(access, registration);
                 String reference = store.reference(registration);
@@ -249,7 +262,7 @@ public final class RegistrationService {
     public record CategorySchema(String id, String code, String label, List<RegistrationFields.FieldSpec> fields) { }
     public record DestinationOption(String code, String label, String kind) { }
     public record SchemaReply(FormContext formContext, String fieldSchemaVersion, String source, String notificationStatus,
-            PrivacyPolicy privacy, List<CategorySchema> categories, List<DestinationOption> destinations, PrivacyPolicy terms) { }
+            PrivacyPolicy privacy, List<CategorySchema> categories, List<DestinationOption> destinations, PrivacyPolicy terms, PrivacyPolicy whatsapp) { }
     private record FeedbackRecord(String scope, String grant, long version, byte[] fingerprint, String keyVersion, long ward,
             String mode, String adapter, String outcome, Instant expires, String patientName, String bed, String schema, Instant created) {
         @Override public String toString() { return "FeedbackRecord[REDACTED]"; }

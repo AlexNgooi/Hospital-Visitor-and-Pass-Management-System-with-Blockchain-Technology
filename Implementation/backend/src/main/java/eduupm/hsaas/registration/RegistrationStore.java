@@ -14,7 +14,7 @@ import eduupm.hsaas.common.IdempotencyPort.SafeResult;
 import eduupm.hsaas.registrationentry.QrEntryService.GrantAccess;
 
 /** The only persisted registration root: M04 commands use its write/read facets, never a second entity or SQL adapter. */
-public final class RegistrationStore implements RegistrationReviewPort, RegistrationReadPort, RegistrationLifecyclePort, RegistrationReportingPort {
+public final class RegistrationStore implements RegistrationReviewPort, RegistrationReadPort, RegistrationLifecyclePort, RegistrationReportingPort, RegistrationNotificationPort {
     private static final java.time.format.DateTimeFormatter TIME = new DateTimeFormatterBuilder().appendInstant(6).toFormatter();
     private static final String ROW = "SELECT r.*,(SELECT rd.destination_name FROM registration_destinations rd WHERE rd.registration_id=r.id AND rd.destination_id=r.destination_id) AS destination_label FROM visitor_registrations r JOIN destinations d ON d.id=r.destination_id ";
     private static final String SCOPED = ROW + "WHERE r.environment=? ";
@@ -128,6 +128,39 @@ public final class RegistrationStore implements RegistrationReviewPort, Registra
         String phone=json.readTree(form).path("phone").asText();
         if(!phone.matches("\\+[0-9]{8,15}")) throw new IllegalStateException("Stored contact violates the synthetic schema");
         return new RegistrationLifecyclePort.Contact(phone);
+    }
+
+    /** Internal notification projection; root locking serializes revocation against submission authorization. */
+    @Override public RegistrationNotificationPort.Recipient lockNotificationRecipient(long registration, String expectedEnvironment) {
+        RegistrationReadPort.ReadScope.requireTransaction();
+        var rows=jdbc.query("SELECT status,form_data,public_reference,category_code,field_schema_version FROM visitor_registrations WHERE id=? AND environment=? AND data_origin='SYNTHETIC' FOR UPDATE",
+                (rs,n)->new String[]{rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5)},registration,expectedEnvironment);
+        if(rows.isEmpty()) throw notFound();
+        var row=rows.getFirst();
+        var consents=jdbc.query("SELECT granted,revoked_at,policy_version FROM registration_consents WHERE registration_id=? AND purpose='WHATSAPP_PASS_DETAILS' FOR UPDATE",
+                (rs,n)->new NotificationConsent(rs.getBoolean(1) && rs.getObject(2)==null,eduupm.hsaas.notification.NotificationProperties.POLICY.equals(rs.getString(3))),registration);
+        var form=json.readTree(row[1]);
+        return new RegistrationNotificationPort.Recipient("VERIFIED".equals(row[0]) && RegistrationFields.VERSION.equals(row[4]) && !consents.isEmpty() && consents.getFirst().policyKnown(),
+                !consents.isEmpty() && consents.getFirst().active(),form.path("fullName").asString(),form.path("phone").asString(),row[2],row[3]);
+    }
+    private record NotificationConsent(boolean active,boolean policyKnown) { }
+    /** Caller must hold the root/consent locks; revocation never creates or upgrades consent. */
+    @Override public void revokeNotificationConsent(long registration) {
+        RegistrationReadPort.ReadScope.requireTransaction();
+        jdbc.update("UPDATE registration_consents SET granted=FALSE,revoked_at=COALESCE(revoked_at,?) WHERE registration_id=? AND purpose='WHATSAPP_PASS_DETAILS'",
+                DatabaseTime.sql(clock.instant()),registration);
+    }
+    /** Contact matching remains inside the root owner and never exposes full registration JSON to messaging. */
+    @Override public List<Long> notificationRegistrationsForPhone(String phone,String expectedEnvironment) {
+        RegistrationReadPort.ReadScope.requireTransaction();
+        return jdbc.query("SELECT r.id FROM visitor_registrations r JOIN registration_consents c ON c.registration_id=r.id AND c.purpose='WHATSAPP_PASS_DETAILS' WHERE r.environment=? AND c.granted=TRUE AND c.revoked_at IS NULL AND JSON_UNQUOTE(JSON_EXTRACT(r.form_data,'$.phone'))=? ORDER BY r.id",
+                (rs,n)->rs.getLong(1),expectedEnvironment,phone);
+    }
+    /** Explicit optional grant is independent of privacy and joins the original registration transaction. */
+    void optInWhatsApp(long registration) {
+        RegistrationReadPort.ReadScope.requireTransaction();
+        jdbc.update("INSERT INTO registration_consents(registration_id,purpose,granted,policy_version,captured_at) VALUES(?,'WHATSAPP_PASS_DETAILS',TRUE,?,?)",
+                registration,eduupm.hsaas.notification.NotificationProperties.POLICY,DatabaseTime.sql(clock.instant()));
     }
 
     /** The already-locked grant supplies the protected registration environment; form data is an approved normalized whitelist. */

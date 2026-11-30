@@ -19,3 +19,7 @@
 | output/ | 既有导出原型/材料，非当前代码或运行指南 |
 
 修改影响见 [PROJECT_MAP](PROJECT_MAP.md)。已移除的旧planning图、Figma导入资产和生成脚本由Git历史保留，不另建archive副本。
+
+## WhatsApp source increment — 2026-11-30
+
+backend notification package owns durable jobs/lease/status, Twilio adapter/signature callbacks and protected operational APIs. RegistrationNotificationPort owns minimal consent/contact projection; ManualLifecycle calls enqueue only inside new physical issue. frontend features/notifications owns role-separated status/recovery; registration owns the optional checkbox. scripts/whatsapp-configuration.mjs reads only an explicit private path; infra/.env.whatsapp.example.json is blank/public. [MANUAL_WHATSAPP](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md) and [API increment](../Implementation/docs/api/whatsapp.openapi.json) define user-run enablement. V14 is unexecuted; independent blockchain V13 is not implemented here.

@@ -23,11 +23,13 @@ import eduupm.hsaas.registration.*;
 public class LifecycleConfiguration {
     @Bean public LifecycleService lifecycleService(JdbcTemplate jdbc,SessionCapabilities capabilities,
             RegistrationLifecyclePort roots,RegistrationReviewPort reviewRoots,IdempotencyPort idem,LocalAuditPort audit,
-            JsonMapper json,Clock clock,FoundationProperties properties,PlatformTransactionManager manager) {
+            JsonMapper json,Clock clock,FoundationProperties properties,PlatformTransactionManager manager,
+            org.springframework.beans.factory.ObjectProvider<eduupm.hsaas.notification.NotificationService> notifications) {
         if(!Set.of("synthetic","test").contains(properties.environment())) {
             throw new IllegalStateException("Lifecycle requires an explicit synthetic/test environment");
         }
-        return new LifecycleService(new LifecycleStore(jdbc),capabilities,roots,reviewRoots,new SyntheticReader(),idem,audit,json,clock,properties,manager);
+        var service=new LifecycleService(new LifecycleStore(jdbc),capabilities,roots,reviewRoots,new SyntheticReader(),idem,audit,json,clock,properties,manager);
+        service.notifications=notifications.getIfAvailable(); return service;
     }
     @Bean public OverdueMonitor overdueMonitor(LifecycleService service) { return new OverdueMonitor(service); }
 }

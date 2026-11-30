@@ -43,3 +43,7 @@ ADMIN GET /api/admin/cards now accepts bounded search/category/destination/statu
 ## 2026-11-17 unbound physical stock
 
 V11/new manual enrollment removes required physical destination binding. New issue inherits and atomically snapshots every active registered destination in assignment_destinations, ignoring old physical bindings. Legacy assignment snapshots remain unchanged and readable. ManualInput preserves old shape/HMAC v2 replay and uses v3 encodings for destination-free enrollment/issue bodies. All old transaction, authority, category cardinality, UNKNOWN and partial-return rules remain. Existing inactive references do not prevent return/lost/history. Migration/SQL/business checks NOT_RUN.
+
+## 2026-11-30 WhatsApp handover hook
+
+ManualLifecycle calls the optional notification service only while creating each new manual assignment. One combined job per assignment joins approval/issue/audit/idempotency and rolls back with batch conflict. No-pass, scans, returns, overdue and replay do not enqueue. Disabled/Tryout return before creating work. Root remains sole consent/contact owner; permissions/cardinality/destination/source/lock rules stay intact. V14/business/provider checks NOT_RUN. Sui belongs to its independent module.

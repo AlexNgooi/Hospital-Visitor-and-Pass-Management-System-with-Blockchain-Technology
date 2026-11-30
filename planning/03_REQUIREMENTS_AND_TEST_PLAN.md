@@ -102,7 +102,7 @@ Must 是当前目标版要求；Conditional/Deferred 是外部条件满足并由
 | P06 | Must / user 2026-10-26 | 每张发放可设归还日期时间或明确不设；不设仍须实际归还，UI 显示“未设归还期限”，不能自动套24小时或无限远日期 | T-P06：有期限/无期限、无期限归还/遗失、历史兼容 |
 | P07 | Must / user confirmed 2026-10-26 | 每张记录 issued_at=进、returned_at=出，显示完整日期时间和经办人；未归还/遗失不得伪装实际归还；统计区分 visitor 登记数与 pass 数，UTC 存储/MYT 显示 | T-P07：多 pass 独立时间、跨日、未归还/遗失、CSV 与列表一致 |
 | P05 | Must / UI v4 + proposed closure rule | ADMIN 标记 LOST/DISABLED 必填理由；Issued/Overdue 标 Lost 同时结束活动借用并保留 unresolved lost case；找回后经核实才 Restore | T-P05：遗失不可借；直接归还拒绝；恢复规则/原因有审计。恢复细则待医院确认 |
-| N01 | Deferred / UI v4 + user scope | 将来启用后 VERIFIED + ISSUED + opt-in 且真实交付确认，每 assignment 一条 COMBINED_PASS_DETAILS；含问候、姓名/类别/reference、Pass ID、card code、地点、MYT 截止时间/归还柜台；不含 IC、MRN、电话字段；当前不建 job、不发送 | T-N01：当前 disabled 零任务/外部调用；live 单条组合消息/模板验证 NOT_RUN |
+| N01 | Conditional / user 2026-11-30 | WhatsApp 独立分支已实现：新手动交付 + VERIFIED + 独立 opt-in，每 assignment 一条 COMBINED_PASS_DETAILS；多卡分别通知，内容不含 IC/MRN/患者/电话字段。默认 disabled 或 Tryout 受限时不采集发送同意、不建新 job；真实投递需兼容 Twilio API、窗口/模板和用户明确启用 | T-N01：源码已实施；V14/disabled/事务/真实消息/签名回调/多 worker 与浏览器验收 NOT_RUN，见 MANUAL_WHATSAPP |
 | N02 | Deferred / UI v4 + user scope | 当前显示 NOT_ENABLED；将来启用后只显示实际任务状态，无批准/拒绝/提醒/归还消息，UNKNOWN/SENT/DELIVERED 不盲目重发 | T-N02：当前未启用无 resend；provider accepted ≠ delivered、超时/回调测试 NOT_RUN |
 | N03 | Must / proposal + UI v4 | 逾期通知是内部 alert；授权职员可 reveal 联系方式并记录人工跟进，均有审计；不触发 WhatsApp | T-N03：无 opt-in 仍出现内部告警；越权 reveal 拒绝 |
 | A01 | Must / proposal | ADMIN 维护账号与角色，停用/降级撤销会话；最后一个 active admin 被保护 | T-A01：并发停用两个管理员不能导致零管理员；职员 API 403 |
@@ -187,3 +187,7 @@ Staff management uses one Active/Inactive status. Active COUNTER_STAFF can sign 
 ## 2026-11-30 account password requirement
 
 用户撤回额外 Email 验证/首次密码邮件需求：Admin 创建账号时手动设置并确认密码，Active staff 直接登录使用。编辑账号可由 Admin 重设密码；不输入则保留现有密码。无自动生成、邮件、强制首次改密或自助邮件重设。旧待邮件初始化账号须先由 Admin 设置新密码，不能直接放行临时凭据。验收步骤见 MANUAL_ADMIN；真实登录/业务/数据库验收 NOT_RUN。WhatsApp 与未来 Sui 范围保留，本轮不启动。
+
+## WhatsApp 用户手测增量 — 2026-11-30
+
+隐私告知、Penjaga 条款和 WhatsApp opt-in 分开；可拒绝通知而完成登记，默认关闭/新 Tryout 受限时不采集发送同意。多张 pass 对应多 assignment/多条消息，不能把整批事务误称单条登记通知。发放事务、幂等和唯一 job 一并提交；发送前重查同意/任务/活动 assignment。ACCEPTED、SENT、DELIVERED、FAILED、UNKNOWN 分开，不把无法撤回说成已取消。provider SID 唯一；乱序/重复签名回执不得降级证据；未知提交不盲重发。真实迁移、SQL/并发、手机消息/公网回调、权限与浏览器验收均 NOT_RUN；逐项用例见 [WhatsApp 手测](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md)。现有账号手动设密码规则不变。

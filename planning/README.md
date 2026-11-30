@@ -14,7 +14,7 @@
 | 后续连接 Sui Testnet | [Sui 本机接入计划](SUI_TESTNET.md) |
 | 直接运行最新版 | [本机运行指南](../Implementation/docs/runbooks/MANUAL_NATIVE.md) |
 
-当前应用使用本机 Node/pnpm、Java 21 和 MySQL。后续 Sui worker 也在本机运行，通过远程 Testnet 接口交互；不自建 full node。通知与区块链当前 disabled，尚未实施或发布 Testnet 合约。
+当前应用使用本机 Node/pnpm、Java 21 和 MySQL。后续 Sui worker 也在本机运行，通过远程 Testnet 接口交互；不自建 full node。通知与区块链默认 disabled。WhatsApp 独立分支已实现 Twilio 通知代码与 V14，尚未迁移或真实投递；Sui 的实施/发布状态仍由独立 chat 及其文档维护。
 
 M00–M07 与 R01–R03 已在本机 main 合并；2026-11-10用户明确要求合并并推送main，本轮最新UI、并行页面、Copy link、本机启动和planning清理一并纳入main。源码更新不会自动替换运行版。构建成功不等于已迁移数据库或通过用户手测。准确状态只在 [10](10_BASELINE_REVIEW.md) 维护。
 

@@ -23,3 +23,7 @@ Current staff pass-list/history exception: RegistrationLifecyclePort.passVisitor
 ## 2026-11-17 registration destinations (supersedes current v2-only statements)
 
 Fresh forms use v3: Executive requires Ward, patient name and bed. Penjaga retains trusted MRN/mock/manual-fallback behavior and Ward-only selection; Vendor/Contractor retain company/multiple destinations without added verification. V1/v2 history and successful canonical replay bytes remain compatible. V11 captures registration destination code/name; old backfill reflects migration-time labels. RegistrationReportingPort supplies current-ADMIN, environment-scoped, name-only batches for explicit audited personal reports, excluding identity/contact/patient fields. New source does not run without coordinated V11. SQL/browser/business acceptance NOT_RUN; see docs/runbooks/MANUAL_DESTINATIONS.md from Implementation.
+
+## 2026-11-30 WhatsApp root facet
+
+RegistrationNotificationPort keeps the sole raw form/contact owner. It locks root then consent, returns only approved fields, and discovers exact consent-bearing root IDs for signed STOP. Optional sending consent is off by default, unavailable in disabled/new Tryout, policy-versioned and captured in the original creation/replay transaction. Absent property retains historical canonical bytes; present uses v4 encoding for current v3 form. Privacy/Penjaga terms stay distinct; patient/identity data never enters messaging. No historical grants/jobs.

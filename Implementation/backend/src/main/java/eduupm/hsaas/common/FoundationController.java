@@ -10,7 +10,8 @@ import eduupm.hsaas.config.FoundationProperties;
 public class FoundationController {
     private final JdbcTemplate jdbc;
     private final FoundationProperties properties;
-    public FoundationController(JdbcTemplate jdbc,FoundationProperties properties) { this.jdbc=jdbc; this.properties=properties; }
+    private final eduupm.hsaas.notification.NotificationProperties notifications;
+    public FoundationController(JdbcTemplate jdbc,FoundationProperties properties,eduupm.hsaas.notification.NotificationProperties notifications) { this.jdbc=jdbc; this.properties=properties; this.notifications=notifications; }
 
     /** Database failure becomes a safe 503, never an optimistic UP or a connection diagnostic. */
     @GetMapping("/api/health")
@@ -19,7 +20,7 @@ public class FoundationController {
     /** Bootstrap does not publish counter scope, staff accounts, form fields, or fake task states. */
     @GetMapping({"/api/public/config/registration","/api/admin/integrations"})
     public Capabilities capabilities() {
-        return new Capabilities(1,properties.environment(),properties.readerMode(),properties.mrnMode(),"NOT_ENABLED","NOT_ENABLED","LOCAL_ONLY");
+        return new Capabilities(1,properties.environment(),properties.readerMode(),properties.mrnMode(),notifications.capability(properties),"NOT_ENABLED","LOCAL_ONLY");
     }
 
     /** Disabled writes do not create provider or blockchain jobs. */

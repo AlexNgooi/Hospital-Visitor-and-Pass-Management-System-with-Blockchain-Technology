@@ -38,6 +38,7 @@ public final class LifecycleService {
     final TransactionTemplate tx;
     private final ManualLifecycle manual;
     private final StaffPassReadService staffPassReads;
+    eduupm.hsaas.notification.NotificationService notifications;
 
     LifecycleService(LifecycleStore store,SessionCapabilities capabilities,RegistrationLifecyclePort roots,
             RegistrationReviewPort reviewRoots,ReaderPort reader,IdempotencyPort idem,LocalAuditPort audit,JsonMapper json,

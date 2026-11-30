@@ -8,6 +8,7 @@ import { access, mkdir, open, readFile, writeFile, rename, rm, realpath } from '
 import { dirname, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
+import { whatsappEnvironment } from './whatsapp-configuration.mjs';
 import { createChildEnvironment } from './child-environment.mjs';
 
 /** Native MySQL launcher: manages its child applications, never the database service or schema lifecycle. */
@@ -19,6 +20,9 @@ const runtimeArgument = runtimeOption < 0 ? undefined : args[runtimeOption + 1];
 if (runtimeOption >= 0) args.splice(runtimeOption, 2);
 const noMigrateOption = args.indexOf('--no-migrate'), noMigrate = noMigrateOption >= 0;
 if (noMigrate) args.splice(noMigrateOption, 1);
+const whatsappOption = args.indexOf('--whatsapp-config');
+const whatsappArgument = whatsappOption < 0 ? undefined : args[whatsappOption + 1];
+if (whatsappOption >= 0) args.splice(whatsappOption, 2);
 const runtimeRoot = runtimeArgument ? resolve(runtimeArgument) : implementation;
 const output = resolve(runtimeRoot, 'tmp/manual-demo-native'), backups = resolve(output, 'backups');
 const statePath = resolve(output, 'control.json'), keysPath = resolve(output, 'runtime-keys.json');
@@ -117,6 +121,9 @@ async function restoreBundle(requested) {
   keys = JSON.parse(await readFile(resolve(directory, 'keys.json'), 'utf8'));
   if (marker.owner !== owner || !validKeys(keys)) throw new Error('Invalid backup');
   await transfer(config.mysql, [...sqlArgs(), database], resolve(directory, 'database.sql'), true);
+  // A restored snapshot cannot prove that previously queued work was never sent after the backup.
+  const hasNotifications = Number((await sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='notification_jobs'")).stdout.trim());
+  if (hasNotifications) await sql("UPDATE notification_jobs SET status='UNKNOWN',safe_error='RESTORED_OUTCOME_UNKNOWN',version=version+1,updated_at=UTC_TIMESTAMP(6) WHERE status IN ('QUEUED','SUBMITTING','ACCEPTED','SENT')");
   await sql(['START TRANSACTION', "UPDATE auth_session_contexts SET state='REVOKED',revoked_at=UTC_TIMESTAMP(6) WHERE state<>'REVOKED'",
     'UPDATE app_session_bindings SET invalidated_at=COALESCE(invalidated_at,UTC_TIMESTAMP(6))',
     'UPDATE registration_qr_sessions SET revoked_at=COALESCE(revoked_at,UTC_TIMESTAMP(6))',
@@ -151,7 +158,14 @@ async function command(action) {
 }
 /** New schemas require explicit initialization; normal start/resume never re-seeds existing data. */
 async function start(initialize, restorePath) {
+  // Reading a provider secret requires an explicit file option on start/resume; check/backup/stop never read it.
+  const whatsappEnv = whatsappOption < 0 ? {} : await whatsappEnvironment(whatsappArgument);
   const classpath = await preflight();
+  if (whatsappOption >= 0 && noMigrate) {
+    stage = 'WhatsApp schema prerequisite: review and apply V14 separately before no-migrate startup';
+    const installed = Number((await sql("SELECT COUNT(*) FROM flyway_schema_history WHERE version='14' AND success=1")).stdout.trim());
+    if (installed !== 1) throw new Error('WhatsApp migration is required');
+  }
   await mkdir(output, { recursive: true });
   stage = 'exclusive launcher lock: another launch or an interrupted launch requires inspection';
   // Exclusive creation prevents concurrent launchers from replacing private keys or sharing control state.
@@ -175,7 +189,7 @@ async function start(initialize, restorePath) {
   const pendingKeys = resolve(output, 'runtime-keys.pending.json');
   await writeFile(pendingKeys, JSON.stringify(keys), { mode: 0o600 });
   await rename(pendingKeys, keysPath);
-  const env = { ...environment, HSAAS_DB_URL: `jdbc:mysql://127.0.0.1:${config.port}/${database}?connectionTimeZone=UTC`,
+  const env = { ...environment, ...whatsappEnv, HSAAS_DB_URL: `jdbc:mysql://127.0.0.1:${config.port}/${database}?connectionTimeZone=UTC`,
     HSAAS_DB_USER: config.user, HSAAS_DB_PASSWORD: config.password, HSAAS_PORT: String(backendPort), IDEMPOTENCY_HMAC_KEY: keys.hashing,
     SPRING_APPLICATION_JSON: JSON.stringify({ hsaas: { qr: { keys: { [keys.version]: keys.signing } } } }) };
   stage = 'backend readiness: Implementation/tmp/manual-demo-native/backend.log';
@@ -183,7 +197,7 @@ async function start(initialize, restorePath) {
     ...(noMigrate ? ['--spring.flyway.enabled=false'] : []),
     '--spring.config.location=classpath:/application.yaml', '--spring.config.additional-location=', '--spring.config.import=',
     '--server.address=127.0.0.1', '--hsaas.environment=test', '--hsaas.secure-cookie=false', '--hsaas.reader-mode=mock', '--hsaas.mrn-mode=mock',
-    '--hsaas.notification-mode=disabled', '--hsaas.blockchain-mode=disabled', '--hsaas.bootstrap.enabled=false',
+    `--hsaas.notification-mode=${whatsappOption < 0 ? 'disabled' : 'twilio'}`, '--hsaas.blockchain-mode=disabled', '--hsaas.bootstrap.enabled=false',
     '--hsaas.qr.enabled=true', '--hsaas.registration.enabled=true', '--hsaas.review.enabled=true', '--hsaas.lifecycle.enabled=true',
     `--hsaas.qr.origin=http://127.0.0.1:${webPort}`, `--hsaas.qr.active-key=${keys.version}`, `--hsaas.hash-key-version=${keys.version}`,
     '--logging.level.root=WARN'], env, 'backend.log', backend);
@@ -220,7 +234,8 @@ async function start(initialize, restorePath) {
 
 try {
   // Reject malformed switches before reading private control or creating any runtime resources.
-  if (runtimeOption >= 0 && (!runtimeArgument || runtimeArgument.startsWith('--'))
+  if (whatsappOption >= 0 && (!whatsappArgument || whatsappArgument.startsWith('--') || !['start', 'resume'].includes(args[0]) || args.includes('--restore') || args.includes('--initialize'))
+      || runtimeOption >= 0 && (!runtimeArgument || runtimeArgument.startsWith('--'))
       || noMigrate && !['start', 'resume', 'check'].includes(args[0])
       || noMigrate && args.some(value => ['--initialize', '--restore'].includes(value))) throw new Error('Invalid launch options');
   if (args.length === 1 && ['stop', 'backup'].includes(args[0])) { stage = 'private control'; await command(args[0]); }

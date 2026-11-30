@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !.env.native.example.json
+!.env.whatsapp.example.json
 application-local.yaml
 application-local.yml
 application-local.properties
