@@ -125,3 +125,7 @@ All database/application/browser/business/concurrency/rollback/crash/live checks
 7. Back up database canonical evidence, nonces and actor mappings together, plus the dedicated signer separately. Restore only via an explicitly reviewed dedicated target and reconcile retained eventIds against their original deployment. Testnet receipts alone cannot restore local records.
 
 Actual implementation checks: backend package with test execution skipped; frontend build/lint (existing Vite chunk advisory); worker typecheck/build; native JS syntax; warning-free Move build with empty isolated keystore; API/config JSON parsing, planning links and diff review. No mock/live test results are claimed.
+
+## Combined source review
+
+The combined Blockchain/WhatsApp source requires both successful V13 and V14 before no-migrate startup, including disabled mode. The reviewed launcher accepts both explicit configuration options together, and refuses either option on initialize/restore or check/control commands. Integration and capability projections support both modules without replacing the other's settings. The reviewed settings page displays configured capabilities, never a hardcoded disabled or delivered claim. This review does not execute migrations, publish Move, provision a signer or switch the running release.

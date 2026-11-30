@@ -16,3 +16,7 @@ Checks: node syntax, skip-tests package, seed compilation and frontend build/lin
 ## 2026-11-30 explicit Blockchain capture configuration
 
 manual-demo accepts --blockchain-config through blockchain-configuration.mjs, allowing only public mode/genesis/package/registry coordinates from an explicitly chosen JSON. Defaults remain disabled; inherited application settings remain rejected. No wallet read, worker process, provider call, WhatsApp option or runtime configuration copying is added. Node syntax only; launcher not executed.
+
+## 2026-11-30 explicit WhatsApp configuration
+
+whatsapp-configuration.mjs reads only the absolute path supplied by --whatsapp-config on start/resume. Blank public example contains no identifiers/secrets; private files stay ignored. Only backend child environment receives provider settings; inherited-env rejection stays intact. No option means disabled. Initialize/restore cannot enable sending; restored nonfinal snapshot jobs become UNKNOWN. No-migrate enablement requires installed V14. No database/runtime access was performed here; Sui options unchanged.

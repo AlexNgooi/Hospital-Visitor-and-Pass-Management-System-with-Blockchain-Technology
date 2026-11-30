@@ -13,3 +13,7 @@ The browser filter revalidates restricted credential sessions for auth/me and au
 ## 2026-11-30 administrator-set passwords (supersedes onboarding above)
 
 The initial-password HTTP route and SMTP configuration are removed. All current protected paths use the same current-session guard; legacy pending accounts are denied until administrator recovery. CSRF, role, epoch, cookie and disabled-integration checks remain.
+
+## 2026-11-30 exact Twilio webhook exception
+
+Only compatible explicitly enabled Twilio configuration with HTTPS callback origin admits exact inbound/status POST routes. Official SDK signature/account/attempt validation replaces browser CSRF there only. Other machine paths stay closed; admin/staff writes retain session/epoch/role/CSRF. Default/Tryout sends nothing; production enablement rejected. No forwarded-header trust, CORS/secret fallback, email onboarding or ADMIN pass capability.

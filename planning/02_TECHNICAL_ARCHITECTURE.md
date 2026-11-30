@@ -8,7 +8,7 @@
 | backend | Java 21/Spring Boot，服务端会话/CSRF、权限、登记/审核、手动发还、管理与本地审计 |
 | MySQL | 本机专用演示库保存业务、会话、grant、幂等/审计；Flyway V1–V9，Hibernate validate |
 | MRN adapter | 服务端 MOCK/SYNTHETIC，患者最少字段、proof/context/expiry绑定；live 待获批 |
-| 通知 adapter | disabled，不创建发送任务，不把未启用显示为已发送 |
+| 通知 adapter | 默认 disabled；独立分支实现 Twilio durable jobs/本机 worker/签名回调。新 Tryout 内容受限时不采集 opt-in/建任务；受理、发送、送达分开，见 MANUAL_WHATSAPP |
 | sui-worker / Move | 本分支实现本机 Node/官方 SDK 3.0.1 与 CLI，对接远程 Testnet；默认 disabled、未发布，见 [计划](SUI_TESTNET.md) |
 | reader-agent | 已退出当前手动办理路径；不为新 manual 命令制造扫描证据 |
 
@@ -45,3 +45,9 @@ SQL 测试以受限 test runner 创建随机测试库；故障场景仅断开测
 LocalAuditPort calls finite capture in the outer domain transaction only when explicitly configured for Testnet. Lifecycle supplies assignment context to the same audit event. Backend never reads a signer or calls RPC. Native worker owns one 45-second fenced lease and releases row locks before gRPC/signing/submission. Durable signed bytes/digest precede submission; UNKNOWN first reconciles receipt/digest and only deliberate original-transaction replay is available. Live genesis/package/registry/type/publisher and recomputed local evidence must match. V13's narrow worker evidence view requires no form/account-credential SELECT grant.
 
 Native --blockchain-config admits only explicitly selected public deployment coordinates, preserving child-environment isolation and disabled defaults. Worker configuration/key remain separate outside Git. WhatsApp is unchanged. [MANUAL_BLOCKCHAIN](../Implementation/docs/runbooks/MANUAL_BLOCKCHAIN.md) owns rollout and limitations.
+
+## 2026-11-30 WhatsApp 独立实施增量
+
+`codex/whatsapp-notifications` 基于账号简化 b336dfa，默认关闭。仅对新的手动 pass 交付，在原事务写每 assignment 唯一 COMBINED_PASS_DETAILS job；No pass、归还、逾期及历史不补发。RegistrationNotificationPort 保持根/同意/最少联系信息唯一归属。短事务锁根/consent → card → assignment → gate → job，提交 SUBMITTING 后释放锁再调 Twilio；45 秒 lease/fencing，过期或未知转 UNKNOWN，不自动重发。回调只开放精确 POST 路径，以官方 SDK 校验配置的公网 HTTPS URL、全部 form 参数和 AccountSid，其他 integration 路径保持关闭；浏览器仍受 session/epoch/角色/CSRF 限制。状态 UI 不含消息正文、姓名/电话/患者字段，ADMIN 不因此获得发还权限。
+
+新 Tryout 不支持真实 HSAAS 自定义内容，按 TRYOUT_RESTRICTED 阻止 opt-in/jobs/sends；兼容 legacy Sandbox API 仅在已验证真实入站 24h 窗口发送，正式自定义模板需注册 sender/审批。Console 演示消息不作为 HSAAS 投递或 Meta 解锁证据。配置、模板、HTTPS 回调、状态恢复和未执行项见 [MANUAL_WHATSAPP](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md)。不实施或发送 Sui 交易。

@@ -14,12 +14,13 @@ public final class RegistrationPayload {
     /** Parses shape without current policy checks so a retained successful replay is not blocked by later policy changes. */
     public static Parsed submission(JsonMapper json, String body) {
         JsonNode input = parse(json, body);
-        allowed(input, Set.of("formContext", "categoryCode", "fieldSchemaVersion", "formData", "privacyAcknowledgement", "termsAcknowledgement", "mrnValidationToken"));
+        allowed(input, Set.of("formContext", "categoryCode", "fieldSchemaVersion", "formData", "privacyAcknowledgement", "termsAcknowledgement", "mrnValidationToken", "whatsappOptIn"));
         var context = context(input.path("formContext"));
         var form = input.path("formData");
         allowed(form, new HashSet<>(RegistrationFields.ALL_FIELDS));
         allowed(input.path("privacyAcknowledgement"), Set.of("acknowledged", "policyVersion"));
         if (input.has("termsAcknowledgement")) allowed(input.path("termsAcknowledgement"), Set.of("acknowledged", "policyVersion"));
+        if (input.has("whatsappOptIn")) allowed(input.path("whatsappOptIn"), Set.of("granted", "policyVersion"));
         String category = text(input.path("categoryCode"), "categoryCode", 16);
         String version = text(input.path("fieldSchemaVersion"), "fieldSchemaVersion", 64);
         // A retained legacy replay must not silently ignore new v2 properties outside its original HMAC schema.
@@ -89,7 +90,14 @@ public final class RegistrationPayload {
                 fields.add(RequestEncoding.Field.object("termsAcknowledgement", List.of(acknowledged, stringField(terms, "policyVersion"))));
             }
         }
-        return RequestEncoding.encode(json, scope, "SUBMIT", "REGISTER", legacy ? 1 : previous ? 2 : 3, fields);
+        // Preserve every historical command byte sequence when the additive opt-in property is absent.
+        if(input.has("whatsappOptIn")) {
+            if(legacy || previous) throw RegistrationFields.invalid("whatsappOptIn");
+            var opt=input.path("whatsappOptIn");
+            if(!opt.path("granted").isBoolean()) throw RegistrationFields.invalid("whatsappOptIn");
+            fields.add(RequestEncoding.Field.object("whatsappOptIn",List.of(RequestEncoding.Field.bool("granted",opt.path("granted").asBoolean()),stringField(opt,"policyVersion"))));
+        }
+        return RequestEncoding.encode(json, scope, "SUBMIT", "REGISTER", input.has("whatsappOptIn") ? 4 : legacy ? 1 : previous ? 2 : 3, fields);
     }
 
     /** No record representation can emit raw form data into an exception or diagnostic. */

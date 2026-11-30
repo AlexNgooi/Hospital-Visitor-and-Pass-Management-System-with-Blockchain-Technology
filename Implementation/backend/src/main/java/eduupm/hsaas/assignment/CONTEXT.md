@@ -47,3 +47,7 @@ V11/new manual enrollment removes required physical destination binding. New iss
 ## 2026-11-30 Blockchain linkage
 
 Manual and historical lifecycle owners pass assignment context into the single existing audit append without changing authority, transitions or idempotent replay. Enabled finite capture shares eventId/outer transaction; disabled mode queues nothing. Issue/return staff remain independent; LOST is not actual return. No WhatsApp change.
+
+## 2026-11-30 WhatsApp handover hook
+
+ManualLifecycle calls the optional notification service only while creating each new manual assignment. One combined job per assignment joins approval/issue/audit/idempotency and rolls back with batch conflict. No-pass, scans, returns, overdue and replay do not enqueue. Disabled/Tryout return before creating work. Root remains sole consent/contact owner; permissions/cardinality/destination/source/lock rules stay intact. V14/business/provider checks NOT_RUN. Sui belongs to its independent module.

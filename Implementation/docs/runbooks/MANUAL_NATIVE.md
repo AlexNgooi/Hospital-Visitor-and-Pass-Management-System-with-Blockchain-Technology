@@ -137,3 +137,15 @@ This switch does not merge main or include the in-progress Blockchain/WhatsApp b
 ## Blockchain source increment (2026-11-30)
 
 This branch adds V13, not yet executed. Deliberately starting this backend with Flyway enabled applies V13 to the dedicated native database even when capture is disabled; review/backup first. Optional --blockchain-config C:/PRIVATE_DIRECTORY/blockchain-capture.json enables public-coordinate Testnet capture only. Omission preserves disabled mode; no worker or wallet is started/read by the launcher. See [MANUAL_BLOCKCHAIN](MANUAL_BLOCKCHAIN.md) for project signer, separate worker, least-privilege grants and manual acceptance. No application/database/service change was performed during source delivery.
+
+## Optional WhatsApp integration — 2026-11-30 source increment
+
+Normal startup remains notification-disabled. WhatsApp code/V14 and explicit `--whatsapp-config <absolute private file>` start/resume option are on codex/whatsapp-notifications. Baseline V12; Blockchain reserves V13, WhatsApp V14. Review final migration order before Flyway startup; no migration/launch was executed here. The option is rejected for initialize/restore, keeps secrets in the backend environment only, and with --no-migrate requires successful V14. Native restore marks nonfinal notification snapshot jobs UNKNOWN to prevent replay. No Sui change or automatic restart/send. Full instructions: [MANUAL_WHATSAPP](MANUAL_WHATSAPP.md).
+
+## Integrated source rollout after local-main review
+
+The reviewed combined source contains V13 (Blockchain) followed by V14 (WhatsApp). Both integrations remain disabled unless explicitly configured. Before switching from the current V12 account-password runtime, review and explicitly apply the two migrations in order using the dedicated native upgrade procedure. Merging local main does not apply them or restart the application.
+
+The combined launcher rejects no-migrate startup unless successful V13 and V14 entries already exist, even with integrations disabled: historical proof and notification status pages require those tables/views. The optional blockchain and WhatsApp configuration files are independent; both may be selected on start/resume, and neither is allowed on initialize/restore or control/read-only commands. Public Blockchain coordinates and secret WhatsApp values reach only the backend child. The Sui worker remains separately managed.
+
+Current live runtime remains the administrator-password worktree described above. The independent module source-delivery notes retain their historical scope. SQL/browser/business/live-provider acceptance remains NOT_RUN; see MANUAL_BLOCKCHAIN.md and MANUAL_WHATSAPP.md before enabling.

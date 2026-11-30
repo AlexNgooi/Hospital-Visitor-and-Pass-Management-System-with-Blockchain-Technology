@@ -15,7 +15,7 @@
 | 登录/角色、动态登记入口、四类表单、审核 | 本机前后端/MySQL；当前源码已实现，手测状态单列 |
 | 库存、单/多 pass、部分归还、可选期限、报表 | 手动办理，不以 reader/scan job 为前置 |
 | MRN | MOCK/SYNTHETIC，命中不替代职员人工核实；live 医院接口待批准 |
-| 通知 | disabled；将来若明确启用，保留单条组合详情与 UNKNOWN 不盲重发规则 |
+| 通知 | 默认 disabled；2026-11-30 独立 WhatsApp 分支实现每 assignment 组合详情、durable jobs、Twilio/本机 worker、签名回调及 UNKNOWN 恢复；V14/真实投递 NOT_RUN，见 MANUAL_WHATSAPP |
 | Sui | 本分支已实现本机 worker/CLI + 远程 Testnet，默认 disabled、未发布，见 [接入计划](SUI_TESTNET.md) |
 | 实体读卡器 | 已退出当前办理流程；已有历史证据兼容读取，不重新启动旧 reader 模块 |
 | 云端托管 | 非当前运行前置，另有需要时再选择和验证 |

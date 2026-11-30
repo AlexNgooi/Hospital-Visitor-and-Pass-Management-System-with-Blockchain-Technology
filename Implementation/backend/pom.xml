@@ -30,6 +30,8 @@
 		<java.version>21</java.version>
 	</properties>
 	<dependencies>
+        <!-- Pinned official request validator; HTTP submission below deliberately has no automatic retries. -->
+        <dependency><groupId>com.twilio.sdk</groupId><artifactId>twilio</artifactId><version>13.1.0</version></dependency>
 		<!-- The QR owner uses this pinned HS256 implementation; human auth still uses JDBC sessions. -->
 		<dependency>
 			<groupId>com.nimbusds</groupId>

@@ -21,7 +21,9 @@ public record FoundationProperties(String environment, String readerMode, String
                 || !java.util.Set.of("disabled", "mock").contains(readerMode)
                 || (readerMode.equals("mock") && !java.util.Set.of("synthetic", "test").contains(environment))
                 || !java.util.Set.of("mock", "manual").contains(mrnMode)
-                || !"disabled".equals(notificationMode) || !java.util.Set.of("disabled","testnet").contains(blockchainMode)
+                || !java.util.Set.of("disabled", "twilio").contains(notificationMode)
+                || (!"disabled".equals(notificationMode) && !java.util.Set.of("synthetic", "test").contains(environment))
+                || !java.util.Set.of("disabled", "testnet").contains(blockchainMode)
                 || (!secureCookie && !java.util.Set.of("development", "test").contains(environment))) {
             throw new IllegalStateException("Invalid foundation mode or cookie configuration");
         }

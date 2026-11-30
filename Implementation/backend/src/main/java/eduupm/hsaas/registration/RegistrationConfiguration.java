@@ -33,8 +33,9 @@ public class RegistrationConfiguration {
     }
     @Bean public RegistrationService registrationService(JdbcTemplate jdbc, JsonMapper json, Clock clock, TransactionTemplate tx,
             QrEntryService entries, SessionCapabilities capabilities, RegistrationStore store, LocalAuditPort audit,
-            IdempotencyPort commands, FoundationProperties properties, HospitalVerificationPort hospital) {
-        return new RegistrationService(jdbc, json, clock, tx, entries, capabilities, store, audit, commands, properties, hospital);
+            IdempotencyPort commands, FoundationProperties properties, HospitalVerificationPort hospital, eduupm.hsaas.notification.NotificationProperties notifications) {
+        var service=new RegistrationService(jdbc, json, clock, tx, entries, capabilities, store, audit, commands, properties, hospital);
+        service.notifications(notifications); return service;
     }
     /** Only bounded expired temporary feedback is removed; this does not invent a registration-history retention policy. */
     @Bean public FeedbackCleanup feedbackCleanup(RegistrationService service) { return new FeedbackCleanup(service); }

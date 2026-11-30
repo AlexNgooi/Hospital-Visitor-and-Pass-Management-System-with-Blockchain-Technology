@@ -1,0 +1,14 @@
+/* Operational status uses the existing shell tokens and natural reflow; text never depends on colour alone. */
+.whatsapp-page { display: grid; gap: 24px; max-width: 1100px; margin: 0 auto; }
+.whatsapp-heading, .whatsapp-job-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.whatsapp-heading h1 { margin: 0 0 8px; }
+.whatsapp-heading p { margin: 0; max-width: 65ch; }
+.whatsapp-notice, .whatsapp-job { padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.whatsapp-notice p, .whatsapp-job p { max-width: 80ch; }
+.whatsapp-jobs { display: grid; gap: 16px; }
+.whatsapp-job h2 { font-size: 16px; overflow-wrap: anywhere; margin: 0; }
+.whatsapp-job-heading strong { font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+.whatsapp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.whatsapp-confirm { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.whatsapp-confirm input { width: 20px; height: 20px; flex-shrink: 0; }
+@media (max-width: 600px) { .whatsapp-notice, .whatsapp-job { padding: 16px; } .whatsapp-heading { align-items: flex-start; } }

@@ -45,3 +45,7 @@ The incremental admin OpenAPI now describes password/confirmPassword creation, o
 ## 2026-11-30 Blockchain increment
 
 [blockchain.openapi.json](blockchain.openapi.json) owns the V13 ADMIN proof read/verify/retry contract and configured capability values. Frontend uses feature-local runtime schemas; frozen foundation/generated contracts remain unchanged. Writes enqueue database work only; native worker owns remote Testnet I/O. [MANUAL_BLOCKCHAIN](../runbooks/MANUAL_BLOCKCHAIN.md) records encoding, reconciliation, disabled defaults and NOT_RUN runtime checks.
+
+## 2026-11-30 WhatsApp increment
+
+[whatsapp.openapi.json](whatsapp.openapi.json) supplements current source with protected status/revoke/reconcile, exact signed callbacks, optional grant and capability values. It documents this increment; the frozen foundation mirror/generated declaration stays historical and untouched. No live acceptance. See [MANUAL_WHATSAPP](../runbooks/MANUAL_WHATSAPP.md).
