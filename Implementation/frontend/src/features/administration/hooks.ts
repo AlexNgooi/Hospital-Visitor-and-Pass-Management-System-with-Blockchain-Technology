@@ -40,7 +40,7 @@ export function useSave(reload: () => void) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setMessage("");
     try { await action(); setTone("success"); setMessage("Saved. Refreshing current data."); done?.(); reload(); }
-    catch (error) { setTone("error"); setMessage(error instanceof ClientError && error.code === "LAST_ADMIN_REQUIRED" ? "Keep at least one active administrator." : error instanceof ClientError && error.code === "LOGIN_UNAVAILABLE" ? "That login or email is already in use. Refresh the account list." : error instanceof ClientError && error.kind !== "api" ? `${safeError(error)} Outcome unknown. Inspect refreshed data before submitting another change.` : safeError(error)); reload(); }
+    catch (error) { setTone("error"); setMessage(error instanceof ClientError && error.code === "LAST_ADMIN_REQUIRED" ? "Keep at least one active administrator." : error instanceof ClientError && error.code === "LOGIN_UNAVAILABLE" ? "That login is already in use. Refresh the account list." : error instanceof ClientError && error.kind !== "api" ? `${safeError(error)} Outcome unknown. Inspect refreshed data before submitting another change.` : safeError(error)); reload(); }
     finally { lock.current = false; setBusy(false); }
   }
   return { busy, message, tone, run };

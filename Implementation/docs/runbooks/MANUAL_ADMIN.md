@@ -1,7 +1,15 @@
-# Admin redesign — local handoff
+# Administrator management — local handoff
 
 Date: 2026-11-16. Branch: `codex/admin-management-redesign`, based on main `ced2c6c`.
 Worktree: `C:/Users/alexy/.codex/worktrees/admin-management-redesign/FYP Dev`.
+
+## Current account flow (2026-11-30)
+
+The `codex/admin-set-password` branch restores administrator-set passwords. New accounts require full name, login, role, password and password confirmation; no email, SMTP setup, generated temporary password or first-login change is used. Active staff can sign in immediately with the password supplied by the administrator. Passwords require at least 12 characters and at most 72 UTF-8 bytes, with no trimming or normalization. The form supports paste and show/hide, and clears credential inputs after submission and on dismissal. Passwords/hashes never appear in staff responses, audit snapshots or history.
+
+Edit account accepts an optional replacement password with confirmation. Leave both fields empty to retain the current hash. A replacement uses the existing version/security-epoch transaction, revokes all old sessions and appends `PASSWORD_CHANGED` without storing the secret. For an existing account awaiting old email setup (`passwordRequired=true`), the administrator must set a replacement; its temporary credential is never silently promoted to a permanent password. Other existing account hashes are preserved. Last-ready-admin and Active/Inactive rules remain enforced.
+
+No new migration is needed on an already V12 database. V10/V12 and their legacy columns remain immutable for compatibility; old email metadata/history is not rewritten or deleted. Build frontend/backend together and switch deliberately using [MANUAL_NATIVE](MANUAL_NATIVE.md). Existing source versions and historical checks below retain their original scope; this section supersedes their onboarding instructions. This change does not enable blockchain or WhatsApp.
 
 ## Before running this version
 
@@ -20,34 +28,18 @@ The source and build are separate from the currently running application. No app
 - Inventory search/type/destination/status filters query the whole authorized stock. Summary counts honor search/type/destination and cover all statuses. Enrollment, lost/disable/restore confirmations, expected versions, history and UNKNOWN recovery remain in the existing lifecycle owner. Admin cannot issue or return passes.
 - Audit supports dates, staff, event action and module filters, safe event details and a separate before/after configuration-history tab. No pass, pass rename, registration detail viewing, initial email request and password-change actions have labels/filter options. The event action filter applies only to events; the other filters also apply to configuration history. These remain local records, with blockchain disabled.
 
-## Staff email configuration
+## Staff credentials
 
-SMTP is a separate, opt-in **staff onboarding** function. It does not enable visitor WhatsApp/notification jobs, blockchain or a hospital integration. Missing configuration disables account creation with a visible explanation; the server also rejects creation before inserting an account. No private config was read or copied.
+No staff-email environment variables or Gmail App Password are needed by this version. SMTP sender/dependency/configuration and the readiness/resend/initial-change endpoints have been removed. No private runtime configuration is read or changed by this source update. Existing `STAFF_EMAIL_REQUESTED` events remain readable as historical records.
 
-Set the following in the selected application's private runtime configuration, outside Git:
-
-| Variable | Meaning |
-|---|---|
-| `HSAAS_STAFF_EMAIL_ENABLED` | Explicit `true`; defaults to `false` |
-| `HSAAS_STAFF_EMAIL_HOST` | Approved SMTP host |
-| `HSAAS_STAFF_EMAIL_PORT` | STARTTLS port; defaults to 587 |
-| `HSAAS_STAFF_EMAIL_USERNAME` | SMTP account, if authentication is required |
-| `HSAAS_STAFF_EMAIL_PASSWORD` | SMTP credential, never commit or paste into a chat |
-| `HSAAS_STAFF_EMAIL_FROM` | Approved sender email |
-| `HSAAS_STAFF_EMAIL_LOGIN_URL` | Canonical reachable login URL; HTTPS required except loopback HTTP |
-
-The sender requires STARTTLS and certificate hostname verification, with bounded connect/read/write timeouts. Readiness means configuration is present, not a successful SMTP connection. Confirm the chosen hostname/network and sender permissions before real use. Loopback links only work on the same computer.
-
-Creation commits before SMTP; plaintext credentials exist only in transient request memory and the intended email, never API responses, logs, audit, browser storage or the database. `ACCEPTED` means accepted by the mail server, **not inbox delivery**. `UNKNOWN` means delivery could not be confirmed. `PENDING` can mean sending or an interrupted process; it is not success.
-
-If the HTTP result is uncertain, refresh the directory and inspect the account first. Creation uses unique login/email to prevent duplicate accounts; it has no automatic retry. Edit an active account awaiting setup to deliberately send a replacement initial password; this rotates the old credential and revokes old sessions. A pending send has a one-minute guard before replacement. If an incorrect pending email is changed, the old temporary password is immediately expired and a replacement must be requested for the corrected address. Updating an address does not verify inbox ownership. Deactivated or already initialized staff cannot use the initial-password resend endpoint.
+If a save outcome is unknown, refresh and inspect the account before another deliberate command. Creation retains unique canonical login protection. Password replacement is guarded by the expected account version and current administrator authority; stale edits cannot replace a newer password. Share the chosen sign-in details directly with the intended staff member.
 
 ## User-run acceptance — NOT_RUN
 
 1. After separately reviewing/applying V10 and starting this branch, confirm the four menu entries and that Visitor management is absent. Check the desktop sidebar and narrow-window navigation drawer.
 2. Confirm that Staff creation is initially hidden, opens only from Create account, traps focus, closes with Cancel/X/Escape when idle and restores focus. Check inline invalid fields, duplicate login/email and the last ready admin protection. Inspect counter-grant changes and revoked sessions.
-3. With email disabled, confirm the explanation and absence of a new account. With an approved sender and recipient, create a synthetic staff account and inspect actual delivery. Check ACCEPTED vs UNKNOWN/PENDING wording; do not infer delivery from acceptance.
-4. Sign in with its temporary password: direct `/api/admin/**` and `/api/staff/**` requests must fail before password setup. Confirm matching new passwords, temporary-password check, expiry, normal re-login and denial of old sessions/old temporary password. Check explicit resend and correction of a pending email, including concurrent/stale versions.
+3. With no email configuration, create a synthetic staff account using matching administrator-set passwords. Verify mismatched, short and over-72-byte passwords are rejected. Cancel/reopen the dialog and verify passwords are empty. Confirm no email fields, email readiness request or outgoing email exists.
+4. Sign in with the chosen password and immediately use the account role, without a password-setup screen. Edit without credential fields and verify the old password is preserved. Replace it and verify the old password/sessions fail, the new password works and System audit records the actor/time without the secret. Exercise stale/concurrent versions, self-reset and last ready admin protection. For a legacy pending-email account, verify old temporary login is blocked until Admin sets a replacement; then normal login works. Check inactive accounts remain blocked and removed mail/change endpoints cannot mutate accounts.
 5. Compare Overview tables/charts/CSV/PNG using an approved synthetic dataset, zero-data and cross-midnight MYT cases. Test category/destination/date filters, multiple passes per registration, lost closures and no deadlines. Verify CSV has all matching rows, correct row types, 25 columns per row and no private visitor/patient fields. Test formula-looking labels and limit rejection.
 6. Confirm all four PNG charts, scope/time labels and legends. Change filters during an export, simulate stale/unauthorized data and an uncertain download; no automatic retry or old-filter download may occur.
 7. Search/filter inventory with records beyond the first 25; verify summary scope, enrollment naming, selected-card history and lost/disable/restore conflict/UNKNOWN behavior.

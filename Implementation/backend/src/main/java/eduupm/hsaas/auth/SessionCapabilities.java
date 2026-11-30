@@ -60,7 +60,7 @@ public class SessionCapabilities {
             if (old != null) { principals.add(old.actor()); }
             principals.stream().distinct().sorted().forEach(accounts::lock);
             Accounts.Account actor = accounts.lock(actorId);
-            if (!actor.active() || actor.epoch()!=authenticatedEpoch) { throw ApiFailure.unauthenticated(); }
+            if (!actor.active() || actor.passwordChangeRequired() || actor.epoch()!=authenticatedEpoch) { throw ApiFailure.unauthenticated(); }
             Binding current = findBinding(bindingId, true);
             if (current.invalidated() || !Objects.equals(discovered.owner(), current.owner())) { throw ApiFailure.unauthenticated(); }
             if(current.generation()>=9007199254740991L) { throw new ApiFailure(409,"VERSION_CONFLICT","Start a new session."); }
@@ -138,12 +138,10 @@ public class SessionCapabilities {
 
     /** Checks the current browser without trusting its cached role or permissions. */
     public Accounts.Account requireHuman(String bindingId, String contextId, Long generation, String login) {
-        var actor=requireCredentialSession(bindingId,contextId,generation,login);
-        if(actor.passwordChangeRequired()) throw new ApiFailure(403,"PASSWORD_CHANGE_REQUIRED","Set your own password before accessing this workspace.");
-        return actor;
+        return requireCredentialSession(bindingId,contextId,generation,login);
     }
 
-    /** Restricted sessions may only inspect identity, change the initial password or sign out. */
+    /** Revalidates normal credentials; legacy pending accounts require administrator recovery. */
     public Accounts.Account requireCredentialSession(String bindingId,String contextId,Long generation,String login) {
         if (bindingId == null || contextId == null) { throw ApiFailure.unauthenticated(); }
         Context discovered=findContext(contextId, false);
@@ -153,8 +151,8 @@ public class SessionCapabilities {
             var actual=metadata.byPrimaryId(binding.primary());
             checkActive(binding, context, actor, actual, generation);
             if (!actor.login().equals(login)) { throw ApiFailure.unauthenticated(); }
-            if(actor.passwordChangeRequired() && (actor.temporaryPasswordExpiresAt()==null || !clock.instant().isBefore(actor.temporaryPasswordExpiresAt())))
-                throw new ApiFailure(401,"AUTHENTICATION_REQUIRED","The temporary password has expired. Contact your administrator.");
+            if(actor.passwordChangeRequired())
+                throw new ApiFailure(401,"AUTHENTICATION_REQUIRED","Contact your administrator to set an account password.");
             return actor;
         });
     }

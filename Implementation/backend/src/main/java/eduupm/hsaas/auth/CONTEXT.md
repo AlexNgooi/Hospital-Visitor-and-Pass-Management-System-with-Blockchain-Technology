@@ -13,3 +13,7 @@ V10 adds staff metadata, required initial-password change, expiry and email stat
 ## V12 staff access
 
 Superseded on 2026-11-24: active is the single account access switch. Active COUNTER_STAFF accounts can handle visitors/passes after password setup; inactive accounts cannot authenticate or use existing sessions. staffAccessEnabled in Me is a derived capability only. The V12 staff_access_enabled column remains unused for migration compatibility. The separate staff-access mutation port is removed; versioned account changes retain the security epoch, last-admin protection, audit and account/binding/context lock order.
+
+## 2026-11-30 administrator-set passwords (supersedes onboarding above)
+
+Admin-set passwords replace email onboarding and initial self-change. Mail sender and InitialPasswordController are removed; Me omits passwordChangeRequired. The legacy database flag remains an internal hold: old pending accounts cannot authenticate or use sessions until Admin replaces the password. AccountChanges accepts a server-computed replacement hash under the existing identity/account/session lock and version/epoch/audit transaction. Last ready admin protection remains. V10/V12 are immutable; no migration or data rewrite.

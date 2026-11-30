@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HSAAS administration redesign increment",
-    "version": "2026-11-24",
-    "description": "Current authorized increment for codex/admin-management-redesign. Supplements the frozen foundation mirror; does not claim complete application OpenAPI coverage. ADMIN does not inherit counter staff authority. All writes use same-origin CSRF. Visitor management is excluded. V11 adds Ward/Other destinations, unbound manual stock, registration-scoped loans and explicitly audited visitor-name report views/exports. Dynamic visitor-type/field management remains excluded. V12 removes counter records. Account active status now controls both sign-in and role operations; there is no separate staff-access setting."
+    "version": "2026-11-30",
+    "description": "Current authorized increment for codex/admin-management-redesign. Supplements the frozen foundation mirror; does not claim complete application OpenAPI coverage. ADMIN does not inherit counter staff authority. All writes use same-origin CSRF. Visitor management is excluded. V11 adds Ward/Other destinations, unbound manual stock, registration-scoped loans and explicitly audited visitor-name report views/exports. Dynamic visitor-type/field management remains excluded. V12 removes counter records. Account active status now controls both sign-in and role operations; there is no separate staff-access setting. Staff passwords are set by an administrator; email onboarding and self-service initial-password change are removed. Existing V10/V12 migrations and historical audit rows are retained."
   },
   "servers": [
     {
@@ -13,7 +13,7 @@
   "paths": {
     "/api/auth/me": {
       "get": {
-        "summary": "Current session; passwordChangeRequired restricts all business APIs until the initial password is replaced.",
+        "summary": "Current authorized session. Legacy pending email accounts cannot sign in until an administrator sets a password.",
         "security": [
           {
             "sessionCookie": []
@@ -21,7 +21,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
+            "description": "Current authorized result.",
             "content": {
               "application/json": {
                 "schema": {
@@ -37,95 +37,10 @@
             "description": "Expired, revoked or absent session"
           },
           "403": {
-            "description": "Role denied or password change required"
+            "description": "Role denied."
           },
           "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
-          },
-          "422": {
-            "description": "The complete export exceeds the row or byte limit"
-          }
-        }
-      }
-    },
-    "/api/auth/change-password": {
-      "post": {
-        "summary": "Replace an unexpired initial password, revoke old sessions and require a new sign-in. Passwords allow paste and are limited to 72 UTF-8 bytes.",
-        "security": [
-          {
-            "sessionCookie": [],
-            "csrfHeader": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Saved"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input"
-          },
-          "401": {
-            "description": "Expired, revoked or absent session"
-          },
-          "403": {
-            "description": "Role denied or password change required"
-          },
-          "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
-          },
-          "422": {
-            "description": "The complete export exceeds the row or byte limit"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeInitialPassword"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/admin/staff-email": {
-      "get": {
-        "summary": "Read configured/disabled status only, without connecting to SMTP or exposing secrets.",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EmailReadiness"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input"
-          },
-          "401": {
-            "description": "Expired, revoked or absent session"
-          },
-          "403": {
-            "description": "Role denied or password change required"
-          },
-          "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
+            "description": "Version conflict, duplicate login or last ready administrator protection."
           },
           "422": {
             "description": "The complete export exceeds the row or byte limit"
@@ -135,7 +50,7 @@
     },
     "/api/admin/users": {
       "get": {
-        "summary": "Read staff directory and explicit counter permissions; never return password material.",
+        "summary": "Read staff directory and legacy administrator-password requirements; never return credentials.",
         "security": [
           {
             "sessionCookie": []
@@ -143,7 +58,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
+            "description": "Current authorized result.",
             "content": {
               "application/json": {
                 "schema": {
@@ -162,10 +77,10 @@
             "description": "Expired, revoked or absent session"
           },
           "403": {
-            "description": "Role denied or password change required"
+            "description": "Role denied."
           },
           "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
+            "description": "Version conflict, duplicate login or last ready administrator protection."
           },
           "422": {
             "description": "The complete export exceeds the row or byte limit"
@@ -173,7 +88,7 @@
         }
       },
       "post": {
-        "summary": "Generate a 24-hour temporary password, commit the staff account and request a single initial email. No manual reason or password is accepted.",
+        "summary": "Create an active account with an administrator-set password. No email is required or sent; staff can sign in immediately.",
         "security": [
           {
             "sessionCookie": [],
@@ -182,11 +97,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
+            "description": "Current authorized result.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Delivery"
+                  "$ref": "#/components/schemas/Saved"
                 }
               }
             }
@@ -198,10 +113,10 @@
             "description": "Expired, revoked or absent session"
           },
           "403": {
-            "description": "Role denied or password change required"
+            "description": "Role denied."
           },
           "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
+            "description": "Version conflict, duplicate login or last ready administrator protection."
           },
           "422": {
             "description": "The complete export exceeds the row or byte limit"
@@ -221,7 +136,7 @@
     },
     "/api/admin/users/{id}": {
       "patch": {
-        "summary": "Versioned metadata/type/status change; revoke old sessions. A pending email change invalidates the old temporary password. Reason is recorded automatically.",
+        "summary": "Versioned account edit with optional administrator password replacement; revokes old sessions and preserves last ready administrator protection.",
         "security": [
           {
             "sessionCookie": [],
@@ -230,7 +145,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
+            "description": "Current authorized result.",
             "content": {
               "application/json": {
                 "schema": {
@@ -246,10 +161,10 @@
             "description": "Expired, revoked or absent session"
           },
           "403": {
-            "description": "Role denied or password change required"
+            "description": "Role denied."
           },
           "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
+            "description": "Version conflict, duplicate login or last ready administrator protection."
           },
           "422": {
             "description": "The complete export exceeds the row or byte limit"
@@ -278,65 +193,6 @@
         }
       }
     },
-    "/api/admin/users/{id}/initial-email": {
-      "post": {
-        "summary": "Deliberately rotate and resend the temporary password for an active account awaiting setup. Never retry automatically.",
-        "security": [
-          {
-            "sessionCookie": [],
-            "csrfHeader": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Delivery"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input"
-          },
-          "401": {
-            "description": "Expired, revoked or absent session"
-          },
-          "403": {
-            "description": "Role denied or password change required"
-          },
-          "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
-          },
-          "422": {
-            "description": "The complete export exceeds the row or byte limit"
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]{0,18}$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResendInitial"
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/cards": {
       "get": {
         "summary": "Search inventory by pass code / visitor type / status. Physical stock has no destination restriction; summary ignores status.",
@@ -347,7 +203,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
+            "description": "Current authorized result.",
             "content": {
               "application/json": {
                 "schema": {
@@ -363,10 +219,10 @@
             "description": "Expired, revoked or absent session"
           },
           "403": {
-            "description": "Role denied or password change required"
+            "description": "Role denied."
           },
           "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
+            "description": "Version conflict, duplicate login or last ready administrator protection."
           },
           "422": {
             "description": "The complete export exceeds the row or byte limit"
@@ -431,7 +287,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
+            "description": "Current authorized result.",
             "content": {
               "application/json": {
                 "schema": {
@@ -447,10 +303,10 @@
             "description": "Expired, revoked or absent session"
           },
           "403": {
-            "description": "Role denied or password change required"
+            "description": "Role denied."
           },
           "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
+            "description": "Version conflict, duplicate login or last ready administrator protection."
           },
           "422": {
             "description": "The complete export exceeds the row or byte limit"
@@ -516,7 +372,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Current authorized result; SMTP acceptance is not confirmed inbox delivery.",
+            "description": "Current authorized result.",
             "content": {
               "application/json": {
                 "schema": {
@@ -532,10 +388,10 @@
             "description": "Expired, revoked or absent session"
           },
           "403": {
-            "description": "Role denied or password change required"
+            "description": "Role denied."
           },
           "409": {
-            "description": "Version conflict, duplicate login/email, last ready administrator protection, email configuration missing or pending send"
+            "description": "Version conflict, duplicate login or last ready administrator protection."
           },
           "422": {
             "description": "The complete export exceeds the row or byte limit"
@@ -937,24 +793,34 @@
             "minLength": 1,
             "maxLength": 120
           },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "maxLength": 254
-          },
           "role": {
             "type": "string",
             "enum": [
               "ADMIN",
               "COUNTER_STAFF"
             ]
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 72,
+            "writeOnly": true,
+            "description": "Exact secret, not trimmed or normalized. At most 72 UTF-8 bytes; never returned, logged or audited."
+          },
+          "confirmPassword": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 72,
+            "writeOnly": true,
+            "description": "Must equal password exactly."
           }
         },
         "required": [
           "login",
           "fullName",
-          "email",
-          "role"
+          "role",
+          "password",
+          "confirmPassword"
         ]
       },
       "EditStaff": {
@@ -980,16 +846,27 @@
             "type": "string",
             "maxLength": 120
           },
-          "email": {
+          "password": {
             "type": "string",
-            "maxLength": 254
+            "minLength": 12,
+            "maxLength": 72,
+            "writeOnly": true,
+            "description": "Exact secret, not trimmed or normalized. At most 72 UTF-8 bytes; never returned, logged or audited."
+          },
+          "confirmPassword": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 72,
+            "writeOnly": true,
+            "description": "Must equal password exactly."
           }
         },
         "required": [
           "version",
           "role",
           "active"
-        ]
+        ],
+        "description": "Omit both credential fields to preserve the existing hash. If either is supplied, both must be valid. Replacement clears legacy onboarding state in the same transaction; no plaintext appears in history or audit."
       },
       "Staff": {
         "type": "object",
@@ -1011,7 +888,7 @@
           },
           "active": {
             "type": "boolean",
-            "description": "Single account switch: inactive prevents sign-in and existing-session use; active counter staff can manage visitors and passes after password setup."
+            "description": "Inactive prevents sign-in and old-session use. Active staff with an administrator-set password can use staff features."
           },
           "version": {
             "type": "integer",
@@ -1021,23 +898,9 @@
           "fullName": {
             "type": "string"
           },
-          "email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "passwordChangeRequired": {
-            "type": "boolean"
-          },
-          "onboardingDelivery": {
-            "type": "string",
-            "enum": [
-              "NOT_REQUIRED",
-              "PENDING",
-              "ACCEPTED",
-              "UNKNOWN"
-            ]
+          "passwordRequired": {
+            "type": "boolean",
+            "description": "Legacy account still has an emailed temporary credential; an administrator must set a replacement before sign-in."
           }
         },
         "required": [
@@ -1047,85 +910,7 @@
           "active",
           "version",
           "fullName",
-          "email",
-          "passwordChangeRequired",
-          "onboardingDelivery"
-        ]
-      },
-      "EmailReadiness": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "configured": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "configured"
-        ]
-      },
-      "Delivery": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "saved": {
-            "const": true
-          },
-          "id": {
-            "type": "string",
-            "pattern": "^[1-9][0-9]{0,18}$"
-          },
-          "emailStatus": {
-            "type": "string",
-            "enum": [
-              "ACCEPTED",
-              "UNKNOWN"
-            ]
-          }
-        },
-        "required": [
-          "saved",
-          "id",
-          "emailStatus"
-        ]
-      },
-      "ResendInitial": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "version": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740990
-          }
-        },
-        "required": [
-          "version"
-        ]
-      },
-      "ChangeInitialPassword": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "currentPassword": {
-            "type": "string",
-            "maxLength": 72
-          },
-          "newPassword": {
-            "type": "string",
-            "minLength": 12,
-            "maxLength": 72
-          },
-          "confirmPassword": {
-            "type": "string",
-            "minLength": 12,
-            "maxLength": 72
-          }
-        },
-        "required": [
-          "currentPassword",
-          "newPassword",
-          "confirmPassword"
+          "passwordRequired"
         ]
       },
       "ChartRequest": {
@@ -1231,8 +1016,7 @@
           "id",
           "login",
           "role",
-          "staffAccessEnabled",
-          "passwordChangeRequired"
+          "staffAccessEnabled"
         ],
         "properties": {
           "id": {
@@ -1251,12 +1035,9 @@
               "COUNTER_STAFF"
             ]
           },
-          "passwordChangeRequired": {
-            "type": "boolean"
-          },
           "staffAccessEnabled": {
             "type": "boolean",
-            "description": "Derived from active account status, COUNTER_STAFF role and completed password setup; never independently editable."
+            "description": "Derived from active COUNTER_STAFF status and a usable administrator-set password; never independently editable."
           }
         },
         "description": "Minimal current authenticated staff projection."

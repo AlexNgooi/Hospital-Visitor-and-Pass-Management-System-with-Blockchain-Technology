@@ -42,14 +42,14 @@ public class Accounts implements UserDetailsService {
 
     /** HTTP identifiers are decimal strings to avoid JavaScript long precision loss. */
     public Me view(Account account) {
-        return new Me(Long.toString(account.id()), account.login(), account.role(), account.canHandleVisitors(), account.passwordChangeRequired());
+        return new Me(Long.toString(account.id()), account.login(), account.role(), account.canHandleVisitors());
     }
 
     /** Credential-bearing objects stay internal and are never controller responses. */
     public record Account(long id, String login, String passwordHash, String role, boolean active, long epoch, boolean passwordChangeRequired, java.time.Instant temporaryPasswordExpiresAt) {
         /** Keeps internal fixtures and bootstrap callers source compatible with established accounts. */
         public Account(long id,String login,String hash,String role,boolean active,long epoch) { this(id,login,hash,role,active,epoch,false,null); }
-        /** Active staff can handle visitors after password setup; administrators retain their own role. */
+        /** Legacy emailed credentials remain blocked until an administrator replaces the password. */
         public boolean canHandleVisitors() { return active && role.equals("COUNTER_STAFF") && !passwordChangeRequired; }
         /** Internal credentials are redacted even during accidental diagnostic formatting. */
         @Override public String toString() { return "Account[id="+id+", credentials=REDACTED]"; }
@@ -60,7 +60,7 @@ public class Accounts implements UserDetailsService {
         private final long actorId;
         private final long securityEpoch;
         public StaffPrincipal(Account account) {
-            super(account.login(),account.passwordHash(),account.active(),true,true,true,
+            super(account.login(),account.passwordHash(),account.active() && !account.passwordChangeRequired(),true,true,true,
                     java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_"+account.role())));
             actorId=account.id(); securityEpoch=account.epoch();
         }
@@ -68,5 +68,5 @@ public class Accounts implements UserDetailsService {
         public long securityEpoch() { return securityEpoch; }
     }
     /** staffAccessEnabled is a derived capability for existing clients, never a separate account setting. */
-    public record Me(String id, String login, String role, boolean staffAccessEnabled, boolean passwordChangeRequired) {}
+    public record Me(String id, String login, String role, boolean staffAccessEnabled) {}
 }

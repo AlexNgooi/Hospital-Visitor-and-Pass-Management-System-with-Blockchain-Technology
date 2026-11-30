@@ -183,3 +183,7 @@ Physical passes no longer bind a destination; registration still requires intend
 ## 2026-11-24 staff account status simplification
 
 Staff management uses one Active/Inactive status. Active COUNTER_STAFF can sign in and manage visitors/passes after completing initial-password setup. Inactive cannot sign in or continue using an existing session. No independent Enable/Disable staff access setting remains. ADMIN retains administration permissions only; last-ready-admin protection, version checks, confirmation and session revocation remain. All currently active staff, including those previously denied by the old staff-access flag, follow the new rule. No database status values are rewritten. User-run acceptance: deactivate while signed in, verify login and QR/review/issue/return denial, reactivate and verify a fresh sign-in can operate; verify onboarding and last-admin protection. SQL/browser/business acceptance NOT_RUN.
+
+## 2026-11-30 account password requirement
+
+用户撤回额外 Email 验证/首次密码邮件需求：Admin 创建账号时手动设置并确认密码，Active staff 直接登录使用。编辑账号可由 Admin 重设密码；不输入则保留现有密码。无自动生成、邮件、强制首次改密或自助邮件重设。旧待邮件初始化账号须先由 Admin 设置新密码，不能直接放行临时凭据。验收步骤见 MANUAL_ADMIN；真实登录/业务/数据库验收 NOT_RUN。WhatsApp 与未来 Sui 范围保留，本轮不启动。

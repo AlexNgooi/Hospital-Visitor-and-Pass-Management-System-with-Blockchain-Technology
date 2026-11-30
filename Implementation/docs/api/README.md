@@ -37,3 +37,7 @@ The incremental admin OpenAPI now covers Ward/Other catalogue commands and audit
 ## Shared staff workspace
 
 The current [administrator contract](admin-management.openapi.json) includes account-level staff access and the updated session response. The current [QR contract](registration-entry.openapi.json) retains category and environment scope. staffAccessEnabled replaces counterIds on login and me. Staff review and pass list filters no longer take a counter. The historical foundation mirror and its generated frontend declarations are retained for the unchanged CSRF and error shapes.
+
+## 2026-11-30 administrator-set credentials
+
+The incremental admin OpenAPI now describes password/confirmPassword creation, optional versioned password replacement, passwordRequired for legacy pending accounts, and CurrentMe without the first-login field. Staff-email readiness, initial-email resend and initial self-change routes are removed. The frozen foundation mirror/generated declarations and historical evidence remain unchanged. See MANUAL_ADMIN for current rollout and user-run checks.

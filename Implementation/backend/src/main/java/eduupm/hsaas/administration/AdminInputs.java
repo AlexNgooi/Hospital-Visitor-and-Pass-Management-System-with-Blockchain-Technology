@@ -17,6 +17,11 @@ public final class AdminInputs {
     public static String reason(String value) { if(!REASONS.contains(value==null?"":value)) throw invalid(); return value; }
     public static String role(String value) { if(!Set.of("ADMIN","COUNTER_STAFF").contains(value==null?"":value)) throw invalid(); return value; }
     public static boolean active(Boolean value) { if(value==null) throw invalid(); return value; }
+    /** Preserve the exact secret; BCrypt accepts at most 72 UTF-8 bytes without truncation. */
+    public static void password(String value,String confirmation) {
+        if(value==null || value.length()<12 || value.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72 || !value.equals(confirmation))
+            throw new ApiFailure(400,"PASSWORD_INVALID","Use matching passwords of at least 12 characters and at most 72 UTF-8 bytes.");
+    }
     /** Reference labels accept readable text, while control/format characters cannot enter lists or exports. */
     public static String name(String value) {
         if(value==null || value.isBlank() || value.length()>120 || value.codePoints().anyMatch(c->Character.isISOControl(c)||Character.getType(c)==Character.FORMAT)) throw invalid();

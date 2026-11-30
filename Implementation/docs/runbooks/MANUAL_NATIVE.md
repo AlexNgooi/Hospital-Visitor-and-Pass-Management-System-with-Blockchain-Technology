@@ -112,7 +112,7 @@ apply 在一个事务中锁库存、检查计划中的名称/版本/状态与总
 
 ## Admin redesign branch prerequisite
 
-The `codex/admin-management-redesign` worktree requires the new V10 staff-onboarding migration before use. It was not applied during implementation; starting it with `--no-migrate` against an older schema will not work. Staff onboarding SMTP is separately opt-in and disabled by default. See [MANUAL_ADMIN.md](MANUAL_ADMIN.md) for this branch's exact prerequisites, configuration variables and user-run acceptance; do not automatically replace a running application or migrate the original `hsaas_db`.
+The `codex/admin-management-redesign` worktree requires the new V10 staff-onboarding migration before use. It was not applied during implementation; starting it with `--no-migrate` against an older schema will not work. The historical redesign introduced opt-in SMTP; the current administrator-set-password flow removes that requirement. See [MANUAL_ADMIN.md](MANUAL_ADMIN.md) for this branch's exact prerequisites, configuration variables and user-run acceptance; do not automatically replace a running application or migrate the original `hsaas_db`.
 
 ## 2026-11-17 current admin worktree runtime
 

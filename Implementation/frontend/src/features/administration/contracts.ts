@@ -6,12 +6,10 @@ export const version = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 export const referenceSchema = z.object({ id, code: z.string(), name: z.string(), active: z.boolean(), version, kind: z.enum(["WARD", "OTHER"]).nullable() });
 export const referencesSchema = z.array(referenceSchema);
 export type Reference = z.infer<typeof referenceSchema>;
-export const usersSchema = z.array(z.object({ id, login: z.string(), role: z.enum(["ADMIN", "COUNTER_STAFF"]), active: z.boolean(), version, fullName: z.string(), email: z.string().nullable(), passwordChangeRequired: z.boolean(), onboardingDelivery: z.enum(["NOT_REQUIRED", "PENDING", "ACCEPTED", "UNKNOWN"]) }));
+export const usersSchema = z.array(z.object({ id, login: z.string(), role: z.enum(["ADMIN", "COUNTER_STAFF"]), active: z.boolean(), version, fullName: z.string(), passwordRequired: z.boolean() }));
 export type User = z.infer<typeof usersSchema>[number];
 /** Null is an explicit default without a deadline; zero and placeholder dates are never accepted. */
 export const settingsSchema = z.array(z.object({ id, key: z.string(), value: z.number().int().min(1).max(720).nullable(), version }));
-export const staffEmailSchema = z.object({ configured: z.boolean() });
-export const deliverySchema = z.object({ saved: z.literal(true), id, emailStatus: z.enum(["ACCEPTED", "UNKNOWN"]) });
 export const savedSchema = z.object({ saved: z.literal(true) });
 export const capabilitiesSchema = z.object({ environment: z.string(), readerMode: z.string(), mrnMode: z.string(), notificationStatus: z.literal("NOT_ENABLED"), blockchainStatus: z.literal("NOT_ENABLED"), auditStatus: z.literal("LOCAL_ONLY") });
 /** Nullable actual return and deadline fields preserve open/lost history without inventing timestamps. */

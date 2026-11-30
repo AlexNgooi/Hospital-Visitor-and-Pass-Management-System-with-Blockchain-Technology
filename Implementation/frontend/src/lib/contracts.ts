@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { components } from "../generated/api";
 
-/** Session IDs stay opaque; staffAccessEnabled is derived from active status, role and password setup. */
+/** Session IDs stay opaque; staffAccessEnabled is derived from active status and current role. */
 export const roleSchema = z.enum(["COUNTER_STAFF", "ADMIN"]);
 export type Role = z.infer<typeof roleSchema>;
 export const sessionSchema = z.object({
@@ -9,8 +9,6 @@ export const sessionSchema = z.object({
   login: z.string().regex(/^[a-z0-9][a-z0-9._-]{2,63}$/),
   role: roleSchema,
   staffAccessEnabled: z.boolean(),
-  // Optional on older wire fixtures; current servers always supply the first-login restriction.
-  passwordChangeRequired: z.boolean().optional(),
 });
 export type SessionUser = z.infer<typeof sessionSchema>;
 export const csrfSchema = z.object({

@@ -23,3 +23,7 @@ User projections include fullName/email/passwordChangeRequired/onboardingDeliver
 ## 2026-11-24 single account status
 
 Account active status is the only editable access switch. UserView and new administration_history snapshots omit staff_access_enabled; historical rows remain unchanged. The /users/{id}/staff-access endpoint and mutation port are removed. Existing versioned /users/{id} updates govern login and all role operations, with epoch revocation and last-ready-admin protection. V12 remains immutable; its old flag is unused and no new migration is required.
+
+## 2026-11-30 administrator-set passwords (supersedes onboarding above)
+
+Account creation takes fullName/login/role/password/confirmPassword and immediately stores a usable hash, without email. Edit may replace credentials; omission preserves the hash. UserView returns passwordRequired only for legacy pending accounts. SMTP/readiness/resend are removed. Secrets are redacted in request diagnostics and never enter response/history/audit. Refer to MANUAL_ADMIN and the incremental admin OpenAPI for user-run checks.

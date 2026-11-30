@@ -45,3 +45,7 @@ Five visible tasks now include Destination management (Ward/Other, create/edit m
 ## 2026-11-24 single account status
 
 Staff management exposes one Active/Inactive account status with explicit sign-in and visitor/pass consequences. The independent staff access section/dialog/API is removed. Confirmation, expected version, existing-session revocation, onboarding and last-ready-admin protection remain. Active staff must still complete password setup; ADMIN does not gain staff operations. Session staffAccessEnabled remains a server-derived capability, not an editable setting. Build/lint are recorded in planning/10; browser/business acceptance is user-run / NOT_RUN.
+
+## 2026-11-30 administrator-set passwords (supersedes onboarding above)
+
+Create account uses administrator-entered password and confirmation, with paste/show-hide and no email dependency. Edit may reset a password with confirmation/session revocation; omission preserves it. Legacy pending accounts show Admin must set password. Secrets stay only in the mounted form/request and inputs clear on submission/dismissal. Initial-password page, mail readiness/delivery/resend UI and session restriction field are removed. Existing audit records remain readable.

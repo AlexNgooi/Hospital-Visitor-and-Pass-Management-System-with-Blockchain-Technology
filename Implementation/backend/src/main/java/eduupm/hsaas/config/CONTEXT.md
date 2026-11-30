@@ -9,3 +9,7 @@
 ## 2026-11-16 first-login restriction
 
 The browser filter revalidates restricted credential sessions for auth/me and auth/change-password. Pending initial-password setup is denied on both admin and staff API prefixes; service requireHuman applies the same restriction independently. Existing CSRF, cookie, session-save, revocation and machine-integration boundaries remain intact. Staff SMTP configuration is independent, explicit and disabled by default.
+
+## 2026-11-30 administrator-set passwords (supersedes onboarding above)
+
+The initial-password HTTP route and SMTP configuration are removed. All current protected paths use the same current-session guard; legacy pending accounts are denied until administrator recovery. CSRF, role, epoch, cookie and disabled-integration checks remain.
