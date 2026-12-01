@@ -2,7 +2,7 @@
 
 2026-12-01。本次源码基于本机 main `f140dc4`，独立分支 `codex/integration-deployment-prep`，工作目录 `C:/Users/alexy/Documents/FYP Dev-deployment`。这份指南按阶段执行，每次只推进当前阶段。完整业务验收仍由用户执行，分别见 [Blockchain](MANUAL_BLOCKCHAIN.md) 和 [WhatsApp](MANUAL_WHATSAPP.md)。
 
-准备后的用户进展：已按截图创建项目钱包、由用户确认私下备份，并在 Testnet 获得 1 SUI address balance。首次发布仅因 `--build-env` 参数被拒绝，尚无成功发布证据；下文发布命令已修正。其余 NOT_RUN 描述保留准备阶段的执行范围，当前状态见 [baseline operator progress](../../../planning/10_BASELINE_REVIEW.md#same-day-operator-progress-after-preparation)。
+准备后的用户进展：已创建/备份项目钱包并领取 1 Testnet SUI。首次命令因 `--build-env` 被拒绝；第二次真实部署交易因 0.1 SUI gas cap 不足而失败，消耗 0.1 Testnet SUI，目前余额 0.9，未创建 package/Registry。下文增加用户运行的 gas 估算阶段，再决定实际发布上限；助手没有重发交易。其余 NOT_RUN 描述保留准备阶段的执行范围，当前状态见 [baseline operator progress](../../../planning/10_BASELINE_REVIEW.md#same-day-operator-progress-after-preparation)。
 
 ## 当前准备与实际部署
 
@@ -59,11 +59,20 @@ if (!(Test-Path -LiteralPath $clientConfig -PathType Leaf)) { throw 'Missing exp
 
 这些是用户执行的身份/部署就绪读取，不是业务测试。逐项检查：active-env 为 `testnet`；active-address 与 `$projectAddress` 完全相同；唯一 RPC 为 `https://fullnode.testnet.sui.io:443`；gas 非空。出现自动生成钱包提示、Mainnet、另一个地址、RPC 或任何失败，立即停下。不要继续粘贴发布命令。
 
-通过后，单独执行下面的部署命令。它会签名并花费 **Testnet** gas；不会插入业务审计事件或运行 worker。100000000 MIST 是 0.1 SUI 的 gas 上限，不是固定费用。
+先由用户执行发布费用估算，明确带 `--dry-run`：不提交链交易、不消耗 gas，不是业务验收或测试套件。500000000 MIST 是 0.5 SUI 的模拟预算上限。保留输出并检查估算状态与 gas；失败或预算超过可用余额时先停下，不发布。
 
 ```powershell
 & $suiExecutable client --client.config $clientConfig --client.env testnet publish `
-  --warnings-are-errors --gas-budget 100000000 `
+  --warnings-are-errors --gas-budget 500000000 --dry-run --sender $projectAddress `
+  (Join-Path $releaseRoot 'Implementation/move/hsaas_audit') `
+  2>&1 | Tee-Object -FilePath (Join-Path $projectDir 'publish-estimate.txt')
+```
+
+只有估算成功且用户核对 gas 成本/余额之后，才单独执行实际部署。下面的 0.5 SUI 是上限而非固定费用；如果估算要求另一上限，先更新/审核命令。实际发布会签名并花费 **Testnet** gas；失败也可能消耗 gas。不能凭余额足够就跳过预算估算。不会插入业务审计事件或运行 worker。
+
+```powershell
+& $suiExecutable client --client.config $clientConfig --client.env testnet publish `
+  --warnings-are-errors --gas-budget 500000000 `
   --sender $projectAddress --json (Join-Path $releaseRoot 'Implementation/move/hsaas_audit') `
   > (Join-Path $projectDir 'publish-result.json')
 if ($LASTEXITCODE -ne 0) { throw 'Publish failed/uncertain. Inspect the retained result; do not publish again blindly.' }
