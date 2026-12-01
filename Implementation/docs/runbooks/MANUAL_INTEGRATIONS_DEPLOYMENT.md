@@ -2,6 +2,8 @@
 
 2026-12-01。本次源码基于本机 main `f140dc4`，独立分支 `codex/integration-deployment-prep`，工作目录 `C:/Users/alexy/Documents/FYP Dev-deployment`。这份指南按阶段执行，每次只推进当前阶段。完整业务验收仍由用户执行，分别见 [Blockchain](MANUAL_BLOCKCHAIN.md) 和 [WhatsApp](MANUAL_WHATSAPP.md)。
 
+准备后的用户进展：已按截图创建项目钱包、由用户确认私下备份，并在 Testnet 获得 1 SUI address balance。首次发布仅因 `--build-env` 参数被拒绝，尚无成功发布证据；下文发布命令已修正。其余 NOT_RUN 描述保留准备阶段的执行范围，当前状态见 [baseline operator progress](../../../planning/10_BASELINE_REVIEW.md#same-day-operator-progress-after-preparation)。
+
 ## 当前准备与实际部署
 
 | 范围 | 2026-12-01 核对结果 |
@@ -40,7 +42,7 @@ node dist/provision.js (Join-Path $privateParent 'project-testnet')
 
 ## 第二阶段：用户检查身份并发布 Move（真实部署交易）
 
-仅在第一阶段完成、私下备份好钱包且项目地址已获 Testnet gas 后进行。以下命令不会读取默认 Slush/CLI 钱包，始终显式选择刚生成的 client.yaml。CLI 使用 [官方发布命令](https://docs.sui.io/references/cli/client)；本次已用固定版本的 `publish --help` 核对 flags，没有运行 publish 或 dry-run。
+仅在第一阶段完成、私下备份好钱包且项目地址已获 Testnet gas 后进行。以下命令不会读取默认 Slush/CLI 钱包，始终显式选择刚生成的 client.yaml。CLI 使用 [官方发布命令](https://docs.sui.io/references/cli/client)。固定 1.85.1 的 publish help 虽列出共享 build flags，但实际 publish 明确拒绝 `--build-env`，必须通过 client 的 Testnet 环境选择发布目标；见 [固定版本参数检查](https://github.com/MystenLabs/sui/blob/testnet-v1.85.1/crates/sui/src/client_commands.rs)。准备阶段未执行 publish 或 dry-run。
 
 ```powershell
 $releaseRoot = 'C:/Users/alexy/Documents/FYP Dev-deployment'
@@ -60,8 +62,8 @@ if (!(Test-Path -LiteralPath $clientConfig -PathType Leaf)) { throw 'Missing exp
 通过后，单独执行下面的部署命令。它会签名并花费 **Testnet** gas；不会插入业务审计事件或运行 worker。100000000 MIST 是 0.1 SUI 的 gas 上限，不是固定费用。
 
 ```powershell
-& $suiExecutable client --client.config $clientConfig publish `
-  --build-env testnet --warnings-are-errors --gas-budget 100000000 `
+& $suiExecutable client --client.config $clientConfig --client.env testnet publish `
+  --warnings-are-errors --gas-budget 100000000 `
   --sender $projectAddress --json (Join-Path $releaseRoot 'Implementation/move/hsaas_audit') `
   > (Join-Path $projectDir 'publish-result.json')
 if ($LASTEXITCODE -ne 0) { throw 'Publish failed/uncertain. Inspect the retained result; do not publish again blindly.' }
