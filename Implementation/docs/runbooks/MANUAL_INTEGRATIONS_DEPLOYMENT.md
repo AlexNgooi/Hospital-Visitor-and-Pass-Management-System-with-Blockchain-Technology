@@ -59,20 +59,20 @@ if (!(Test-Path -LiteralPath $clientConfig -PathType Leaf)) { throw 'Missing exp
 
 这些是用户执行的身份/部署就绪读取，不是业务测试。逐项检查：active-env 为 `testnet`；active-address 与 `$projectAddress` 完全相同；唯一 RPC 为 `https://fullnode.testnet.sui.io:443`；gas 非空。出现自动生成钱包提示、Mainnet、另一个地址、RPC 或任何失败，立即停下。不要继续粘贴发布命令。
 
-先由用户执行发布费用估算，明确带 `--dry-run`：不提交链交易、不消耗 gas，不是业务验收或测试套件。500000000 MIST 是 0.5 SUI 的模拟预算上限。保留输出并检查估算状态与 gas；失败或预算超过可用余额时先停下，不发布。
+先由用户执行发布费用估算，明确带 `--dry-run`：不提交链交易、不消耗 gas，不是业务验收或测试套件。不要人为指定 `--gas-budget`：已知 0.5 SUI 模拟上限也不足。固定 CLI 会在 dry-run 缺省预算时采用链上协议最大模拟预算，并在签名/执行路径之前返回。保留输出并检查估算状态与 gas；失败的 dry-run 输出不是有效预算，模拟显示的扣款/对象/digest 不代表链上真实变更。
 
 ```powershell
 & $suiExecutable client --client.config $clientConfig --client.env testnet publish `
-  --warnings-are-errors --gas-budget 500000000 --dry-run --sender $projectAddress `
+  --warnings-are-errors --dry-run --sender $projectAddress `
   (Join-Path $releaseRoot 'Implementation/move/hsaas_audit') `
-  2>&1 | Tee-Object -FilePath (Join-Path $projectDir 'publish-estimate.txt')
+  2>&1 | Tee-Object -FilePath (Join-Path $projectDir 'publish-estimate-auto.txt')
 ```
 
-只有估算成功且用户核对 gas 成本/余额之后，才单独执行实际部署。下面的 0.5 SUI 是上限而非固定费用；如果估算要求另一上限，先更新/审核命令。实际发布会签名并花费 **Testnet** gas；失败也可能消耗 gas。不能凭余额足够就跳过预算估算。不会插入业务审计事件或运行 worker。
+只有估算明确成功且用户核对 gas 成本/余额之后，才决定下一次实际部署预算，并在同一个 PowerShell 设置整数 `$reviewedBudgetMIST`。预算必须覆盖成功估算并不超过余额；若余额不足，由用户通过官方 faucet 免费领取，不购买或转移个人钱包资金。实际发布会签名并花费 **Testnet** gas；失败也可能消耗 gas。不能沿用下面未赋值的变量、旧失败预算或凭余额足够就跳过估算。不会插入业务审计事件或运行 worker。
 
 ```powershell
 & $suiExecutable client --client.config $clientConfig --client.env testnet publish `
-  --warnings-are-errors --gas-budget 500000000 `
+  --warnings-are-errors --gas-budget $reviewedBudgetMIST `
   --sender $projectAddress --json (Join-Path $releaseRoot 'Implementation/move/hsaas_audit') `
   > (Join-Path $projectDir 'publish-result.json')
 if ($LASTEXITCODE -ne 0) { throw 'Publish failed/uncertain. Inspect the retained result; do not publish again blindly.' }
