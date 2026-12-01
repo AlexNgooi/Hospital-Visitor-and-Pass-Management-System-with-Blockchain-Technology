@@ -251,6 +251,23 @@ try {
   else {
     await configure();
     if (args.length === 1 && args[0] === 'check') { await preflight(); console.log('Java, prepared files, native MySQL and ports checked. No services started or data changed.'); }
+    else if (args.length === 1 && args[0] === 'schema-privileges') {
+      // Report capabilities only: never expose connection settings or the raw account grant text.
+      stage = 'native migration privilege check';
+      const grants = (await sql('SHOW GRANTS FOR CURRENT_USER()')).stdout.split('\n');
+      const has = (privilege, globalOnly = false) => grants.some(grant => {
+        const match = grant.match(/^GRANT (.+) ON (`hsaas_manual_native`\.\*|\*\.\*) TO /i);
+        return match && (!globalOnly || match[2] === '*.*')
+          && (match[1] === 'ALL PRIVILEGES' || match[1].split(', ').includes(privilege));
+      });
+      console.log(`hsaas_manual_native CREATE_VIEW=${has('CREATE VIEW')} SHOW_VIEW=${has('SHOW VIEW')} CREATE_USER=${has('CREATE USER', true)}`);
+    }
+    else if (args.length === 1 && args[0] === 'schema-status') {
+      // Only migration versions/success are operational evidence; no business rows are selected.
+      stage = 'native migration history check';
+      const result = await sql('SELECT version,success FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank');
+      console.log(result.stdout.trim().replaceAll('\t', ' '));
+    }
     else if (args.length === 1 && args[0] === 'schema-version') {
       // Report only the dedicated database name, latest version and migration success state.
       stage = 'native schema version check';

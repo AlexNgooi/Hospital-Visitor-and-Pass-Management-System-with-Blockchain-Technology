@@ -11,8 +11,9 @@ $source = Split-Path -Parent $PSScriptRoot
 $runtime = (Resolve-Path -LiteralPath $RuntimeRoot).Path
 $launcher = Join-Path $PSScriptRoot 'manual-demo.mjs'
 $state = Join-Path $runtime 'tmp/manual-demo-native'
-$nodeExecutable = (Get-Command node -CommandType Application).Source
-$jarExecutable = (Get-Command jar -CommandType Application).Source
+# Codex may expose multiple runtime installations; invoke one resolved executable, never an array of paths.
+$nodeExecutable = (Get-Command node -CommandType Application | Select-Object -First 1).Source
+$jarExecutable = (Get-Command jar -CommandType Application | Select-Object -First 1).Source
 $required = @('backend/target/hsaas-backend-0.0.1-SNAPSHOT.jar', 'backend/target/manual-demo-classpath.txt', 'frontend/node_modules/vite/bin/vite.js')
 foreach ($file in $required) {
     if (!(Test-Path -LiteralPath (Join-Path $source $file) -PathType Leaf)) { throw "Prepare this worktree first. Missing $file" }

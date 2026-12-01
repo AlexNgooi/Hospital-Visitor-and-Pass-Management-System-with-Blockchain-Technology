@@ -2,23 +2,48 @@
 
 2026-12-01。本次源码基于本机 main `f140dc4`，独立分支 `codex/integration-deployment-prep`，工作目录 `C:/Users/alexy/Documents/FYP Dev-deployment`。这份指南按阶段执行，每次只推进当前阶段。完整业务验收仍由用户执行，分别见 [Blockchain](MANUAL_BLOCKCHAIN.md) 和 [WhatsApp](MANUAL_WHATSAPP.md)。
 
-准备后的用户进展：已创建/备份项目钱包并领取 1 Testnet SUI。首次命令因 `--build-env` 被拒绝；第二次真实部署交易因 0.1 SUI gas cap 不足而失败，消耗 0.1 Testnet SUI，目前余额 0.9，未创建 package/Registry。下文增加用户运行的 gas 估算阶段，再决定实际发布上限；助手没有重发交易。其余 NOT_RUN 描述保留准备阶段的执行范围，当前状态见 [baseline operator progress](../../../planning/10_BASELINE_REVIEW.md#same-day-operator-progress-after-preparation)。
+最新授权：用户随后明确要求助手执行后续部署，密钥和私密 `.env` 部分由用户处理。现已完成备份、V13/V14 迁移、新版启动，以及一次成功的 Testnet 合约发布和公开绑定核验；应用 capture 已连接公共部署坐标，worker 仍暂停。下文逐步命令供复现/交接，不表示还需重新创建钱包、迁移或发布。历史失败与当前状态见 [baseline operator progress](../../../planning/10_BASELINE_REVIEW.md#same-day-operator-progress-after-preparation)。
 
 ## 当前准备与实际部署
 
 | 范围 | 2026-12-01 核对结果 |
 |---|---|
-| 原应用 | 15417 / 18407 / 15418 仍有原进程监听；未停止或替换 |
-| 专用库 | 只读 `schema-version` 返回 `hsaas_manual_native 12 1`；V13/V14 未执行 |
-| 新版产物 | 本 worktree frontend、backend JAR/classpath、worker 已准备；不是正在运行的版本 |
+| 当前应用 | 已切换到本 worktree；入口仍为 http://127.0.0.1:15417/login，backend18407/control15418 |
+| 专用库 | V1–V14 的 Flyway success 均为 1；没有 seed/restore/clean/repair 或 MySQL 重启 |
+| 切换前备份 | 原 runtime 的 `tmp/manual-demo-native/backups/2026-12-01T04-59-19-833Z-d4c711`，完整 bundle 已核对；私密内容不展示 |
+| 新版产物 | 本 worktree JAR/Vite 正在运行，worker 产物已准备但未启动 |
 | Sui 工具 | 本 worktree `tmp/sui-toolchain/sui.exe` 为 `1.85.1-25e8dad32548`，从 SHA-256 已匹配的官方公开归档提取；没有复制旧配置/钱包/日志 |
-| 项目 signer / Move 发布 | NOT_RUN；Slush 个人钱包不能作为已配置的项目 signer |
+| 项目 signer / Move 发布 | 用户创建/备份 signer；Testnet 发布 success，见下方公开部署记录；没有业务 audit commitment 交易 |
 | WhatsApp | 用户确认只有新版 Try out WhatsApp，继续 TRYOUT_RESTRICTED；不要求现在填写 Token |
-| 公网入口 | 限定路径 gateway 源码已准备；gateway、cloudflared、隧道均未启动 |
+| 公网入口 | gateway 源码与本 worktree `tmp/tunnel-tools/cloudflared.exe` 2026.11.2 已准备，SHA-256 已匹配官方 release；均未启动/公开任何站点 |
 
-本轮只做源码、语法、类型、lint、构建和上述只读部署状态检查。没有执行测试套件、SQL 测试、浏览器/业务、消息发送、链交易、迁移、备份或应用切换；不能据此写真实验收 PASS。
+准备阶段只做静态检查；用户后续明确授权后才执行上述真实部署。当前登录页/后端健康均 HTTP 200，Registry 公开绑定读取通过；这些属于部署就绪证据。没有执行测试套件、SQL 测试、浏览器/业务、消息发送或业务 audit commitment，不构成真实接口业务验收 PASS。
 
-实际静态/构建检查 PASS：frontend frozen install、build/lint/typecheck:test（只编译测试类型，不运行测试）；backend `-DskipTests package dependency:build-classpath`；worker frozen install/typecheck/build；Node syntax；PowerShell parser；planning 文档路由与 `git diff --check`。新增 provisioning 最初的 SDK 字段名类型错误已按锁定 SDK 修正为 `scheme`，重新类型检查/构建通过。仍有既有 Vite >500kB chunk 提示和 RegistrationStore deprecated API 提示。新脚本与钱包工具实际执行均 NOT_RUN。
+实际静态/构建检查 PASS：frontend frozen install、build/lint/typecheck:test（只编译测试类型，不运行测试）；backend `-DskipTests package dependency:build-classpath`；worker frozen install/typecheck/build；Node syntax；PowerShell parser；planning 文档路由与 `git diff --check`。新增 provisioning 最初的 SDK 字段名类型错误已按锁定 SDK 修正为 `scheme`，重新类型检查/构建通过。仍有既有 Vite >500kB chunk 提示和 RegistrationStore deprecated API 提示。实际运行范围以上表与下方记录为准。
+
+### 当前公开部署与尚需用户填写的凭据
+
+- Full genesis：`69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD`。
+- Package：`0xcb76812969240b82193f2e9f79f709141e79184a637068cdb1495c9d9ae46f1d`。
+- Registry：`0x0f5b8584ce592021f92661b177caa05a2f207c2f72c2ed952107a8ee12b39881`。
+- Publisher：`0x182568043add4ffffaeb202c1d6c923e94e7387cb82640c650cade93d0256a74`，schema 1。
+- 发布 digest：`7eUqXFny8qLik48x1rUh5YmRRqGMNT18S7hbNiCf19nh`，checkpoint `412741350`；gas 1.043616 Testnet SUI，余额读取为 0.856384 SUI。
+- App capture 使用 [公共坐标 JSON](../../infra/blockchain.testnet.json)。升级/重置须重新审阅，不能静默重指旧事件；不要重复发布本合约。
+
+当前应用账号没有 `CREATE USER` 权限，不能越权创建独立 worker 登录。用户需在本机 MySQL 管理工具用管理员连接创建 `hsaas_blockchain_worker`，Host=`127.0.0.1`，设置独立密码；只对该账号应用 [最小权限 GRANT](../../infra/blockchain-worker-grants.example.sql)。不要把管理员密码或 worker 密码发到聊天。
+
+然后只复制 [已填公共坐标的空密码模板](../../infra/blockchain-worker.native.example.env) 至 `C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/blockchain-worker.env`，在本机填写 `SUI_WORKER_DB_PASSWORD`，核对实际 DB 端口。先保持 `HSAAS_SUI_WORKER_ENABLED=false`。助手没有创建/读取该私密 `.env`；signer 内容没有展示、改写或复制，发布由 CLI 使用用户已配置的项目身份签名。
+
+Capture 现已开启：之后的允许范围业务操作会写入待处理 outbox，即使 worker 暂停也会积累，后续启用 worker 会真实提交这些记录。旧的启用前历史不补发。等用户完成凭据配置并准备开始自己的业务测试，再启用 worker；当前不会自动发送测试交易。
+
+当前正常重新启动（已安装 V13/V14；不重新迁移/发布）：
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/Documents/FYP Dev-deployment'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-config 'C:/Users/alexy/Documents/FYP Dev-deployment/Implementation/infra/blockchain.testnet.json'
+```
+
+正在运行时不要再次 start。stop 仍使用相同 runtime-root 的原生控制命令。WhatsApp 由于新版 Tryout 限制继续 disabled，不填写 Token、不运行 tunnel、不用演示模板替代真实消息。
 
 ## 第一阶段：用户创建项目 signer（离线，不花 gas）
 
@@ -168,4 +193,4 @@ gateway 只允许 POST `/api/integrations/whatsapp/inbound` 和 `/api/integratio
 2. Sui：公开检查 package/Registry/publisher/genesis → 开 capture → 用户自行操作 → 开 worker → 检查相同 eventId 的实际 digest、CONFIRMED 与 VERIFIED。System/pass 两处不能重复交易；UNKNOWN 不盲目重发。完整项见 MANUAL_BLOCKCHAIN。
 3. WhatsApp：当前先确认 TRYOUT_RESTRICTED；兼容账号后再验证 inbound/回调 → 用户新建 consent/assignment → 开 worker → 核对真实 HSAAS 内容及实际 DELIVERED。ACCEPTED 或 Console 演示消息不等于通过。完整项见 MANUAL_WHATSAPP。
 
-以上真实执行/业务结果全部 **NOT_RUN**。本指南不预先确认账号升级、Webhook 可达、合约发布、链验证、消息送达或恢复成功。
+以上用户业务自测项全部 **NOT_RUN**。实际已执行的部署与就绪核对以上方当前记录为准；没有账号升级、Webhook 可达、业务链证明、消息送达或恢复成功的验收结论。
