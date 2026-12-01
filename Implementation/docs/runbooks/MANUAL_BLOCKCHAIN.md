@@ -1,5 +1,7 @@
 # Blockchain: native Sui Testnet
 
+Current coordinated operator steps (V13/V14 switch, offline project CLI bundle, exact Testnet publish command): [deployment handoff](MANUAL_INTEGRATIONS_DEPLOYMENT.md). That preparation does not itself execute provisioning, migration, publication or a worker.
+
 Source delivery: 2026-11-30, branch `codex/blockchain-testnet`, based on verified account-password commit `b336dfa789f33251a7251403c1bf5f745b78a7fe`. Worktree: `C:/Users/alexy/Documents/FYP Dev-blockchain`. Default capture and worker remain disabled. No application/database startup, migration, project signing wallet, publication or project transaction has been performed. The existing administrator-set password and single Active/Inactive account flow is inherited unchanged.
 
 ## Delivered behavior

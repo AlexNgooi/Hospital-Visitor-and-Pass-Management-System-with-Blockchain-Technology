@@ -1,5 +1,7 @@
 # WhatsApp pass details — user-run enablement and acceptance
 
+Current coordinated deployment preparation and callback-only gateway: [deployment handoff](MANUAL_INTEGRATIONS_DEPLOYMENT.md). On 2026-12-01 the user confirmed only the new Tryout is available; keep TRYOUT_RESTRICTED and defer credential entry/live sending. Activity logs alone do not establish custom-message support.
+
 Source increment: `codex/whatsapp-notifications`, based on verified account simplification `b336dfa789f33251a7251403c1bf5f745b78a7fe`. This module does not change administrator-set passwords, enable email, grant ADMIN pass handling, restore counters, or implement blockchain.
 
 Default: `NOTIFICATION_MODE=disabled`, local worker off. Code and V14 exist; migration, application startup, database/browser/business tests, live send and callbacks are **NOT_RUN**. Console messages previously received prove only Console-to-phone connectivity. They do not prove HSAAS integration, delivery of this template, or resolution of Meta error 131031.

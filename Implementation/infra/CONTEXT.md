@@ -7,3 +7,5 @@ Verification: static configuration, syntax and build checks. Database connection
 Boundary: no access to old hsaas_db, automatic adoption of old data or database-service control. Stop retains data and keys.
 
 The 2026-11-30 Blockchain increment adds blockchain.example.json with public deployment coordinates only. Native capture requires explicit --blockchain-config. Worker configuration/key are separate; no private runtime or user wallet was read/copied during implementation.
+
+2026-12-01: blockchain-worker-grants.example.sql is a reviewable, unexecuted operator template for the exact native schema, granting only the worker outbox/evidence permissions after an independently provisioned account and V13. It creates no schema/account and contains no password. Coordinated deployment instructions live in MANUAL_INTEGRATIONS_DEPLOYMENT.md.

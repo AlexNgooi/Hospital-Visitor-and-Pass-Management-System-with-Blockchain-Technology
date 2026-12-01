@@ -4,6 +4,8 @@
 
 For an existing V11 native database, see the [shared staff workspace upgrade](MANUAL_COUNTER_REMOVAL.md) before starting this branch.
 
+For the existing V12 runtime and combined Blockchain/WhatsApp source, use the [coordinated V13/V14 deployment handoff](MANUAL_INTEGRATIONS_DEPLOYMENT.md). Prepare and review first; the switch is an explicit user-run operation. The current integrated source needs both migrations even when integrations are disabled.
+
 ## 一次性准备
 
 Java 21、Node/pnpm、本机 MySQL 8.0；全部日常运行与测试工具使用本机进程。由用户在 MySQL 管理工具中创建新的专用数据库 `hsaas_manual_native`，字符集 utf8mb4；创建同名账号 `hsaas_manual_native`，允许从 `127.0.0.1` 连接，并且只授予该库所需的建表、迁移及数据读写权限。使用独立密码，不以 root 运行应用，不连接原 `hsaas_db`。若库/账号已存在先核对，不删除已有资料来满足初始化条件。
@@ -32,7 +34,7 @@ node Implementation/scripts/manual-demo.mjs check
 node Implementation/scripts/manual-demo.mjs start --initialize
 ```
 
-等 `READY manual demonstration: http://127.0.0.1:15417/login` 后打开该地址。web15417/backend18407/control15418；占用端口会拒绝启动，不停止旧服务。Flyway 仅针对这个新的专用演示库执行 V1–V12，不执行 repair/baseline/clean。
+等 `READY manual demonstration: http://127.0.0.1:15417/login` 后打开该地址。web15417/backend18407/control15418；占用端口会拒绝启动，不停止旧服务。当前源码 Flyway 仅针对这个新的专用演示库执行 V1–V14，不执行 repair/baseline/clean。
 
 以后启动：`node Implementation/scripts/manual-demo.mjs start`，`resume` 同义。普通重启不重新 seed、不删除数据。初始化中断可能留下已完成的 MySQL DDL；保留库、日志及 keys，核对失败阶段，不盲目重复初始化或清库。
 
