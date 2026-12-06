@@ -23,6 +23,8 @@
 
 ### 当前公开部署与尚需用户填写的凭据
 
+2026-12-06 当前凭据进展：用户实际选择的文件是 `C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env`，直接原地使用，不需移动到下方原建议位置。配置可解析、公共坐标匹配，但 worker 数据库认证返回 1045（ER_ACCESS_DENIED_ERROR）。先由用户在本机 MySQL 管理工具核对 `hsaas_blockchain_worker` 的 Host/密码，并确认该私密文件的 `SUI_WORKER_DB_PASSWORD` 与账号一致；值含 `#` 或空格时需正确引号包裹。不要分享文件内容。凭据纠正前不启动 worker；应用已用原 runtime-root 和 --no-migrate 恢复，健康接口/登录页均 HTTP 200，公共 Testnet 部署读取仍匹配。
+
 - Full genesis：`69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD`。
 - Package：`0xcb76812969240b82193f2e9f79f709141e79184a637068cdb1495c9d9ae46f1d`。
 - Registry：`0x0f5b8584ce592021f92661b177caa05a2f207c2f72c2ed952107a8ee12b39881`。
