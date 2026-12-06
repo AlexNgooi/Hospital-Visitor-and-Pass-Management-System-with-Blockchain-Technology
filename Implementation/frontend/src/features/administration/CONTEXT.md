@@ -1,5 +1,11 @@
 # M06 frontend administration
 
+## 2026-12-06 Overview charts (supersedes the earlier compact/60–40 chart layout)
+
+Four cards always form one full-width column in this order: Daily registrations (line), Pass issues & actual returns (two lines), Registrations by visitor type (donut), Pass inventory · All destinations (donut). Overview uses document scrolling, not a fixed viewport or internal chart scroller. Trend coordinates adapt to available width while retaining readable labels. Donuts share vector geometry with their export representation and expose semantic HTML tables with count/share rows for all four categories/statuses, including zeros. Empty totals show a neutral ring and no percentage or colored swatches; one positive category is a solid 100% ring. Multiple shares have bounded visible gaps; tiny shares are not rounded to zero/100%.
+
+No API or query semantics change: category/day registrations use the selected MYT submission period, dayReturned counts actual RETURNED receipts only, and inventory remains a category-only current snapshot independent of date/destination filters. The existing palette, metric meanings, applied filters, manual refresh, polling/stale handling, details and CSV flow remain. PNG captures all four rendered snapshots in DOM order into a single vertical layout, including donut count/share legends; captured viewBox proportions are preserved. Hidden export vectors contain aggregate values only. Audited CSRF, duplicate-click, stale/reference/authorization checks and no automatic retry remain. No new dependency, service change, database access or migration. User acceptance is NOT_RUN; current check results belong to planning/10.
+
 2026-12-06 readable System audit: lists lead with pass/registration/account subjects and contextual actions. View details uses a fenced/abortable name-only POST, clears names on close/selection/query/tab/page/auth change and never retries automatically. What changed separates event snapshot from saved change history; current context and proof internals are collapsed/labelled. Actor names use the current directory with stable IDs retained; anonymous submission is visitor self-registration. No patient/contact/identity fields, raw JSON, persistence, implicit Verify or automated business acceptance.
 
 ## 2026-11-11 account browsing and toast feedback

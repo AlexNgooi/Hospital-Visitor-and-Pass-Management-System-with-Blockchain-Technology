@@ -1,5 +1,11 @@
 # 当前需求与验收
 
+## 2026-12-06 已确认的 Admin Overview 图表
+
+保留 Overview header、筛选与日期范围、View details、Refresh、CSV/图表导出和 KPI 口径。四张等宽卡片始终单列上下排列、左右对齐，顺序为 Daily registrations 折线图、Pass issues & actual returns 双折线图（Issued / Actually returned）、Registrations by visitor type 环形图、Pass inventory · All destinations 环形图。允许整页纵向滚动，不固定整页高度或裁切；窄屏只有环形图卡片内部由左右布局重排为上下布局。
+
+环形图中心显示真实总数；表格图例显示全部四类/四状态的数量和占比，包含零类别。零总数显示空状态、占比为无分母的“—”、无彩色份额；单一正数类别显示 100% 整环；多个份额有清楚间隔。登记遵循选定 MYT 日期/类别/地点，库存保留类别范围且忽略日期与地点。Actually returned 仅真实归还，不包含 LOST。PNG 同步四卡纵向顺序和环形图完整图例，保持现有授权、审计、过滤、过期数据与不自动重试边界。无新 API/数据库变更。用户手测（NOT_RUN）见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md) 的本日清单。
+
 ## 2026-12-06 可读的 System audit
 
 用户明确要求管理员能看清“谁、什么时候、做了什么、涉及哪条记录、改前/改后是什么”。库存新增/停用/恢复/遗失须显示具体 Pass 编号；staff 账号变更须显示目标账号及保存的角色/状态/姓名变化；发放和实际归还须显示库存编号、借用/登记 reference、目的地、独立经办人与实际时间；visitor 登记/审核/拒绝/No pass 须显示登记 reference、类别、状态变化及明确打开详情后受审计的姓名。

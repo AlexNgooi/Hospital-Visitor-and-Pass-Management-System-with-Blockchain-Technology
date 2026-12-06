@@ -92,9 +92,11 @@ function ReportResults({ query, scope, referencesReady }: { query: string; scope
     if (lock.current || !remote.data || remote.stale || !referencesReady) return;
     const snapshot = remote.data;
     const svgs = Array.from(charts.current?.querySelectorAll<SVGSVGElement>("svg[data-report-chart]") ?? []).map(svg => {
-      // Explicit intrinsic dimensions keep text sharp when the exported SVG is decoded as an image.
+      // Capture both visible plots and legend-complete donut vectors from this exact rendered snapshot.
       const clone = svg.cloneNode(true) as SVGSVGElement;
-      clone.setAttribute("width", "1300"); clone.setAttribute("height", "560");
+      clone.style.removeProperty("display");
+      clone.setAttribute("width", String(svg.viewBox.baseVal.width * 2));
+      clone.setAttribute("height", String(svg.viewBox.baseVal.height * 2));
       return new XMLSerializer().serializeToString(clone);
     });
     lock.current = true; setExporting(true); setMessage("");
@@ -115,7 +117,13 @@ function ReportResults({ query, scope, referencesReady }: { query: string; scope
       <div className="admin-overview-metric-groups"><section><h2>Selected period</h2><div className="admin-metrics">{[["visits", "Registrations"], ["issued", "Passes issued"], ["returned", "Passes returned"], ["lost", "Passes closed lost"]].map(([key, label]) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} />)}</div></section>
       <section><h2>Current snapshot</h2><div className="admin-metrics admin-current-metrics">{[["inUse", "Unreturned passes"], ["overdue", "Overdue"], ["noDeadline", "No deadline"]].map(([key, label]) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} />)}</div></section>
       </div>
-      <div ref={charts} className="admin-chart-grid" role="region" aria-label="Overview charts" tabIndex={0}><section className="admin-card"><h2>Daily registrations</h2><TrendChart report={remote.data} compact /></section><section className="admin-card"><h2>Registrations by visitor type</h2><CategoryChart report={remote.data} compact /></section><section className="admin-card"><h2>Pass issues & actual returns</h2><TrendChart report={remote.data} movement compact /></section><section className="admin-card"><h2>Pass inventory · All destinations</h2><InventoryChart report={remote.data} compact /></section></div>
+      {/* Keep every chart in one document-flow column; only donut content may sit side by side. */}
+      <div ref={charts} className="admin-chart-grid" role="region" aria-label="Overview charts">
+        <section className="admin-card"><header><h2>Daily registrations</h2><p>Registrations by day · Selected period</p></header><TrendChart report={remote.data} /></section>
+        <section className="admin-card"><header><h2>Pass issues & actual returns</h2><p>Operation counts · Selected period</p></header><TrendChart report={remote.data} movement /></section>
+        <section className="admin-card"><header><h2>Registrations by visitor type</h2><p>Selected period</p></header><CategoryChart report={remote.data} /></section>
+        <section className="admin-card"><header><h2>Pass inventory · All destinations</h2><p>Current snapshot · Visitor type filter only</p></header><InventoryChart report={remote.data} /></section>
+      </div>
       <p className="admin-report-note">{remote.data.origin} · Registrations ≠ passes. Overdue / no deadline are included in unreturned. Current counts ignore dates; inventory ignores destination. Issue / return = staff handover / receipt; lost ≠ returned.</p>
     </>}
   </>;

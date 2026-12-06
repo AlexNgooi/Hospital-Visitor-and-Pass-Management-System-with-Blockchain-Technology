@@ -1,8 +1,14 @@
 # 当前状态与外部未决项
 
+## 2026-12-06 Admin Overview 四图单列源码交接
+
+独立分支 `codex/admin-overview-charts` 从实际本机/远端 main `872c84ec5c8b683d2b057afcc93caea54e7e26ea` 建立，worktree 为 `C:/Users/alexy/.codex/worktrees/admin-overview-charts/FYP Dev`，已附到本 chat。设计预览现已落实为四张等宽单列卡片：每日登记折线、发卡/实际归还双折线、登记类别环形图、当前库存环形图。Overview 恢复自然整页滚动，环形图窄屏内部上下重排；PNG 导出同步四卡纵向布局、总数与数量/占比图例，并保持图形比例。零类别、空总数、100% 整环与多色间隔已处理；现有 API、日期/库存/LOST 口径、KPI、筛选、权限、CSV 和图表导出审计保留，无新依赖或 migration。
+
+实际检查：frontend `pnpm run build` PASS、`pnpm run lint` PASS（已修复分段计算警告，最终无警告）、`pnpm run typecheck:test` PASS（只编译测试类型，不执行测试）；`python planning/verify_planning.py` PASS（24 个当前文档与 138 个源码/配置入口）、`git diff --check` PASS。Vite 仍有单 chunk 超过 500 kB 提示。测试套件、SQL、浏览器/业务/视觉/权限手测均 NOT_RUN，用户检查清单见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md)。没有合并 main、push、启动/停止/替换应用、迁移或操作 worker。当前运行的 audit 实现 `a3c69b8` 与独立 Sui worker 保持原状态；本源码交付不会切换运行版。原项目两个既有 untracked output 目录保留、不提交，未读取/复制私有配置或密钥。
+
 ## 2026-12-06 可读 System audit 源码交接
 
-用户随后明确要求将当前成果合并本机 main 并推送 GitHub main，再新开 chat 实施已确认的 Overview 图表设计。本次发布范围包含本机 main 已有但尚未推送的账号密码与集成源码，以及部署准备/运行交接和可读 audit 分支；发布不上传私有配置/密钥/备份，不重启当前 audit worktree 应用或独立 worker。Overview 仍只有设计预览，尚未实施；新 chat 从发布后的实际最新 main 创建隔离分支，并按四张图上下排列（登记趋势、发还趋势、登记类别环形图、库存环形图）的最终设计实施，业务/浏览器测试仍由用户完成。
+用户随后明确要求将当前成果合并本机 main 并推送 GitHub main，再新开 chat 实施已确认的 Overview 图表设计。本次发布范围包含本机 main 已有但尚未推送的账号密码与集成源码，以及部署准备/运行交接和可读 audit 分支；发布不上传私有配置/密钥/备份，不重启当前 audit worktree 应用或独立 worker。当时 Overview 只有设计预览；后续隔离分支的四图实施状态见本文件上方本日交接，业务/浏览器测试仍由用户完成。
 
 - 分支 `codex/readable-system-audit` 基于已部署集成源码 `4481c6c`；隔离 worktree 为 `C:/Users/alexy/.codex/worktrees/readable-system-audit/FYP Dev`，没有替换 main 或运行中的 deployment worktree。
 - 审计列表改为具体 pass 编号、员工账号或登记编号；显式详情展示操作人/时间、状态及配置前后值、关联发还/登记/地点/理由，业务事实先于折叠的技术证明。当前目录名称、当前状态、保存的本地变更历史与事件快照分别标注来源。

@@ -1,5 +1,9 @@
 # frontend 契约
 
+## 2026-12-06 Admin Overview chart redesign (supersedes its compact viewport rules below)
+
+Admin Overview now scrolls with the document at every size. Its equal-width cards are always one column: daily registration line, issue/actual-return lines, visitor-type donut, current inventory donut. Only a donut's ring and semantic count/share table may share a row; they stack at <=650px. Existing header, applied filters, date range, details, polling/stale handling, KPI semantics and export permissions remain. Other admin lists and staff queue viewport frames are unchanged. See the administration CONTEXT and MANUAL_ADMIN for source boundaries and user-run acceptance; source checks do not constitute browser/business acceptance.
+
 ## 2026-11-16 dashboard space and scrolling
 
 All staff headers now include the shared location breadcrumb: Counter staff > current route label (Overview, Registration review, Pass returns or Registration QR). Labels come from role-filtered feature slots and handle trailing slashes. The current page is marked with aria-current; both location levels remain visible on narrow screens, where the header can grow to accommodate wrapping. Branding and inline route tabs remain omitted. Browser visual acceptance is user-run / NOT_RUN.

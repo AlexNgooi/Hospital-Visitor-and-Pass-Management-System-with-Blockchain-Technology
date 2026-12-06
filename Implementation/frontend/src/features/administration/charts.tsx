@@ -1,49 +1,84 @@
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Report } from "./contracts";
+import { colors, categoryLabels, metric, series, shareLabel } from "./chart-data";
 
-import { colors, categoryLabels, metric, series } from "./chart-data";
-
-/** SVGs have explicit paint/fonts so the exact visible chart can also be rasterized without external resources. */
-export function TrendChart({ report, movement = false, compact = false }: { report: Report; movement?: boolean; compact?: boolean }) {
-  const title = useId(), first = series(report, movement ? "dayIssued" : "day"), second = movement ? series(report, "dayReturned") : [];
-  // Compact charts reduce plot height and tick count while keeping labels readable.
-  const step = compact ? 2 : 5;
-  const ceiling = Math.max(step, Math.ceil(Math.max(...first.map(item => item.amount), ...second.map(item => item.amount), 0) / step) * step);
-  const x = (index: number) => 54 + (first.length <= 1 ? 280 : index * 560 / (first.length - 1));
-  const y = (amount: number) => compact ? 104 - amount * 78 / ceiling : 216 - amount * 170 / ceiling;
+/** Adapt plot coordinates, rather than shrinking text, as the full-width card reflows. */
+export function TrendChart({ report, movement = false }: { report: Report; movement?: boolean }) {
+  const title = useId(), container = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(650);
+  useEffect(() => {
+    const node = container.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(240, Math.round(entry.contentRect.width))));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  const first = series(report, movement ? "dayIssued" : "day"), second = movement ? series(report, "dayReturned") : [];
+  const ceiling = Math.max(2, Math.ceil(Math.max(...first.map(item => item.amount), ...second.map(item => item.amount), 0) / 2) * 2);
+  const left = Math.max(42, String(ceiling).length * 9 + 16), right = width - 24;
+  const x = (index: number) => left + (first.length <= 1 ? (right - left) / 2 : index * (right - left) / (first.length - 1));
+  const y = (amount: number) => 190 - amount * 148 / ceiling;
   const points = (items: typeof first) => items.map((item, index) => `${x(index)},${y(item.amount)}`).join(" ");
-  return <svg data-report-chart="true" xmlns="http://www.w3.org/2000/svg" viewBox={compact ? "0 0 650 150" : "0 0 650 280"} role="img" aria-labelledby={title} fontFamily="Arial, sans-serif" fontSize={compact ? 19 : 14} fill="#606773">
-    <title id={title}>{movement ? "Passes issued and actually returned" : "Daily registrations"}, {report.from} to {report.to}, MYT. Exact values are available in the data table.</title>
-    {(compact ? [0, .5, 1] : [0, .2, .4, .6, .8, 1]).map(step => <g key={step}><line x1="54" x2="614" y1={y(ceiling * step)} y2={y(ceiling * step)} stroke="#E5E7EB" /><text x="44" y={y(ceiling * step) + 4} textAnchor="end">{ceiling * step}</text></g>)}
-    <text x="54" y={compact ? 18 : 23}>{movement ? "Pass count" : "Registration count"}</text>
-    <polyline points={points(first)} fill="none" stroke="#CA0026" strokeWidth="3" strokeLinejoin="round" />
+  // Fewer date ticks keep narrow cards legible; every day still contributes to the line.
+  const tickCount = Math.max(2, Math.min(6, Math.floor((right - left) / 85)));
+  const tickIndices = new Set(Array.from({ length: Math.min(first.length, tickCount) }, (_, index) => Math.round(index * (first.length - 1) / Math.max(1, Math.min(first.length, tickCount) - 1))));
+  return <div ref={container} className="admin-trend-chart"><svg data-report-chart="true" xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${width} 280`} role="img" aria-labelledby={title} fontFamily="Arial, sans-serif" fontSize="14" fill="#606773">
+    <title id={title}>{movement ? "Passes issued and actually returned" : "Daily registrations"}, {report.from} to {report.to}, MYT. Exact daily values are available through View details.</title>
+    {[0, .5, 1].map(step => <g key={step}><line x1={left} x2={right} y1={y(ceiling * step)} y2={y(ceiling * step)} stroke="#E5E7EB" /><text x={left - 10} y={y(ceiling * step) + 5} textAnchor="end">{ceiling * step}</text></g>)}
+    <text x={left} y="20">{movement ? "Pass count" : "Registration count"}</text>
+    <polyline points={points(first)} fill="none" stroke="#CA0026" strokeWidth="2" strokeLinejoin="round" />
+    {movement && <polyline points={points(second)} fill="none" stroke="#087F82" strokeWidth="2" strokeDasharray="7 4" />}
     {first.length <= 31 && first.map((item, index) => <circle key={item.label} cx={x(index)} cy={y(item.amount)} r="3" fill="white" stroke="#CA0026"><title>{item.label}: {item.amount}</title></circle>)}
-    {movement && <polyline points={points(second)} fill="none" stroke="#087F82" strokeWidth="3" strokeDasharray="7 4" />}
-    {first.filter((_, index) => first.length <= 6 || index % Math.ceil((first.length - 1) / 5) === 0 || index === first.length - 1).map(item => <text key={item.label} x={x(first.indexOf(item))} y={compact ? 125 : 239} textAnchor="middle">{item.label.slice(5)}</text>)}
-    <text x="54" y={compact ? 144 : 268} fill="#CA0026">━━ {movement ? "Issued" : "Registrations"}</text>{movement && <text x={compact ? 260 : 205} y={compact ? 144 : 268} fill="#087F82">┄┄ Actually returned</text>}
-  </svg>;
+    {movement && second.length <= 31 && second.map((item, index) => <circle key={item.label} cx={x(index)} cy={y(item.amount)} r="2" fill="#087F82"><title>{item.label}: {item.amount} actually returned</title></circle>)}
+    {first.map((item, index) => tickIndices.has(index) && <text key={item.label} x={x(index)} y="216" textAnchor="middle">{item.label.slice(5)}</text>)}
+    <line x1={left} x2={left + 26} y1="242" y2="242" stroke="#CA0026" strokeWidth="2" /><text x={left + 34} y="247" fill="#CA0026">{movement ? "Issued" : "Registrations"}</text>
+    {movement && <><line x1={width < 420 ? left : left + 140} x2={width < 420 ? left + 26 : left + 166} y1={width < 420 ? 268 : 242} y2={width < 420 ? 268 : 242} stroke="#087F82" strokeWidth="2" strokeDasharray="7 4" /><text x={width < 420 ? left + 34 : left + 174} y={width < 420 ? 273 : 247} fill="#087F82">Actually returned</text></>}
+  </svg></div>;
 }
 
-export function CategoryChart({ report, compact = false }: { report: Report; compact?: boolean }) {
-  const title = useId();
-  const values = Object.entries(categoryLabels).map(([code, label]) => ({ code, label, amount: report.metrics.find(item => item.metric === "category" && item.label === code)?.amount ?? 0 })).sort((a, b) => b.amount - a.amount);
-  const max = Math.max(...values.map(item => item.amount), 1);
-  return <svg data-report-chart="true" xmlns="http://www.w3.org/2000/svg" viewBox={compact ? "0 0 650 150" : "0 0 650 280"} role="img" aria-labelledby={title} fontFamily="Arial, sans-serif" fontSize={compact ? 19 : 15} fill="#20232A">
-    <title id={title}>Registrations by visitor type. {values.map(item => `${item.label}: ${item.amount}`).join(", ")}</title>
-    {values.map((item, index) => <g key={item.code}><text x="12" y={compact ? 27 + index * 28 : 53 + index * 52}>{item.label}</text><rect x="125" y={compact ? 8 + index * 28 : 32 + index * 52} width={item.amount * 420 / max} height={compact ? 21 : 30} rx="3" fill={colors[Object.keys(categoryLabels).indexOf(item.code)]} /><text x={137 + item.amount * 420 / max} y={compact ? 27 + index * 28 : 53 + index * 52}>{item.amount.toLocaleString()}</text></g>)}
-    <text x="12" y={compact ? 144 : 268} fontSize={compact ? 19 : 14} fill="#606773">Total registrations: {metric(report, "visits")?.toLocaleString() ?? "Unavailable"}</text>
-  </svg>;
+type DonutItem = { label: string; amount: number; color: string };
+
+/** Reuse vector geometry for the responsive page and the self-contained export. */
+function DonutRing({ items, total, unit }: { items: DonutItem[]; total: number; unit: string }) {
+  const positive = items.filter(item => item.amount > 0);
+  return <g>
+    <circle cx="150" cy="150" r="108" fill="none" stroke="#EEF0F3" strokeWidth="44" />
+    {positive.map((item, index) => {
+      const start = positive.slice(0, index).reduce((sum, previous) => sum + previous.amount, 0) / total * 100;
+      const length = item.amount / total * 100;
+      // A sole category is a full circle; bounded gaps separate multiple segments without erasing tiny shares.
+      const gap = positive.length > 1 ? Math.min(.8, length * .2) : 0;
+      return <circle key={item.label} cx="150" cy="150" r="108" fill="none" stroke={item.color} strokeWidth="44" pathLength="100" strokeDasharray={positive.length === 1 ? undefined : `${length - gap} ${100 - length + gap}`} strokeDashoffset={-start - gap / 2} transform="rotate(-90 150 150)"><title>{item.label}: {item.amount.toLocaleString()} ({shareLabel(item.amount, total)})</title></circle>;
+    })}
+    <text x="150" y="149" textAnchor="middle" fontSize={total >= 1000000 ? 27 : 38} fontWeight="600" fill="#20232A">{total.toLocaleString()}</text>
+    <text x="150" y="177" textAnchor="middle" fontSize="16" fill="#606773">{unit}</text>
+  </g>;
 }
 
-export function InventoryChart({ report, compact = false }: { report: Report; compact?: boolean }) {
-  const title = useId();
-  const items = [["available", "Available"], ["issuedCards", "Issued / overdue"], ["lostCards", "Lost"], ["disabledCards", "Disabled"]].map(([key, label]) => ({ label, amount: metric(report, key) }));
-  if (items.some(item => item.amount === undefined)) return <p>Inventory breakdown unavailable. Refresh the report.</p>;
-  const total = items.reduce((sum, item) => sum + item.amount!, 0); let offset = 20;
-  return <svg data-report-chart="true" xmlns="http://www.w3.org/2000/svg" viewBox={compact ? "0 0 650 150" : "0 0 650 280"} role="img" aria-labelledby={title} fontFamily="Arial, sans-serif" fontSize={compact ? 19 : 15} fill="#20232A">
-    <title id={title}>Current inventory: {items.map(item => `${item.label}: ${item.amount}`).join(", ")}</title><text x="20" y={compact ? 21 : 36} fontWeight="bold">Total passes: {total.toLocaleString()}</text>
-    <rect x="20" y={compact ? 36 : 65} width="610" height={compact ? 23 : 42} rx="4" fill="#F1F3F5" />
-    {items.map((item, index) => { const x = offset, width = total ? item.amount! * 610 / total : 0; offset += width; return <g key={item.label}><rect x={x} y={compact ? 36 : 65} width={width} height={compact ? 23 : 42} fill={colors[index]} />{width > 45 && <text x={x + width / 2} y={compact ? 54 : 92} textAnchor="middle" fill="white">{item.amount}</text>}<rect x={20 + index % 2 * 315} y={compact ? 74 + Math.floor(index / 2) * 29 : 145 + Math.floor(index / 2) * 44} width="12" height="12" rx="2" fill={colors[index]} /><text x={42 + index % 2 * 315} y={compact ? 86 + Math.floor(index / 2) * 29 : 157 + Math.floor(index / 2) * 44}>{item.label}: {item.amount?.toLocaleString()}</text></g>; })}
-    {!total && <text x="325" y={compact ? 54 : 92} textAnchor="middle">No enrolled passes</text>}<text x="20" y={compact ? 145 : 252} fontSize={compact ? 19 : 13} fill="#606773">Category filter only · All destinations · Current snapshot</text>
-  </svg>;
+/** HTML exposes exact values without color dependence; a hidden SVG carries the same legend into PNG exports. */
+function DonutChart({ items, unit, title, empty, column }: { items: DonutItem[]; unit: string; title: string; empty: string; column: string }) {
+  const id = useId(), total = items.reduce((sum, item) => sum + item.amount, 0);
+  return <div className="admin-donut-chart">
+    <div className="admin-donut-figure"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-labelledby={id} fontFamily="Arial, sans-serif"><title id={id}>{title}: {total.toLocaleString()} {unit}. {total ? "Counts and shares follow in the table." : empty}</title><DonutRing items={items} total={total} unit={unit} /></svg>{!total && <p className="admin-chart-empty">{empty}</p>}</div>
+    <table className="admin-chart-legend"><caption className="sr-only">{title} — counts and shares</caption><thead><tr><th scope="col">{column}</th><th scope="col">Count</th><th scope="col">Share</th></tr></thead><tbody>{items.map(item => <tr key={item.label}><th scope="row"><span className="admin-chart-legend-label">{total > 0 && <span className="admin-chart-swatch" style={{ background: item.color }} aria-hidden="true" />}{item.label}</span></th><td>{item.amount.toLocaleString()}</td><td>{shareLabel(item.amount, total)}</td></tr>)}</tbody></table>
+    <svg data-report-chart="true" className="admin-chart-export" style={{ display: "none" }} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" aria-hidden="true" fontFamily="Arial, sans-serif" fontSize="18" fill="#20232A">
+      <g transform="translate(10 10)"><DonutRing items={items} total={total} unit={unit} /></g>
+      <rect x="340" y="50" width="600" height="38" rx="6" fill="#F1F3F5" /><text x="356" y="75" fontWeight="bold">{column}</text><text x="760" y="75" textAnchor="end" fontWeight="bold">Count</text><text x="924" y="75" textAnchor="end" fontWeight="bold">Share</text>
+      {items.map((item, index) => <g key={item.label}>{total > 0 && <rect x="356" y={105 + index * 42} width="14" height="14" rx="2" fill={item.color} />}<text x={total ? 382 : 356} y={118 + index * 42}>{item.label}</text><text x="760" y={118 + index * 42} textAnchor="end">{item.amount.toLocaleString()}</text><text x="924" y={118 + index * 42} textAnchor="end">{shareLabel(item.amount, total)}</text><line x1="340" x2="940" y1={132 + index * 42} y2={132 + index * 42} stroke="#E5E7EB" /></g>)}
+      {!total && <text x="640" y="302" textAnchor="middle" fill="#606773">{empty}</text>}
+    </svg>
+  </div>;
+}
+
+/** Missing category groups in a successful aggregate query are zeros; all four known types remain visible. */
+export function CategoryChart({ report }: { report: Report }) {
+  const items = Object.entries(categoryLabels).map(([code, label], index) => ({ label, amount: report.metrics.find(item => item.metric === "category" && item.label === code)?.amount ?? 0, color: colors[index] }));
+  return <DonutChart items={items} unit="registrations" title="Registrations by visitor type" column="Category" empty="No registrations in the selected period." />;
+}
+
+/** Stock retains the category-only current snapshot, independent of dates and registration destination. */
+export function InventoryChart({ report }: { report: Report }) {
+  const values = [["available", "Available"], ["issuedCards", "Issued / overdue"], ["lostCards", "Lost"], ["disabledCards", "Disabled"]].map(([key, label], index) => ({ label, amount: metric(report, key), color: colors[index] }));
+  if (values.some(item => item.amount === undefined)) return <p>Inventory breakdown unavailable. Refresh the report.</p>;
+  return <DonutChart items={values.map(item => ({ ...item, amount: item.amount! }))} unit="passes" title="Current pass inventory · All destinations" column="Status" empty="No enrolled passes in this scope." />;
 }

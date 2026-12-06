@@ -1,5 +1,9 @@
 # 数据、API 与事务契约
 
+## 2026-12-06 Overview 图表投影（无 wire 或数据变更）
+
+继续使用受 ADMIN 授权的现有 reports 聚合：day/category 来自日期范围内 submitted_at，dayIssued 来自 issued_at，dayReturned 仅 closure_reason=RETURNED 的 returned_at；库存 available/issuedCards/lostCards/disabledCards 是现有类别范围内当前快照、不使用日期/地点。前端只改变折线/环形图和纵向布局；零分母不产生百分比，零类别仍保留，LOST 不合并进实际归还。PNG 使用点击时同一已呈现快照的四张 SVG（含环形图图例）并保留 CSRF chart-exports 审计、过期/权限/重复点击限制。CSV、查询参数、后端、迁移、链/通知边界不变。
+
 ## 2026-12-06 audit context 与类型化快照
 
 沿用现有 audit_events.snapshot_version / safe_snapshot JSON；未来 v2 仅新增经有限值验证的 canonical pass code、系统生成的借用/登记 reference、category 与 before/after role，不迁移或重写旧行。Blockchain canonical/Move 协议不变，既有 worker 对冻结 JSON 精确核验，capture allowlist 不扩展。
