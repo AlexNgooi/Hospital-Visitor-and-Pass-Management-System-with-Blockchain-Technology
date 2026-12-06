@@ -1,5 +1,7 @@
 # Native application scripts contract
 
+2026-12-06: whatsapp-configuration accepts explicit tryout-demo only with template delivery, a Console preset ContentSid and international trialRecipient. The latter is passed only to the backend, is optional for older configurations and never printed. Private file/worker selection remains explicit; plain tryout cannot enable a worker. Trial mode needs no public callback/tunnel to submit the preset; provider status can be reconciled deliberately for its bound SID.
+
 Input: reviewed application, current planning, and ignored infra/.env.native.json.
 Responsibility: user-run startup/backup/stop on a separately provisioned loopback schema/account hsaas_manual_native. child-environment.mjs owns the OS/runtime allowlist and rejects inherited Spring/JVM injection before resources exist.
 Output: ignored tmp/manual-demo-native/ logs, launch lock, control identity, persisted keys and complete private backup bundles.

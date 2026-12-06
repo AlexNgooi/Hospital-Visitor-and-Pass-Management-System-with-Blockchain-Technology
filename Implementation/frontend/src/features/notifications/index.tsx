@@ -10,11 +10,12 @@ import { useRemote } from "../administration/hooks";
 import "./notifications.css";
 
 const states = ["QUEUED", "SUBMITTING", "ACCEPTED", "SENT", "DELIVERED", "FAILED", "UNKNOWN", "CANCELLED"] as const;
-const pageSchema = z.object({ capability: z.enum(["NOT_ENABLED", "AVAILABLE", "TRYOUT_RESTRICTED"]), workerEnabled: z.boolean(),
+const pageSchema = z.object({ capability: z.enum(["NOT_ENABLED", "AVAILABLE", "TRYOUT_RESTRICTED", "TRIAL_DEMO"]), workerEnabled: z.boolean(),
   callbackConfigured: z.boolean(), page: z.number().int().nonnegative(), more: z.boolean(), items: z.array(z.object({
     id: z.uuid(), assignmentId: z.uuid(), registrationId: z.string().regex(/^[1-9][0-9]*$/), passReference: z.string().max(64),
     status: z.enum(states), version: z.number().int().nonnegative().safe(), providerKnown: z.boolean(),
     safeError: z.string().regex(/^[A-Z0-9_]+$/).max(64).nullable(), updatedAt: z.iso.datetime(),
+    messageType: z.enum(["PASS_DETAILS", "TRIAL_DEMO"]),
   }).strict()).max(25),
 }).strict();
 const doneSchema = z.object({ recorded: z.literal(true) }).strict();
@@ -38,6 +39,9 @@ const errors: Record<string, string> = {
   PHONE_INVALID: "The registration has no valid international phone number.",
   PROVIDER_UNCERTAIN: "Twilio's response could not be confirmed.",
   NOTIFICATION_CONTENT_TOO_LONG: "The pass details exceed the supported message size.",
+  TRIAL_RECIPIENT_MISMATCH: "This trial task does not match the configured verified test phone. Nothing was submitted.",
+  CONSENT_POLICY_CHANGED: "The visitor consent belongs to a different notification mode. Nothing was submitted.",
+  TWILIO_131031: "WhatsApp reports an account restriction. Resolve the restriction in Twilio before another deliberate test; no resend is scheduled.",
 };
 
 /** Each role receives an operational status view only; no message body, phone or patient fields enter this page. */
@@ -78,7 +82,7 @@ function NotificationWorkspace({ prefix }: { prefix: string }) {
     setPending(operation); setUnknown(false); void execute(operation);
   }
   return <div className="whatsapp-page">
-    <header className="whatsapp-heading"><div><h1>WhatsApp notifications</h1><p className="muted">One combined details message per issued pass. Multiple passes produce separate messages.</p></div>
+    <header className="whatsapp-heading"><div><h1>WhatsApp notifications</h1><p className="muted">One notification per issued pass. Multiple passes produce separate messages.</p></div>
       <Button variant="secondary" busy={remote.busy} onClick={remote.reload}>Refresh status</Button></header>
     {message && <ToastNotice tone="info">{message}</ToastNotice>}
     {Boolean(remote.error) && <StatusPanel kind="error" title="Notification status unavailable">{safeError(remote.error)}</StatusPanel>}
@@ -87,20 +91,22 @@ function NotificationWorkspace({ prefix }: { prefix: string }) {
       {unknown && !denied && <Button disabled={busy} variant="secondary" onClick={() => void execute(pending, true)}>Repeat original request</Button>}</section>}
     {data && <>
       <section className="whatsapp-notice" aria-label="Integration status">
-        <strong>{data.capability === "AVAILABLE" ? "Twilio configured" : data.capability === "TRYOUT_RESTRICTED" ? "Tryout account restricted" : "WhatsApp disabled"}</strong>
+        <strong>{data.capability === "TRIAL_DEMO" ? "Twilio preset test mode" : data.capability === "AVAILABLE" ? "Twilio configured" : data.capability === "TRYOUT_RESTRICTED" ? "Tryout account restricted" : "WhatsApp disabled"}</strong>
         {data.capability === "TRYOUT_RESTRICTED" ? <p>This Tryout account supports Twilio demonstration templates. HSAAS pass details, opt-in collection and notification jobs remain unavailable.</p>
           : data.capability === "NOT_ENABLED" ? <p>No opt-in is collected and no new sending jobs are created. Historical task states remain visible; existing records are never backfilled.</p>
           : <><p>Local worker: {data.workerEnabled ? "enabled" : "paused"}. Status callback: {data.callbackConfigured ? "configured; live verification still required" : "not configured; callback delivery cannot be verified"}.</p>
+            {data.capability === "TRIAL_DEMO" && <p>After approval and physical pass handover, an opted-in test registration sends the unchanged Twilio preset to the configured verified test phone. The message contains no HSAAS pass details.</p>}
             <p>Accepted and sent are separate from delivered. A message already submitted to Twilio cannot be recalled.</p></>}
       </section>
       <div className="whatsapp-jobs" aria-label="Notification tasks" aria-busy={remote.busy}>
         {!data.items.length && <p className="muted">No notification tasks on this page.</p>}
         {data.items.map(item => <article className="whatsapp-job" key={item.id} aria-label={`Pass ${item.passReference}`}>
           <div className="whatsapp-job-heading"><h2>{item.passReference}</h2><strong>{item.status.replaceAll("_", " ")}</strong></div>
+          <p>{item.messageType === "TRIAL_DEMO" ? "Twilio preset test message · no pass details" : "HSAAS pass details"}</p>
           <p>{descriptions[item.status]}</p><p className="muted">Updated {formatMyt(item.updatedAt)} MYT</p>
-          {item.safeError && <p>{errors[item.safeError] ?? "Provider processing did not complete normally. Review the task in Twilio logs using authorized access."}</p>}
+          {item.safeError && <p>{errors[item.safeError] ?? (item.safeError.startsWith("TWILIO_") ? `Twilio error ${item.safeError.slice(7)}. Check the existing task in Twilio logs; no automatic resend is scheduled.` : "Provider processing did not complete normally. Review the task in Twilio logs using authorized access.")}</p>}
           {item.status === "UNKNOWN" && !item.providerKnown && <p>No provider message ID is known. Inspect Twilio logs and await a verified callback; automated recovery cannot prove non-delivery.</p>}
-          {data.capability === "AVAILABLE" && <div className="whatsapp-actions">
+          {(data.capability === "AVAILABLE" || data.capability === "TRIAL_DEMO") && <div className="whatsapp-actions">
             {item.providerKnown && <Button variant="secondary" disabled={Boolean(pending)} onClick={() => run(`${prefix}/notifications/${item.id}/reconcile`, { expectedVersion: item.version }, "Check provider status")}>Check provider status</Button>}
             <label className="whatsapp-confirm"><input type="checkbox" checked={confirmed === item.id} disabled={Boolean(pending)} onChange={event => setConfirmed(event.target.checked ? item.id : null)} />Visitor asked to stop WhatsApp messages for this registration</label>
             <Button variant="secondary" disabled={Boolean(pending) || confirmed !== item.id} onClick={() => run(`${prefix}/notifications/consents/${item.registrationId}/revoke`, { confirmed: true }, "Stop pending messages")}>Stop pending messages</Button>

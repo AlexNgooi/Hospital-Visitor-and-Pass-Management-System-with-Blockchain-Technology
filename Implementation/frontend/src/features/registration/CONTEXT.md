@@ -1,5 +1,7 @@
 # R01 manual form UI — 2026-10-27
 
+2026-12-06: explicit TRIAL_DEMO metadata uses a separate whatsapp-trial-demo-v1 consent label explaining an unchanged Twilio preset without pass details. Metadata validates capability/policy consistency; an unchecked optional checkbox remains independent of privacy/pass terms and part of the immutable v4 submission. The normal pass-details policy is unchanged. Registration alone never claims or triggers delivery; the user confirmed reviewed physical issue as the trigger. Real test phone is user-owned and must exactly match the private verified trial recipient; other registration fields stay synthetic.
+
 2026-11-16: RegistrationPage subscribes to the existing ephemeral entry vault even while displaying its confirmed receipt. A newly captured scan clears only that completed receipt and mounts RegistrationEntry for the new exchange; it never reuses a consumed grant. Pending/UNKNOWN submissions keep their immutable original command until confirmed. This fixes same-document rescans without refreshing the staff QR or resetting another visitor's form.
 
 - Current manual-registration-v2 metadata renders IC-only Penjaga/Vendor/Contractor, IC-or-LESEN Executive, Penjaga address/MRN, Executive ward/patient and company/multiple locations for Vendor/Contractor. No legacy extra mandatory fields.

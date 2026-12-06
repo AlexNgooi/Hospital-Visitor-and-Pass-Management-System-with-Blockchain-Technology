@@ -22,7 +22,11 @@ public final class TwilioAdapter {
         outsideTransaction();
         var form=new LinkedHashMap<String,String>();
         form.put("To","whatsapp:"+recipient); form.put("From",properties.from());
-        if("template".equals(properties.deliveryMode())) {
+        if(properties.trialDemo()) {
+            // The new free Tryout API permits ContentSid but no Body or ContentVariables, even for empty variables.
+            if(!properties.allowsRecipient(recipient)) return new Result(null,"FAILED","TRIAL_RECIPIENT_MISMATCH");
+            form.put("ContentSid",properties.contentSid());
+        } else if("template".equals(properties.deliveryMode())) {
             form.put("ContentSid",properties.contentSid()); form.put("ContentVariables",json.writeValueAsString(variables));
         } else form.put("Body",body);
         if(callback!=null) form.put("StatusCallback",callback);
@@ -66,14 +70,20 @@ public final class TwilioAdapter {
             String body;
             try(var stream=response.body()) { body=new String(stream.readNBytes(65537),StandardCharsets.UTF_8); }
             if(body.length()>65536) return new Result(null,null,"PROVIDER_RESPONSE_INVALID");
-            if(response.statusCode()>=400 && response.statusCode()<500 && response.statusCode()!=408)
-                return new Result(null,submitting?"FAILED":null,"PROVIDER_HTTP_"+response.statusCode());
+            if(response.statusCode()>=400 && response.statusCode()<500 && response.statusCode()!=408) {
+                // Keep only the finite numeric error code so account/template restrictions can be diagnosed without bodies.
+                String error="PROVIDER_HTTP_"+response.statusCode();
+                try { int code=json.readTree(body).path("code").asInt(0); if(code>=100 && code<=99999999) error="TWILIO_"+code; }
+                catch(Exception ignored) { /* Invalid error JSON retains the sanitized HTTP status. */ }
+                return new Result(null,submitting?"FAILED":null,error);
+            }
             if(response.statusCode()<200 || response.statusCode()>=300) return new Result(null,null,"PROVIDER_UNCERTAIN");
             var node=json.readTree(body); String sid=node.path("sid").asString("");
             if(!sid.matches("SM[0-9a-fA-F]{32}") || !properties.accountSid().equals(node.path("account_sid").asString()))
                 return new Result(null,null,"PROVIDER_RESPONSE_INVALID");
             String status=NotificationStatus.provider(node.path("status").asString());
-            return new Result(sid,status,status==null?"PROVIDER_STATUS_UNKNOWN":null);
+            int code=node.path("error_code").asInt(0);
+            return new Result(sid,status,code>=100 && code<=99999999?"TWILIO_"+code:status==null?"PROVIDER_STATUS_UNKNOWN":null);
         } catch(InterruptedException failure) {
             Thread.currentThread().interrupt(); return new Result(null,null,"PROVIDER_INTERRUPTED");
         } catch(Exception failure) { return new Result(null,null,"PROVIDER_UNCERTAIN"); }

@@ -1,5 +1,7 @@
 # WhatsApp notification contract — 2026-11-30
 
+2026-12-06 explicit trial-demo scope supersedes the Tryout prohibition only for unchanged provider test messages: accountType=tryout-demo, deliveryMode=template, Console-provided ContentSid and one exact verified trialRecipient. Fresh whatsapp-trial-demo-v1 consent is required. New physical issue remains the sole trigger, one job per assignment, no registration-only/No pass/history send. Trial payload fields are empty; submit sends only To/From/ContentSid plus optional StatusCallback, never Body/ContentVariables or HSAAS data. Same V14 durable slot/leases/UNKNOWN/revocation/audit remain; template_version=twilio-trial-preset-v1 and API messageType=TRIAL_DEMO distinguish the content from real details. Both consent and dispatch fingerprints fence mode/recipient changes. No new migration or external send is performed during implementation. Ordinary tryout remains restricted; compatible actual-details modes are unchanged.
+
 Inputs: planning/02–04, current manual issue and registration root, MANUAL_WHATSAPP.md, Twilio official API/trial/webhook documentation.
 
 Responsibility: default-off durable COMBINED_PASS_DETAILS per newly handed-over assignment; no history backfill, email, campaigns, reminders, counter entity or chain transaction. V14 is reserved here; independent blockchain V13 remains outside this worktree.

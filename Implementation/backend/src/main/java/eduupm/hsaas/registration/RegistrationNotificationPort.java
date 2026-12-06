@@ -7,7 +7,7 @@ public interface RegistrationNotificationPort {
     void revokeNotificationConsent(long registration);
     /** Discover only consent-bearing roots for a signed sender STOP; the caller locks/rechecks each ID in order. */
     java.util.List<Long> notificationRegistrationsForPhone(String phone,String environment);
-    record Recipient(boolean eligible, boolean optedIn, String name, String phone, String reference, String category) {
+    record Recipient(boolean eligible, boolean optedIn, String name, String phone, String reference, String category, String policyVersion) {
         @Override public String toString() { return "NotificationRecipient[REDACTED]"; }
     }
 }

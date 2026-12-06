@@ -44,15 +44,17 @@ public final class NotificationService {
         if(!properties.ready(foundation)) return;
         if(!TransactionSynchronizationManager.isActualTransactionActive()) throw new IllegalStateException("Enqueue must join issue transaction");
         var recipient=roots.lockNotificationRecipient(registration,foundation.environment());
-        if(!recipient.eligible() || !recipient.optedIn() || !phone(recipient.phone())) return;
-        var payload=new Payload(recipient.name(),recipient.category(),recipient.reference(),pass,card,
+        if(!recipient.eligible() || !recipient.optedIn() || !properties.policyVersion().equals(recipient.policyVersion()) || !phone(recipient.phone())) return;
+        // Trial presets carry no registration, visitor or pass content; the actual-details payload is unchanged.
+        var payload=properties.trialDemo()?Payload.trialPreset():new Payload(recipient.name(),recipient.category(),recipient.reference(),pass,card,
                 String.join("; ",destinations),due==null?"No return deadline":DateTimeFormatter.ofPattern("dd MMM uuuu HH:mm 'MYT'",Locale.ENGLISH)
                 .withZone(ZoneId.of("Asia/Kuala_Lumpur")).format(due),properties.returnLocation());
-        boolean oversized=payload.body().length()>1500;
+        boolean oversized=!properties.trialDemo() && payload.body().length()>1500;
+        String error=!properties.allowsRecipient(recipient.phone())?"TRIAL_RECIPIENT_MISMATCH":oversized?"NOTIFICATION_CONTENT_TOO_LONG":null;
         var now=DatabaseTime.sql(clock.instant());
         jdbc.update("INSERT INTO notification_jobs(id,assignment_id,registration_id,kind,template_version,dispatch_profile,payload,environment,status,safe_error,created_at,updated_at) VALUES(?,?,?,'COMBINED_PASS_DETAILS',?,?,?,?,?,?,?,?)",
-                UUID.randomUUID().toString(),assignment,registration,NotificationProperties.TEMPLATE,dispatchProfile(),json.writeValueAsString(payload),foundation.environment(),
-                oversized?"FAILED":"QUEUED",oversized?"NOTIFICATION_CONTENT_TOO_LONG":null,now,now);
+                UUID.randomUUID().toString(),assignment,registration,properties.templateVersion(),dispatchProfile(),json.writeValueAsString(payload),foundation.environment(),
+                error==null?"QUEUED":"FAILED",error,now,now);
     }
 
     /** A local scheduler is an explicit worker opt-in; disabled mode neither queries jobs nor calls Twilio. */
@@ -68,7 +70,7 @@ public final class NotificationService {
             if(ids.isEmpty()) return;
             var claim=prepare(ids.getFirst());
             if(claim==null) return;
-            var result=provider.submit(claim.phone(),claim.payload().body(),claim.payload().variables(),callback(claim.id(),claim.token()));
+            var result=provider.submit(claim.phone(),properties.trialDemo()?null:claim.payload().body(),properties.trialDemo()?Map.of():claim.payload().variables(),callback(claim.id(),claim.token()));
             tx.executeWithoutResult(status->{
                 // Match claim lock order and never let a late worker shorten a newer worker's gate lease.
                 jdbc.query("SELECT id FROM notification_dispatch_gate WHERE id=1 FOR UPDATE",(rs,n)->rs.getInt(1));
@@ -103,7 +105,9 @@ public final class NotificationService {
                 update(current,"CANCELLED","NO_LONGER_ELIGIBLE",null); return null;
             }
             if(!phone(recipient.phone())) { update(current,"FAILED","PHONE_INVALID",null); return null; }
-            if(!NotificationProperties.TEMPLATE.equals(current.template())) { update(current,"FAILED","TEMPLATE_VERSION_UNSUPPORTED",null); return null; }
+            if(!properties.policyVersion().equals(recipient.policyVersion())) { update(current,"CANCELLED","CONSENT_POLICY_CHANGED",null); return null; }
+            if(!properties.allowsRecipient(recipient.phone())) { update(current,"FAILED","TRIAL_RECIPIENT_MISMATCH",null); return null; }
+            if(!properties.templateVersion().equals(current.template())) { update(current,"FAILED","TEMPLATE_VERSION_UNSUPPORTED",null); return null; }
             if(!dispatchProfile().equals(current.profile())) { update(current,"FAILED","PROVIDER_CONFIGURATION_CHANGED",null); return null; }
             String channelError=channelError(recipient.phone());
             if(channelError!=null) { update(current,"FAILED",channelError,null); return null; }
@@ -175,7 +179,9 @@ public final class NotificationService {
                 .getBytes(StandardCharsets.UTF_8),foundation.hashKeyVersion());
     }
     private String dispatchProfile() {
-        return sha256(foundation.environment()+":"+properties.accountType()+":"+properties.accountSid()+":"+properties.from()+":"+properties.deliveryMode()+":"+properties.contentSid());
+        String profile=foundation.environment()+":"+properties.accountType()+":"+properties.accountSid()+":"+properties.from()+":"+properties.deliveryMode()+":"+properties.contentSid();
+        // Preserve existing details-mode fingerprints while fencing a changed trial-only recipient.
+        return sha256(properties.trialDemo()?profile+":"+properties.trialRecipient():profile);
     }
 
     /** Safe operational list publishes no message body, contact, visitor name, identity or patient information. */
@@ -183,8 +189,8 @@ public final class NotificationService {
         return tx.execute(status->{
             authority(proof);
             if(page<0 || page>1000) throw new ApiFailure(400,"VALIDATION_FAILED","Invalid page.");
-            var items=jdbc.query("SELECT j.id,j.assignment_id,j.registration_id,j.status,j.version,j.provider_message_id,j.safe_error,j.updated_at,a.pass_reference FROM notification_jobs j JOIN card_assignments a ON a.id=j.assignment_id AND a.environment=j.environment WHERE j.environment=? ORDER BY j.created_at DESC,j.id DESC LIMIT 26 OFFSET ?",
-                    (rs,n)->new View(rs.getString(1),rs.getString(2),Long.toString(rs.getLong(3)),rs.getString(9),rs.getString(4),rs.getLong(5),rs.getString(6)!=null,rs.getString(7),DatabaseTime.instant(rs.getObject(8,LocalDateTime.class))),foundation.environment(),page*25);
+            var items=jdbc.query("SELECT j.id,j.assignment_id,j.registration_id,j.status,j.version,j.provider_message_id,j.safe_error,j.updated_at,a.pass_reference,j.template_version FROM notification_jobs j JOIN card_assignments a ON a.id=j.assignment_id AND a.environment=j.environment WHERE j.environment=? ORDER BY j.created_at DESC,j.id DESC LIMIT 26 OFFSET ?",
+                    (rs,n)->new View(rs.getString(1),rs.getString(2),Long.toString(rs.getLong(3)),rs.getString(9),rs.getString(4),rs.getLong(5),rs.getString(6)!=null,rs.getString(7),DatabaseTime.instant(rs.getObject(8,LocalDateTime.class)),NotificationProperties.TRIAL_TEMPLATE.equals(rs.getString(10))?"TRIAL_DEMO":"PASS_DETAILS"),foundation.environment(),page*25);
             return new Page(properties.capability(foundation),properties.workerEnabled(),properties.callbackBaseUrl()!=null && !properties.callbackBaseUrl().isBlank(),page,items.size()>25,items.stream().limit(25).toList());
         });
     }
@@ -262,10 +268,11 @@ public final class NotificationService {
     private record Claim(String id,String token,String phone,Payload payload) {
         @Override public String toString() { return "NotificationClaim[REDACTED]"; }
     }
-    public record View(String id,String assignmentId,String registrationId,String passReference,String status,long version,boolean providerKnown,String safeError,Instant updatedAt) { }
+    public record View(String id,String assignmentId,String registrationId,String passReference,String status,long version,boolean providerKnown,String safeError,Instant updatedAt,String messageType) { }
     public record Page(String capability,boolean workerEnabled,boolean callbackConfigured,int page,boolean more,List<View> items) { }
     /** Fixed template variables exclude phone, IC, MRN, patient name and free-form staff notes. */
     public record Payload(String name,String category,String reference,String pass,String card,String destinations,String due,String returnLocation) {
+        public static Payload trialPreset() { return new Payload("","","","","","","",""); }
         public String body() { return "Hello "+name+". HSAAS pass details\nCategory: "+category+"\nReference: "+reference+"\nPass: "+pass+"\nCard: "+card+"\nDestination: "+destinations+"\nReturn by: "+due+"\nReturn location: "+returnLocation; }
         public Map<String,String> variables() { return Map.of("1",name,"2",category,"3",reference,"4",pass,"5",card,"6",destinations,"7",due,"8",returnLocation); }
         @Override public String toString() { return "NotificationPayload[REDACTED]"; }

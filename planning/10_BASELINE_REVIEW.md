@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-06 免费 Twilio 预设消息流程准备
+
+用户要求保持免费、Meta 账号不可用，不编辑消息内容，只跑通本机登记 → 审核并实际发卡 → 自己手机收到消息。已明确发卡后触发。独立分支 `codex/whatsapp-trial-demo` / worktree `C:/Users/alexy/.codex/worktrees/whatsapp-trial-demo/FYP Dev` 从 `e368679` 建立，保留已发布 Overview 和尚未合并的顶栏固定。显式 tryout-demo 只发送原 Console 预设 ContentSid，不传 Body/ContentVariables，不冒充 pass 详情；独立测试同意、唯一已验证自有接收号码、任务模板类型、模式/同意/recipient fencing 与原幂等/UNKNOWN/撤回/权限保持。无迁移，无新依赖，无历史补发。
+
+空白私密配置已准备并请求用户在本机填写 `C:/Users/alexy/AppData/Local/HSAAS/whatsapp-trial-demo/whatsapp.private.json`，秘密由用户处理，未显示/读取已填私密值。准备期间 worker=false、callbackBaseUrl 空，现有应用仍从 Overview worktree 运行，未切换/重启、启用发送、创建业务记录、发送消息或动独立 Sui worker。后续填好配置后按 [MANUAL_WHATSAPP](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md) 切换并由用户手测。实际检查：backend `-DskipTests package dependency:build-classpath` PASS（只编译测试源码、不执行）；frontend build/lint/typecheck:test PASS；配置模块 Node syntax、增量 API/空白 example JSON、planning 导航及 diff 检查 PASS；无 migration 文件改动。保留既有 Vite >500 kB chunk 与 RegistrationStore deprecated API 提示。provider/浏览器/业务/SQL/测试套件与实际收信均 NOT_RUN，不能把本源码交付写成已跑通实收消息。
+
 ## 2026-12-06 Overview 顶栏固定跟进
 
 用户要求滚动时顶部菜单/Administration > Overview/账号/Sign out 不移动。隔离分支 `codex/admin-overview-charts` 从已发布 main `972449e` 继续，仅新增 Overview topbar 的 sticky/top/stacking CSS，保留整页自然滚动与原导航高度/背景；层级低于现有 drawer/dialog。使用原本正在运行的同一 Vite worktree 提供 CSS，不启动、停止或重启任何应用/worker，不操作数据库/迁移/WhatsApp，也不自动再次合并或推送 main。frontend build/lint、planning 导航和 diff 检查 PASS；静态 CSS 源码 HTTP 200 并含本次 sticky 规则。Vite 保留既有 >500 kB chunk 提示。测试套件、SQL、浏览器滚动/视觉/焦点验收 NOT_RUN，用户检查见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md)。

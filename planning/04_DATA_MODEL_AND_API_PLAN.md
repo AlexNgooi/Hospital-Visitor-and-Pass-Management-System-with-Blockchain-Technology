@@ -1,5 +1,9 @@
 # 数据、API 与事务契约
 
+## 2026-12-06 Twilio Tryout 预设演示（无迁移）
+
+显式 accountType=tryout-demo / deliveryMode=template 配合 Console 的 ContentSid 和唯一私密 trialRecipient；capability 增 TRIAL_DEMO，View 增 messageType=PASS_DETAILS|TRIAL_DEMO，前端/增量 OpenAPI 同步。登记 metadata 提供独立 whatsapp-trial-demo-v1，同意保存实际 policy_version，v4 canonical 已绑定该字段，旧字节不变；enqueue/dispatch 均精确核对 policy，旧 details 同意不能挪作 demo 或反向挪用。复用 V14 的 per-assignment 唯一任务容器/原技术 kind，template_version=twilio-trial-preset-v1 明确内容，payload 八个正文变量均为空。只提交 To/From/ContentSid 与可选 StatusCallback；实际模板分支原 Body/ContentVariables 行为保留。派发 fingerprint 额外绑定 trialRecipient，仅试用模式要求精确匹配登记电话、不改写收件人。只保留有限 Twilio 数字错误码，不输出响应正文或秘密。无新 API 命令、自动重发、公开入口或历史补发。
+
 ## 2026-12-06 Overview 图表投影（无 wire 或数据变更）
 
 继续使用受 ADMIN 授权的现有 reports 聚合：day/category 来自日期范围内 submitted_at，dayIssued 来自 issued_at，dayReturned 仅 closure_reason=RETURNED 的 returned_at；库存 available/issuedCards/lostCards/disabledCards 是现有类别范围内当前快照、不使用日期/地点。前端只改变折线/环形图和纵向布局；零分母不产生百分比，零类别仍保留，LOST 不合并进实际归还。PNG 使用点击时同一已呈现快照的四张 SVG（含环形图图例）并保留 CSRF chart-exports 审计、过期/权限/重复点击限制。CSV、查询参数、后端、迁移、链/通知边界不变。

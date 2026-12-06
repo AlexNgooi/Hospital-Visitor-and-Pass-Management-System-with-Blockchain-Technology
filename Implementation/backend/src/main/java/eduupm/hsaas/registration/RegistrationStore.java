@@ -156,12 +156,12 @@ public final class RegistrationStore implements RegistrationReviewPort, Registra
         if(rows.isEmpty()) throw notFound();
         var row=rows.getFirst();
         var consents=jdbc.query("SELECT granted,revoked_at,policy_version FROM registration_consents WHERE registration_id=? AND purpose='WHATSAPP_PASS_DETAILS' FOR UPDATE",
-                (rs,n)->new NotificationConsent(rs.getBoolean(1) && rs.getObject(2)==null,eduupm.hsaas.notification.NotificationProperties.POLICY.equals(rs.getString(3))),registration);
+                (rs,n)->new NotificationConsent(rs.getBoolean(1) && rs.getObject(2)==null,rs.getString(3)),registration);
         var form=json.readTree(row[1]);
-        return new RegistrationNotificationPort.Recipient("VERIFIED".equals(row[0]) && RegistrationFields.VERSION.equals(row[4]) && !consents.isEmpty() && consents.getFirst().policyKnown(),
-                !consents.isEmpty() && consents.getFirst().active(),form.path("fullName").asString(),form.path("phone").asString(),row[2],row[3]);
+        return new RegistrationNotificationPort.Recipient("VERIFIED".equals(row[0]) && RegistrationFields.VERSION.equals(row[4]) && !consents.isEmpty() && eduupm.hsaas.notification.NotificationProperties.knownPolicy(consents.getFirst().policy()),
+                !consents.isEmpty() && consents.getFirst().active(),form.path("fullName").asString(),form.path("phone").asString(),row[2],row[3],consents.isEmpty()?null:consents.getFirst().policy());
     }
-    private record NotificationConsent(boolean active,boolean policyKnown) { }
+    private record NotificationConsent(boolean active,String policy) { }
     /** Caller must hold the root/consent locks; revocation never creates or upgrades consent. */
     @Override public void revokeNotificationConsent(long registration) {
         RegistrationReadPort.ReadScope.requireTransaction();
@@ -175,10 +175,11 @@ public final class RegistrationStore implements RegistrationReviewPort, Registra
                 (rs,n)->rs.getLong(1),expectedEnvironment,phone);
     }
     /** Explicit optional grant is independent of privacy and joins the original registration transaction. */
-    void optInWhatsApp(long registration) {
+    void optInWhatsApp(long registration,String policyVersion) {
         RegistrationReadPort.ReadScope.requireTransaction();
+        if(!eduupm.hsaas.notification.NotificationProperties.knownPolicy(policyVersion)) throw RegistrationFields.invalid("whatsappOptIn");
         jdbc.update("INSERT INTO registration_consents(registration_id,purpose,granted,policy_version,captured_at) VALUES(?,'WHATSAPP_PASS_DETAILS',TRUE,?,?)",
-                registration,eduupm.hsaas.notification.NotificationProperties.POLICY,DatabaseTime.sql(clock.instant()));
+                registration,policyVersion,DatabaseTime.sql(clock.instant()));
     }
 
     /** The already-locked grant supplies the protected registration environment; form data is an approved normalized whitelist. */

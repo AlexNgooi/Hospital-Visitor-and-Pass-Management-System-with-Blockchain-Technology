@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HSAAS WhatsApp notification increment",
-    "version": "2026-11-30",
-    "description": "Current increment over b336dfa. The frozen foundation OpenAPI/generated types remain historical. ADMIN and current staff-access-enabled COUNTER_STAFF can inspect status/revoke/reconcile; pass authority unchanged. Default disabled; new Tryout cannot send real HSAAS content."
+    "version": "2026-12-06",
+    "description": "ADMIN and current staff-access-enabled COUNTER_STAFF can inspect status/revoke/reconcile; pass authority unchanged. Default disabled; new Tryout cannot send real HSAAS content. Explicit tryout-demo sends an unchanged Twilio preset only to the configured verified test recipient after new opted-in pass issue. No Body or ContentVariables; no schema migration."
   },
   "paths": {
     "/api/admin/notifications": {
@@ -480,7 +480,8 @@
           "version",
           "providerKnown",
           "safeError",
-          "updatedAt"
+          "updatedAt",
+          "messageType"
         ],
         "properties": {
           "id": {
@@ -529,6 +530,9 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "messageType": {
+            "enum": ["PASS_DETAILS", "TRIAL_DEMO"]
           }
         }
       },
@@ -548,7 +552,8 @@
             "enum": [
               "NOT_ENABLED",
               "AVAILABLE",
-              "TRYOUT_RESTRICTED"
+              "TRYOUT_RESTRICTED",
+              "TRIAL_DEMO"
             ]
           },
           "workerEnabled": {
@@ -575,9 +580,9 @@
     }
   },
   "x-registration-additions": {
-    "schemaReply": "notificationStatus: NOT_ENABLED | AVAILABLE | TRYOUT_RESTRICTED; whatsapp nullable {policyVersion: whatsapp-pass-details-v1, text}. Metadata remains grant-bound.",
-    "submission": "Optional whatsappOptIn {granted:boolean,policyVersion:whatsapp-pass-details-v1}; disabled/restricted reject property. Only explicit true persists a grant; privacy/pass terms never imply one.",
+    "schemaReply": "notificationStatus: NOT_ENABLED | AVAILABLE | TRYOUT_RESTRICTED | TRIAL_DEMO; whatsapp nullable {policyVersion: whatsapp-pass-details-v1 | whatsapp-trial-demo-v1, text}. Metadata remains grant-bound. The enabled mode selects the exact policy and visible label.",
+    "submission": "Optional whatsappOptIn {granted:boolean,policyVersion:whatsapp-pass-details-v1 | whatsapp-trial-demo-v1}; only the enabled mode's exact policy is accepted. Disabled/restricted reject property. Only explicit true persists a grant; privacy/pass terms never imply one. The stored policy must match at enqueue and dispatch.",
     "canonicalCompatibility": "Absent property preserves v1/v2/v3 bytes; present property uses schema 4 only for current manual-registration-v3. Existing successful replay preserved.",
-    "foundationCapability": "Current public/admin capability notificationStatus uses same three values; frozen historical generated declarations are unchanged."
+    "foundationCapability": "Current public/admin capability notificationStatus uses the same four values; frozen historical generated declarations are unchanged."
   }
 }

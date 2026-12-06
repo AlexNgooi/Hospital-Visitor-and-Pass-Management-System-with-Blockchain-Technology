@@ -1,0 +1,12 @@
+{
+  "accountType": "tryout-demo",
+  "deliveryMode": "template",
+  "accountSid": "",
+  "authToken": "",
+  "from": "",
+  "contentSid": "",
+  "callbackBaseUrl": "",
+  "returnLocation": "",
+  "workerEnabled": false,
+  "trialRecipient": ""
+}

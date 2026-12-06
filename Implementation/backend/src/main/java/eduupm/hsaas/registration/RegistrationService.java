@@ -53,15 +53,24 @@ public final class RegistrationService {
             var access = entries.lockGrant(binding, context);
             var categories = store.categories(access.scope().categoryScope()).stream()
                     .map(category -> new CategorySchema(Long.toString(category.id()), category.code(), RegistrationMasking.destination(category.label()),
-                            RegistrationFields.fields(category.code()))).toList();
+                            notificationFields(category.code()))).toList();
             if (categories.isEmpty()) { throw RegistrationFields.invalid("categoryCode"); }
             var destinations = store.destinations().stream()
                     .map(destination -> new DestinationOption(destination.code(), RegistrationMasking.destination(destination.label()), destination.kind())).toList();
             return new SchemaReply(context, RegistrationFields.VERSION, "SYNTHETIC", notifications==null?"NOT_ENABLED":notifications.capability(properties),
                     new PrivacyPolicy(RegistrationFields.PRIVACY_VERSION, RegistrationFields.PRIVACY_TEXT), categories, destinations,
                     new PrivacyPolicy(RegistrationFields.TERMS_VERSION, RegistrationFields.TERMS_TEXT),
-                    notifications!=null && notifications.ready(properties)?new PrivacyPolicy(eduupm.hsaas.notification.NotificationProperties.POLICY,eduupm.hsaas.notification.NotificationProperties.POLICY_TEXT):null);
+                    notifications!=null && notifications.ready(properties)?new PrivacyPolicy(notifications.policyVersion(),notifications.policyText()):null);
         });
+    }
+
+    /** Only explicit trial metadata permits the operator's own verified test phone; other fields stay synthetic. */
+    private List<RegistrationFields.FieldSpec> notificationFields(String category) {
+        var fields=RegistrationFields.fields(category);
+        if(notifications==null || !notifications.enabled(properties) || !notifications.trialDemo()) return fields;
+        return fields.stream().map(field->"phone".equals(field.name())
+                ?new RegistrationFields.FieldSpec(field.name(),field.label(),field.kind(),field.maxLength(),field.rule(),
+                    "Gunakan nombor WhatsApp ujian sendiri yang disahkan dalam Twilio, termasuk kod negara (+60...).",field.options()):field).toList();
     }
 
     /** Mock lookup runs outside locks; both grant checks protect the original context across adapter work. */
@@ -157,14 +166,15 @@ public final class RegistrationService {
                 boolean opted=false;
                 if(!opt.isMissingNode()) {
                     if(notifications==null || !notifications.ready(properties)) throw new ApiFailure(409,"INTEGRATION_DISABLED","WhatsApp pass details are unavailable.");
-                    if(!opt.path("granted").isBoolean() || !eduupm.hsaas.notification.NotificationProperties.POLICY.equals(opt.path("policyVersion").asString()))
+                    if(!opt.path("granted").isBoolean() || !notifications.policyVersion().equals(opt.path("policyVersion").asString()))
                         throw RegistrationFields.invalid("whatsappOptIn");
                     opted=opt.path("granted").asBoolean();
                 }
                 long registration = store.create(access, anonymous.scope(), category, destination, form, properties.mrnMode(), feedback);
                 store.recordDestinations(registration, destinations);
                 store.acknowledge(registration);
-                if(opted) store.optInWhatsApp(registration);
+                // Persist the exact accepted demo/details policy; switching modes cannot repurpose an earlier grant.
+                if(opted) store.optInWhatsApp(registration,notifications.policyVersion());
                 if (penjaga) store.acknowledgeTerms(registration);
                 entries.consume(access, registration);
                 String reference = store.reference(registration);

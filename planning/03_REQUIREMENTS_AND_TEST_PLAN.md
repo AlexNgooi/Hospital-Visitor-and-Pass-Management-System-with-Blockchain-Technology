@@ -1,5 +1,11 @@
 # 当前需求与验收
 
+## 2026-12-06 免费 WhatsApp 预设消息演示
+
+用户确认只有新版免费 Twilio Tryout、Meta 账号被封，现阶段不修改消息正文，只要求本机系统的真实流程能触发一条消息并在自己手机收到。明确触发点为工作人员审核并实际发卡后，不是 visitor 提交登记时。新增显式 tryout-demo/template 模式，使用试用页原 ContentSid、不传 Body/ContentVariables、不伪装成 HSAAS pass 详情；限制到一个已验证并加入试用环境的自有测试号码。其余登记资料仍合成，登记需独立、默认不勾选的 whatsapp-trial-demo-v1 同意；一张新发 pass 对应一条任务，No pass、拒绝、归还、历史及命令重放不生成消息。
+
+沿用原 V14 队列/幂等/租约/UNKNOWN/权限/撤回边界，不重复迁移。没有公网回调也可本机发送预设模板，状态通过现有显式 provider 查询确认，不自动重发。实际手机收到及 DELIVERED 由用户手测；未填写配置/未启用/未发送时不得标 PASS。私密配置准备与手测步骤见 [MANUAL_WHATSAPP](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md)。正式自定义 pass 消息仍受账户能力限制。
+
 ## 2026-12-06 已确认的 Admin Overview 图表
 
 用户后续批注：顶部菜单/面包屑/账号/退出导航栏在页面滚动时保持视口顶端。导航栏保留原高度和不透明背景，层级低于菜单 drawer 与筛选弹窗；下方 Overview 内容仍自然纵向滚动。

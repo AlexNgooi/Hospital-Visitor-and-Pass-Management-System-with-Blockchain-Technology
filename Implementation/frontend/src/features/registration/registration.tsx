@@ -297,7 +297,7 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
         <p className="muted">Satu mesej bagi setiap pass yang dikeluarkan. Berbilang pass menerima berbilang mesej.</p>
         <div className="registration-ack"><input id="registration-whatsapp" type="checkbox" checked={whatsappOptedIn}
           onChange={event => setWhatsappOptedIn(event.target.checked)} />
-          <label htmlFor="registration-whatsapp">Pilihan: Saya bersetuju menerima butiran pass melalui WhatsApp.</label></div>
+          <label htmlFor="registration-whatsapp">{schema.whatsapp.policyVersion === "whatsapp-trial-demo-v1" ? "Pilihan: Saya bersetuju menerima mesej ujian pratakrif Twilio melalui WhatsApp." : "Pilihan: Saya bersetuju menerima butiran pass melalui WhatsApp."}</label></div>
       </section>}
       {schema.notificationStatus === "TRYOUT_RESTRICTED" && <p className="muted">WhatsApp HSAAS belum tersedia dalam akaun Tryout ini. Pendaftaran masih boleh diteruskan.</p>}
       {errors.privacyAcknowledgement && <p id="registration-privacy-error" className="feedback-sr-only">{errors.privacyAcknowledgement}</p>}</>}

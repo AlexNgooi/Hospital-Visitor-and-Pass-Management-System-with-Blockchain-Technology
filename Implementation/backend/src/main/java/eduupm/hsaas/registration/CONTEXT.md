@@ -1,5 +1,7 @@
 # R01 current contract — 2026-10-27
 
+2026-12-06 trial message consent: enabled tryout-demo exposes TRIAL_DEMO and whatsapp-trial-demo-v1 with an unchecked test-message checkbox. The root stores the exact validated policy version in the existing consent row and projects it for enqueue/dispatch matching; changing mode cannot repurpose another policy. Current v4 canonical bytes already bind the supplied version; absent opt-in retains original bytes. Only this mode permits the operator's own verified WhatsApp test phone, with all other data synthetic. The message is still triggered only by reviewed physical issue, not registration submission.
+
 2026-12-06 audit readability: RegistrationReportingPort.auditReferences is a bounded ADMIN/transaction/environment/SYNTHETIC-scoped facet returning reference/category/status/timestamps/reviewer/rejection and saved destinations, without selecting form JSON. Visitor names still use reportNames only on an explicit locally audited detail POST. Submission snapshots freeze generated public reference and finite category, not personal fields. Form/request/replay versions stay unchanged.
 
 2026-11-16 user name-display decision supersedes the masked-name presentation below: the authorized staff queue adds visitorDisplayName containing at most twelve Unicode characters plus an ellipsis. Existing maskedVisitorName and masked identifiers/detail, lifecycle and report projections retain their prior behavior. QueueItem diagnostics are redacted; no schema migration or public name endpoint is added.

@@ -16,14 +16,20 @@ const field = z.object({
 }).strict();
 export const schemaReply = z.object({
   formContext: formContextSchema, fieldSchemaVersion: z.literal("manual-registration-v3"), source: z.literal("SYNTHETIC"),
-  notificationStatus: z.enum(["NOT_ENABLED", "AVAILABLE", "TRYOUT_RESTRICTED"]),
-  whatsapp: z.object({ policyVersion: z.literal("whatsapp-pass-details-v1"), text: z.string().min(1).max(1000) }).strict().nullable().optional(),
+  notificationStatus: z.enum(["NOT_ENABLED", "AVAILABLE", "TRYOUT_RESTRICTED", "TRIAL_DEMO"]),
+  whatsapp: z.object({ policyVersion: z.enum(["whatsapp-pass-details-v1", "whatsapp-trial-demo-v1"]), text: z.string().min(1).max(1000) }).strict().nullable().optional(),
   privacy: z.object({ policyVersion: z.literal("synthetic-privacy-v1"), text: z.string().min(1).max(1000) }).strict(),
   terms: z.object({ policyVersion: z.literal("penjaga-pass-terms-v1"), text: z.string().min(1).max(1000) }).strict(),
   categories: z.array(z.object({ id: z.string().regex(/^[1-9][0-9]*$/), code: z.enum(["PENJAGA", "EXECUTIVE", "VENDOR", "CONTRACTOR"]),
     label: z.string().min(1).max(120), fields: z.array(field).min(6).max(7) }).strict()).min(1).max(4),
   destinations: z.array(z.object({ code: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/), label: z.string().min(1).max(120), kind: z.enum(["WARD", "OTHER"]) }).strict()).max(10000),
 }).strict().superRefine((value, context) => {
+  // Trial consent cannot masquerade as actual pass-details consent, or appear while sending is unavailable.
+  if (value.notificationStatus === "TRIAL_DEMO" && value.whatsapp?.policyVersion !== "whatsapp-trial-demo-v1"
+      || value.notificationStatus === "AVAILABLE" && value.whatsapp?.policyVersion !== "whatsapp-pass-details-v1"
+      || ["NOT_ENABLED", "TRYOUT_RESTRICTED"].includes(value.notificationStatus) && value.whatsapp != null) {
+    context.addIssue({ code: "custom", message: "Invalid notification metadata" });
+  }
   // Duplicate names must not silently collapse fields or catalogue values into an ambiguous command.
   if (new Set(value.categories.map(category => category.code)).size !== value.categories.length
       || value.categories.some(category => new Set(category.fields.map(item => item.name)).size !== category.fields.length)
@@ -51,7 +57,7 @@ export interface Submission {
   readonly formData: Readonly<Partial<Record<FieldName, string | readonly string[]>>>;
   readonly privacyAcknowledgement: { readonly acknowledged: true; readonly policyVersion: "synthetic-privacy-v1" };
   readonly termsAcknowledgement?: { readonly acknowledged: true; readonly policyVersion: "penjaga-pass-terms-v1" };
-  readonly whatsappOptIn?: { readonly granted: true; readonly policyVersion: "whatsapp-pass-details-v1" };
+  readonly whatsappOptIn?: { readonly granted: true; readonly policyVersion: "whatsapp-pass-details-v1" | "whatsapp-trial-demo-v1" };
   readonly mrnValidationToken?: string;
 }
 /** Public CSRF transport never retries writes; one immutable command owns the original serialized body/key. */

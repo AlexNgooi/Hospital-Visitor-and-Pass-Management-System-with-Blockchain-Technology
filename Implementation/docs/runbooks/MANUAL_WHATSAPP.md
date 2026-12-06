@@ -1,5 +1,52 @@
 # WhatsApp pass details — user-run enablement and acceptance
 
+## 2026-12-06 free Tryout preset demonstration (current user scope)
+
+The user cannot use their Meta developer account and explicitly chose to keep the free Twilio account, leave message wording unchanged and demonstrate receipt on their own phone from the locally running system. They confirmed **review and physical pass handover**, rather than registration submission, as the sending trigger. This section supersedes the older prohibition on using provider examples only for this clearly labelled connectivity demonstration; real HSAAS pass-details delivery remains unavailable on the new Tryout.
+
+Source: branch `codex/whatsapp-trial-demo`, worktree `C:/Users/alexy/.codex/worktrees/whatsapp-trial-demo/FYP Dev`, based on `e368679` (published main `972449e` plus the isolated sticky-header follow-up). Existing Overview/sticky-header changes are retained. V13/V14 are already installed in the dedicated runtime; no migration, reseed, restore, Meta signup, paid upgrade or phone purchase is needed for this increment.
+
+### User-owned private setup
+
+An empty copy of [whatsapp-trial-demo.example.json](../../infra/whatsapp-trial-demo.example.json) was prepared at `C:/Users/alexy/AppData/Local/HSAAS/whatsapp-trial-demo/whatsapp.private.json`. Existing private files are never overwritten. The user fills these values locally; never paste the file, token or Console authorization header into chat/screenshots:
+
+| Field | What to enter |
+|---|---|
+| accountType / deliveryMode | Keep `tryout-demo` / `template`. Plain `tryout` remains restricted. |
+| accountSid / authToken | The real trial project's Account SID and Auth Token, not Twilio's non-delivering test credentials. |
+| from | Exact `whatsapp:+…` sender from this recipient's current Tryout API example. |
+| contentSid | Exact `HX…` preset Content SID from the same example. The application sends no Body or ContentVariables. |
+| trialRecipient | Your own verified, joined WhatsApp test phone, `+<country code><number>` without spaces; this exact value must be entered on the visitor form. It never substitutes a different form phone. |
+| callbackBaseUrl | Leave empty for this first local-only demonstration. No tunnel is started or required for sending a template. |
+| returnLocation | May stay empty: the unchanged preset has no HSAAS variables. |
+| workerEnabled | Keep false during preparation. Set true locally when ready for the user-run issue/send flow. |
+
+Twilio's new trial supports verified recipients and only its supplied ContentSid templates; account expiry, remaining free units, sender restrictions and actual delivery still depend on the account. See [Tryout API parameters](https://www.twilio.com/docs/usage/trials/try-out-whatsapp). No claim that compilation, account configuration or HTTP acceptance proves receipt. Code cannot resolve a provider account block such as error 131031.
+
+### Local switch and user-run flow — live delivery NOT_RUN
+
+After the private file is filled, validate it without printing values, prepare frontend/backend artifacts, back up the exact existing native runtime, then stop only its owned application and start this worktree. Retain the original runtime-root, `--no-migrate` and public Sui capture config; leave the independent Sui worker running. The user must explicitly select the file and enable its local worker; no credentials are read during source implementation.
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/whatsapp-trial-demo/FYP Dev'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-config 'C:/Users/alexy/.codex/worktrees/whatsapp-trial-demo/FYP Dev/Implementation/infra/blockchain.testnet.json' --whatsapp-config 'C:/Users/alexy/AppData/Local/HSAAS/whatsapp-trial-demo/whatsapp.private.json'
+```
+
+Do not start a second instance while the current Overview application is running. Above is the reviewed command shape, not evidence of a switch. The current application remains in the Overview worktree until the private configuration is ready and a switch is actually recorded in planning/10.
+
+1. Verify/join the phone shown by Twilio's Tryout page and ensure the chosen unchanged preset can be sent by that account. The user may perform the Console check; the assistant sends no standalone test message.
+2. In the running HSAAS, use the staff QR's registration link to open a **fresh** visitor registration in a visitor/private browser window on the same computer. The loopback URL does not need to be opened on the phone; the phone is only receiving WhatsApp. Use synthetic identity/visitor fields and your own test phone exactly as configured, then explicitly tick the optional Twilio test-message consent. Submit the form. Registration submission alone sends nothing.
+3. Sign in as active counter staff, review/approve that registration, select one available physical pass and confirm its actual handover. This creates one durable trial notification in the same issue transaction. No pass, rejection, command replay, return and old registrations create no message. Each additional issued pass creates its own preset message.
+4. With the worker enabled, the task is processed on the normal scheduler. The phone receives the Twilio preset wording unchanged; do not present it as a pass-details receipt. WhatsApp notifications shows **Twilio preset test mode**, per-item **Twilio preset test message · no pass details**, and QUEUED/SUBMITTING/ACCEPTED/etc.
+5. With no public callback, click **Refresh status** to load local task state, then **Check provider status** for a known SID to obtain current Twilio evidence without creating another message. Actual phone receipt plus provider DELIVERED is the desired user-run result. ACCEPTED/SENT alone is insufficient. UNKNOWN/FAILED never automatically resends; inspect the existing task/Console log rather than issuing another pass to retry.
+6. Wrong configured phone fails locally with TRIAL_RECIPIENT_MISMATCH and does not submit. Consent revocation, closed/lost pass, mode/policy/template/recipient changes and authorization fences remain. Ordinary disabled/restricted modes still create no fresh grants/jobs.
+
+### Source/data boundaries
+
+The existing V14 per-assignment notification slot and unique `(assignment_id,kind)` key remain unchanged, including its historical technical kind name COMBINED_PASS_DETAILS. Actual content is distinguished by `template_version=twilio-trial-preset-v1`, API `messageType=TRIAL_DEMO` and the separate `whatsapp-trial-demo-v1` consent. Trial payload fields are all empty; only To, From, ContentSid and optional StatusCallback go to Twilio. No HSAAS name/reference/pass/destination or custom variables are sent. Exact policy matching at enqueue/dispatch and a recipient-bound dispatch fingerprint prevent carrying consent/jobs across modes or changing destination. No historical jobs, consent, canonical bytes or applied migration is rewritten. No new schema is required.
+
+Build/static results are maintained in planning/10. SQL/test suites, browser/business, provider send/delivery and callback acceptance remain NOT_RUN until actually performed; user-owned phone receipt is not inferred from a prepared integration.
+
 Current coordinated deployment preparation and callback-only gateway: [deployment handoff](MANUAL_INTEGRATIONS_DEPLOYMENT.md). On 2026-12-01 the user confirmed only the new Tryout is available; keep TRYOUT_RESTRICTED and defer credential entry/live sending. Activity logs alone do not establish custom-message support.
 
 Source increment: `codex/whatsapp-notifications`, based on verified account simplification `b336dfa789f33251a7251403c1bf5f745b78a7fe`. This module does not change administrator-set passwords, enable email, grant ADMIN pass handling, restore counters, or implement blockchain.
