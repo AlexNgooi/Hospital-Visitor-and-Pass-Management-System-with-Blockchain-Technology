@@ -8,6 +8,8 @@ For the existing V12 runtime and combined Blockchain/WhatsApp source, use the [c
 
 2026-12-01 current runtime: the user subsequently delegated this deployment. The existing dedicated runtime was backed up and upgraded to successful V13/V14; the running source is now `C:/Users/alexy/Documents/FYP Dev-deployment`, reusing the original runtime-root. Public Sui Testnet capture is configured; Sui worker and WhatsApp sending remain off pending private credentials/account capability. Use the current normal restart command in the deployment handoff; do not rerun the V12-only switch or initialize/seed. Deployment readiness HTTP 200 is not business acceptance.
 
+2026-12-06 update: after the user's credential setup, the separate Sui worker is running with validated least-privilege credentials and a process-only enable flag. Both existing pending audit proofs reached CONFIRMED / VERIFIED; no test business records were created. WhatsApp remains disabled. Application stop does not stop this separately managed worker. Current private config path and safe restart/stop instructions are in the deployment handoff; no startup service was installed.
+
 ## 一次性准备
 
 Java 21、Node/pnpm、本机 MySQL 8.0；全部日常运行与测试工具使用本机进程。由用户在 MySQL 管理工具中创建新的专用数据库 `hsaas_manual_native`，字符集 utf8mb4；创建同名账号 `hsaas_manual_native`，允许从 `127.0.0.1` 连接，并且只授予该库所需的建表、迁移及数据读写权限。使用独立密码，不以 root 运行应用，不连接原 `hsaas_db`。若库/账号已存在先核对，不删除已有资料来满足初始化条件。

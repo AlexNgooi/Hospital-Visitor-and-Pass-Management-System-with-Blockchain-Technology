@@ -2,7 +2,7 @@
 
 2026-12-01。本次源码基于本机 main `f140dc4`，独立分支 `codex/integration-deployment-prep`，工作目录 `C:/Users/alexy/Documents/FYP Dev-deployment`。这份指南按阶段执行，每次只推进当前阶段。完整业务验收仍由用户执行，分别见 [Blockchain](MANUAL_BLOCKCHAIN.md) 和 [WhatsApp](MANUAL_WHATSAPP.md)。
 
-最新授权：用户随后明确要求助手执行后续部署，密钥和私密 `.env` 部分由用户处理。现已完成备份、V13/V14 迁移、新版启动，以及一次成功的 Testnet 合约发布和公开绑定核验；应用 capture 已连接公共部署坐标，worker 仍暂停。下文逐步命令供复现/交接，不表示还需重新创建钱包、迁移或发布。历史失败与当前状态见 [baseline operator progress](../../../planning/10_BASELINE_REVIEW.md#same-day-operator-progress-after-preparation)。
+最新授权：用户随后明确要求助手执行后续部署，密钥和私密 `.env` 部分由用户处理。现已完成备份、V13/V14 迁移、新版启动，以及一次成功的 Testnet 合约发布和公开绑定核验。2026-12-06 用户完成凭据配置后，worker 已启动，原有两条待处理审计记录均 CONFIRMED / VERIFIED。下文逐步命令供复现/交接，不表示还需重新创建钱包、迁移、发布或再启动第二个 worker。历史失败与当前状态见 [baseline operator progress](../../../planning/10_BASELINE_REVIEW.md#same-day-operator-progress-after-preparation)。
 
 ## 当前准备与实际部署
 
@@ -11,7 +11,7 @@
 | 当前应用 | 已切换到本 worktree；入口仍为 http://127.0.0.1:15417/login，backend18407/control15418 |
 | 专用库 | V1–V14 的 Flyway success 均为 1；没有 seed/restore/clean/repair 或 MySQL 重启 |
 | 切换前备份 | 原 runtime 的 `tmp/manual-demo-native/backups/2026-12-01T04-59-19-833Z-d4c711`，完整 bundle 已核对；私密内容不展示 |
-| 新版产物 | 本 worktree JAR/Vite 正在运行，worker 产物已准备但未启动 |
+| 新版产物 | 本 worktree JAR/Vite 正在运行；Sui worker 已于 2026-12-06 单独启动 |
 | Sui 工具 | 本 worktree `tmp/sui-toolchain/sui.exe` 为 `1.85.1-25e8dad32548`，从 SHA-256 已匹配的官方公开归档提取；没有复制旧配置/钱包/日志 |
 | 项目 signer / Move 发布 | 用户创建/备份 signer；Testnet 发布 success，见下方公开部署记录；没有业务 audit commitment 交易 |
 | WhatsApp | 用户确认只有新版 Try out WhatsApp，继续 TRYOUT_RESTRICTED；不要求现在填写 Token |
@@ -21,9 +21,11 @@
 
 实际静态/构建检查 PASS：frontend frozen install、build/lint/typecheck:test（只编译测试类型，不运行测试）；backend `-DskipTests package dependency:build-classpath`；worker frozen install/typecheck/build；Node syntax；PowerShell parser；planning 文档路由与 `git diff --check`。新增 provisioning 最初的 SDK 字段名类型错误已按锁定 SDK 修正为 `scheme`，重新类型检查/构建通过。仍有既有 Vite >500kB chunk 提示和 RegistrationStore deprecated API 提示。实际运行范围以上表与下方记录为准。
 
-### 当前公开部署与尚需用户填写的凭据
+### 当前公开部署与 worker 凭据
 
-2026-12-06 当前凭据进展：用户实际选择的文件是 `C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env`，直接原地使用，不需移动到下方原建议位置。配置可解析、公共坐标匹配，但 worker 数据库认证返回 1045（ER_ACCESS_DENIED_ERROR）。先由用户在本机 MySQL 管理工具核对 `hsaas_blockchain_worker` 的 Host/密码，并确认该私密文件的 `SUI_WORKER_DB_PASSWORD` 与账号一致；值含 `#` 或空格时需正确引号包裹。不要分享文件内容。凭据纠正前不启动 worker；应用已用原 runtime-root 和 --no-migrate 恢复，健康接口/登录页均 HTTP 200，公共 Testnet 部署读取仍匹配。
+2026-12-06 当前凭据进展：用户实际选择的文件是 `C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env`，直接原地使用，不需移动到下方原建议位置。最初认证 1045 已在用户自行配置账号/密码后解决。受控预检确认：配置有效、worker 专用账号认证成功、两张安全对象的 SELECT 与指定列 UPDATE 权限精确匹配、evidence view 可读、full genesis/Registry/publisher/schema/signer 匹配且 gas 足够。秘密仅在受控进程内部用于认证/签名，没有展示、复制或改写文件内容。
+
+Worker 现已运行，处理了原来积累的两条 PENDING 记录；初始 UNKNOWN 经过同一 digest/Registry 对账后均转为 CONFIRMED / VERIFIED，独立公开交易读取均 success。没有构造登记、发卡、归还或测试审计。完整业务/浏览器/并发/恢复验收仍由用户执行，不能将这两条实际结果扩写成全套验收 PASS。
 
 - Full genesis：`69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD`。
 - Package：`0xcb76812969240b82193f2e9f79f709141e79184a637068cdb1495c9d9ae46f1d`。
@@ -32,11 +34,11 @@
 - 发布 digest：`7eUqXFny8qLik48x1rUh5YmRRqGMNT18S7hbNiCf19nh`，checkpoint `412741350`；gas 1.043616 Testnet SUI，余额读取为 0.856384 SUI。
 - App capture 使用 [公共坐标 JSON](../../infra/blockchain.testnet.json)。升级/重置须重新审阅，不能静默重指旧事件；不要重复发布本合约。
 
-当前应用账号没有 `CREATE USER` 权限，不能越权创建独立 worker 登录。用户需在本机 MySQL 管理工具用管理员连接创建 `hsaas_blockchain_worker`，Host=`127.0.0.1`，设置独立密码；只对该账号应用 [最小权限 GRANT](../../infra/blockchain-worker-grants.example.sql)。不要把管理员密码或 worker 密码发到聊天。
+当前应用账号没有 `CREATE USER` 权限；独立 worker 账号已由用户通过本机管理员连接配置，Host=`127.0.0.1`，预检核对权限与 [最小权限 GRANT](../../infra/blockchain-worker-grants.example.sql) 一致。后续新环境仍由用户私下设置凭据，不把管理员密码或 worker 密码发到聊天。
 
-然后只复制 [已填公共坐标的空密码模板](../../infra/blockchain-worker.native.example.env) 至 `C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/blockchain-worker.env`，在本机填写 `SUI_WORKER_DB_PASSWORD`，核对实际 DB 端口。先保持 `HSAAS_SUI_WORKER_ENABLED=false`。助手没有创建/读取该私密 `.env`；signer 内容没有展示、改写或复制，发布由 CLI 使用用户已配置的项目身份签名。
+新环境准备时只复制 [已填公共坐标的空密码模板](../../infra/blockchain-worker.native.example.env) 至用户自选的仓库外私密位置，在本机填写 `SUI_WORKER_DB_PASSWORD`、核对实际 DB 端口。模板的 `HSAAS_SUI_WORKER_ENABLED=false` 保留；当前启用通过进程环境显式覆盖，不改写用户的私密文件。改文件不会停止已经运行的 worker。
 
-Capture 现已开启：之后的允许范围业务操作会写入待处理 outbox，即使 worker 暂停也会积累，后续启用 worker 会真实提交这些记录。旧的启用前历史不补发。等用户完成凭据配置并准备开始自己的业务测试，再启用 worker；当前不会自动发送测试交易。
+Capture 与 worker 现已开启：后续允许范围业务操作会写入 outbox 并真实提交 Testnet；旧的启用前历史不补发。暂停 worker 后 outbox 会积累，重新启用会处理积累记录。没有自动制造测试业务或发送 WhatsApp。电脑重启后需重新启动应用和独立 worker，本次没有安装开机服务。
 
 当前正常重新启动（已安装 V13/V14；不重新迁移/发布）：
 
@@ -154,14 +156,17 @@ $captureConfig = Join-Path $env:LOCALAPPDATA 'HSAAS/integration-20261201/blockch
 node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-config $captureConfig
 ```
 
-用户要开始真实链提交时，才在私密 worker env 中把 `HSAAS_SUI_WORKER_ENABLED=true`，从本 worktree `Implementation/sui-worker` 运行：
+当前 worker 已由本 chat 启动，不要重复运行第二个。之后确实停止/重启电脑后，手动启动可从独立 PowerShell 执行以下命令；它只在当前进程环境显式启用，不编辑私密文件：
 
 ```powershell
-$workerConfig = Join-Path $env:LOCALAPPDATA 'HSAAS/integration-20261201/blockchain-worker.env'
+Set-Location -LiteralPath 'C:/Users/alexy/Documents/FYP Dev-deployment/Implementation/sui-worker'
+$workerConfig = Join-Path $env:LOCALAPPDATA 'HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+$env:BLOCKCHAIN_MODE = 'testnet'
+$env:HSAAS_SUI_WORKER_ENABLED = 'true'
 node --env-file=$workerConfig dist/main.js --watch
 ```
 
-Ctrl+C 只停止 worker；应用与 MySQL 继续运行。停止应用：从本 worktree 根运行 `node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'`。暂停全部链活动需要停止 worker，并在下次 app 启动时不传 capture 配置；保留现有队列/部署绑定。
+自行在终端启动时，Ctrl+C 只停止 worker；应用与 MySQL 继续运行。当前由本 chat 管理的 worker 可让助手停止所属会话；不凭旧 PID 杀进程。停止应用：从本 worktree 根运行 `node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'`。暂停全部链活动需要停止 worker，并在下次 app 启动时不传 capture 配置；保留现有队列/部署绑定。
 
 ## WhatsApp 后续阶段：能力确认后才部署回调
 
