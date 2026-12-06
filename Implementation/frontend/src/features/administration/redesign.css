@@ -76,6 +76,22 @@
 .admin-audit-detail dd { margin: 4px 0 14px; overflow-wrap: anywhere; font-size: 14px; }
 .admin-audit-detail > p { font-size: 12px; overflow-wrap: anywhere; }
 .admin-audit-detail table td { overflow-wrap: anywhere; max-width: 150px; }
+
+/* Human subjects and recorded changes stay readable before optional technical proof identifiers. */
+.audit-subject { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.audit-subject strong { font-size: 14px; font-weight: 650; color: var(--ink); }
+.audit-subject span, .audit-context-note { font-size: 12px; line-height: 1.5; color: var(--muted); }
+.audit-field-basis { display: block; margin-top: 4px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+.admin-audit-detail > .audit-subject strong { font-size: 18px; }
+.audit-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.audit-facts > div { min-width: 0; }
+.audit-facts dd { overflow-wrap: anywhere; }
+.audit-changes { border-top: 1px solid var(--border); padding-top: 4px; margin-top: 12px; }
+.audit-changes table { min-width: 0; width: 100%; table-layout: fixed; }
+.audit-changes th, .audit-changes td { white-space: normal; overflow-wrap: anywhere; }
+.audit-current-context, .audit-identifiers, .audit-proof-technical { margin-top: 12px; border-top: 1px solid var(--border); }
+.audit-current-context summary, .audit-identifiers summary, .audit-proof-technical summary { min-height: 44px; padding: 12px 0; cursor: pointer; font-size: 13px; font-weight: 600; }
+.audit-current-context summary:focus-visible, .audit-identifiers summary:focus-visible, .audit-proof-technical summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .admin-pass-tabs { display: flex; flex-wrap: wrap; gap: 12px 24px; border-bottom: 1px solid var(--border); }
 .admin-pass-tabs > * { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 4px; text-decoration: none; }
 .admin-pass-tabs [aria-current] { border-bottom: 3px solid var(--primary); color: var(--primary); font-weight: 600; }

@@ -62,7 +62,7 @@ public class AdministrationService {
             jdbc.update("INSERT INTO users(login,password_hash,role,active,created_at,updated_at,full_name,password_change_required,temporary_password_expires_at,onboarding_delivery) VALUES(?,?,?,TRUE,?,?,?,FALSE,NULL,'NOT_REQUIRED')",
                     login,hash,role,DatabaseTime.sql(clock.instant()),DatabaseTime.sql(clock.instant()),name);
             long created=jdbc.queryForObject("SELECT id FROM users WHERE login=?",Long.class,login);
-            audit.append(LocalAuditPort.Action.ADMIN_CHANGED,"USER",Long.toString(created),actor.id(),new LocalAuditPort.Snapshot(null,"ACTIVE",null,0L,"LOCAL"));
+            audit.append(LocalAuditPort.Action.ADMIN_CHANGED,"USER",Long.toString(created),actor.id(),new LocalAuditPort.Snapshot(null,"ACTIVE",null,0L,"LOCAL").withRoles(null,role));
             history("USER",Long.toString(created),null,0L,"STAFF_ONBOARDING",actor.id());
         }); } catch(DuplicateKeyException conflict) { throw new ApiFailure(409,"LOGIN_UNAVAILABLE","That login is already in use."); }
     }
@@ -163,7 +163,8 @@ public class AdministrationService {
     }
     /** Nonlocking discovery before a port mutation is validated by that port's expected version before any history can commit. */
     private String snapshot(String kind,String id) {
-        String query=switch(kind){case "USER"->"SELECT role,active FROM users";case "CATEGORY"->"SELECT code,name,active FROM visitor_categories";case "DESTINATION"->"SELECT code,name,active,destination_kind FROM destinations";case "SETTING"->"SELECT setting_key,value_int FROM system_settings";default->throw AdminInputs.invalid();};
+        // Staff display-name history is local ADMIN data; credentials and visitor/patient values never enter it.
+        String query=switch(kind){case "USER"->"SELECT role,active,full_name FROM users";case "CATEGORY"->"SELECT code,name,active FROM visitor_categories";case "DESTINATION"->"SELECT code,name,active,destination_kind FROM destinations";case "SETTING"->"SELECT setting_key,value_int FROM system_settings";default->throw AdminInputs.invalid();};
         var values=jdbc.queryForList(query+" WHERE id=?",AdminInputs.id(id));
         return values.isEmpty()?null:json.writeValueAsString(values.getFirst());
     }

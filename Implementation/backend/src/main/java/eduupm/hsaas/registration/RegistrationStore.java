@@ -99,6 +99,24 @@ public final class RegistrationStore implements RegistrationReviewPort, Registra
         return Map.copyOf(result);
     }
 
+    /** ADMIN audit context stays root-owned and source-scoped, without selecting identity/contact/patient form data. */
+    @Override public Map<String,RegistrationReportingPort.AuditReference> auditReferences(eduupm.hsaas.auth.AccountChanges.Proof proof,String environment,List<String> ids) {
+        RegistrationReadPort.ReadScope.requireTransaction();
+        var actor=capabilities.requireHuman(proof.bindingId(),proof.contextId(),proof.generation(),proof.login());
+        if(!actor.role().equals("ADMIN"))throw new ApiFailure(403,"ACCESS_DENIED","Administrator access required.");
+        if(ids.isEmpty())return Map.of();
+        if(ids.size()>200)throw new IllegalArgumentException("Audit reference batch is too large");
+        var args=new ArrayList<Object>();args.add(environment);ids.forEach(value->args.add(id(value)));
+        String slots=String.join(",",Collections.nCopies(ids.size(),"?"));
+        var destinations=new HashMap<String,List<String>>();
+        jdbc.query("SELECT rd.registration_id,rd.destination_name FROM registration_destinations rd JOIN visitor_registrations r ON r.id=rd.registration_id WHERE r.environment=? AND r.data_origin='SYNTHETIC' AND r.id IN ("+slots+") ORDER BY rd.registration_id,rd.destination_id",
+            (org.springframework.jdbc.core.RowCallbackHandler)rs->destinations.computeIfAbsent(Long.toString(rs.getLong(1)),key->new ArrayList<>()).add(rs.getString(2)),args.toArray());
+        var result=new HashMap<String,RegistrationReportingPort.AuditReference>();
+        jdbc.query("SELECT id,public_reference,category_code,status,submitted_at,reviewed_at,reviewer_id,reject_reason FROM visitor_registrations WHERE environment=? AND data_origin='SYNTHETIC' AND id IN ("+slots+")",
+            (org.springframework.jdbc.core.RowCallbackHandler)rs->{String key=Long.toString(rs.getLong(1));result.put(key,new RegistrationReportingPort.AuditReference(key,rs.getString(2),rs.getString(3),rs.getString(4),DatabaseTime.instant(rs.getObject(5,java.time.LocalDateTime.class)),rs.getObject(6)==null?null:DatabaseTime.instant(rs.getObject(6,java.time.LocalDateTime.class)),rs.getObject(7)==null?null:Long.toString(rs.getLong(7)),rs.getString(8),List.copyOf(destinations.getOrDefault(key,List.of()))));},args.toArray());
+        return Map.copyOf(result);
+    }
+
     /** Normalized destination discovery is internal, never an authorization check or another root writer. */
     private LifecycleReferences lifecycleReferences(String registrationId) {
         var rows = jdbc.query("SELECT category_id,destination_id,field_schema_version FROM visitor_registrations WHERE id=?",

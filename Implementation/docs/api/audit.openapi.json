@@ -1,0 +1,484 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HSAAS readable system audit",
+    "version": "2026-12-06",
+    "description": "ADMIN local audit context and explicit audited name-only detail reads. No migration, historical rewrite, proof backfill or expanded blockchain allowlist."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/admin/audit-events": {
+      "get": {
+        "summary": "Bounded audit page with human record labels; visitor names are excluded.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actorId",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "module",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "staff",
+                "passes",
+                "registration",
+                "reports",
+                "settings"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current authorized no-store result. Descriptive current context is separate from captured blockchain evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown/duplicate filter, invalid UUID, or nonempty/invalid detail body"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Live ADMIN authority and POST CSRF required"
+          },
+          "404": {
+            "description": "Audit event unavailable"
+          }
+        }
+      }
+    },
+    "/api/admin/audit-events/{id}/details": {
+      "post": {
+        "summary": "Explicit selection loads event changes and related context; any visitor-name view is audited locally. No chain transaction is submitted.",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0,
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current authorized no-store result. Descriptive current context is separate from captured blockchain evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown/duplicate filter, invalid UUID, or nonempty/invalid detail body"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Live ADMIN authority and POST CSRF required"
+          },
+          "404": {
+            "description": "Audit event unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "HSAAS_SESSION",
+        "description": "HttpOnly host-only SameSite=Lax browser-session cookie; Secure by default. Managed by browser, never used as an explicit caller scope."
+      },
+      "csrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN"
+      }
+    },
+    "schemas": {
+      "AuditFact": {
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "format",
+          "basis"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "TIME",
+              "STAFF",
+              "STATE",
+              "CATEGORY",
+              "ROLE",
+              "CODE"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "RECORDED",
+              "REFERENCE",
+              "CURRENT",
+              "UNAVAILABLE"
+            ]
+          }
+        }
+      },
+      "AuditContext": {
+        "type": "object",
+        "required": [
+          "title",
+          "kind",
+          "basis",
+          "facts",
+          "registrationId"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "RECORDED",
+              "REFERENCE",
+              "CURRENT",
+              "UNAVAILABLE"
+            ]
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditFact"
+            }
+          },
+          "registrationId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,18}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "AuditEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "target",
+          "actorId",
+          "snapshot",
+          "occurredAt",
+          "context"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "actorId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,18}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot": {
+            "type": "string",
+            "description": "Immutable whitelisted structural snapshot; old JSON bytes are never rewritten. Future v2 includes finite generated references, not personal data."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "context": {
+            "$ref": "#/components/schemas/AuditContext"
+          }
+        }
+      },
+      "AuditChange": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "target",
+          "previousVersion",
+          "version",
+          "previousValue",
+          "currentValue",
+          "reason",
+          "actorId",
+          "occurredAt",
+          "context"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "previousVersion": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "previousValue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currentValue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "context": {
+            "$ref": "#/components/schemas/AuditContext"
+          }
+        }
+      },
+      "AuditDelta": {
+        "type": "object",
+        "required": [
+          "label",
+          "before",
+          "after",
+          "format",
+          "beforeKnown",
+          "afterKnown",
+          "basis"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "type": "string"
+          },
+          "beforeKnown": {
+            "type": "boolean"
+          },
+          "afterKnown": {
+            "type": "boolean"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "EVENT",
+              "HISTORY"
+            ]
+          }
+        }
+      },
+      "AuditPage": {
+        "type": "object",
+        "required": [
+          "serverUpdatedAt",
+          "auditStatus",
+          "moreEvents",
+          "moreHistory",
+          "events",
+          "changes"
+        ],
+        "properties": {
+          "serverUpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "auditStatus": {
+            "const": "LOCAL_ONLY"
+          },
+          "moreEvents": {
+            "type": "boolean"
+          },
+          "moreHistory": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditChange"
+            }
+          }
+        }
+      },
+      "AuditDetail": {
+        "type": "object",
+        "required": [
+          "event",
+          "changes",
+          "visitorName"
+        ],
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/AuditEvent"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditDelta"
+            }
+          },
+          "visitorName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name-only projection from the registration owner, current ADMIN/environment guarded and locally audited before release. No IC/MRN/contact/patient fields."
+          }
+        }
+      }
+    }
+  }
+}

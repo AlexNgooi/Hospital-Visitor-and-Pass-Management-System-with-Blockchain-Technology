@@ -1,5 +1,7 @@
 # M06 frontend administration
 
+2026-12-06 readable System audit: lists lead with pass/registration/account subjects and contextual actions. View details uses a fenced/abortable name-only POST, clears names on close/selection/query/tab/page/auth change and never retries automatically. What changed separates event snapshot from saved change history; current context and proof internals are collapsed/labelled. Actor names use the current directory with stable IDs retained; anonymous submission is visitor self-registration. No patient/contact/identity fields, raw JSON, persistence, implicit Verify or automated business acceptance.
+
 ## 2026-11-11 account browsing and toast feedback
 
 Staff accounts show the signed-in administrator first, using a labelled dropdown to inspect other accounts individually. Detail panels show the server-projected login, role/status, role responsibilities and counter grants, including revoked/inactive/unavailable access. Selection is reset on actor change; edits and counter grants retain existing reason, version, last-admin and session-revocation behavior. Async save/export/read errors and results use the shared toast; recovery buttons and stale-data labels remain available after dismissal. Save feedback survives version refresh of a deadline editor. Browser/UAT remains NOT_RUN.

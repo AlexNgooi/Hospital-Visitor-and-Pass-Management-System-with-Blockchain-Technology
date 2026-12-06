@@ -10,12 +10,15 @@ import org.springframework.util.MultiValueMap;
 import eduupm.hsaas.auth.AccountChanges.Proof;
 import eduupm.hsaas.common.*;
 import eduupm.hsaas.reporting.ReportFilter;
+import eduupm.hsaas.config.FoundationProperties;
+import eduupm.hsaas.registration.RegistrationReportingPort;
 
 /** Bounded local-only audit projection exposes safe snapshots and configuration history, never entity/request bodies. */
 @Service
 public class AuditReadService {
     private final JdbcTemplate jdbc;private final TransactionTemplate tx;private final AdminAccess access;private final Clock clock;
-    public AuditReadService(JdbcTemplate jdbc,TransactionTemplate tx,AdminAccess access,Clock clock){this.jdbc=jdbc;this.tx=new TransactionTemplate(tx.getTransactionManager());this.tx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);this.access=access;this.clock=clock;}
+    private final AuditContextService contexts;private final RegistrationReportingPort roots;private final FoundationProperties properties;private final LocalAuditPort audit;
+    public AuditReadService(JdbcTemplate jdbc,TransactionTemplate tx,AdminAccess access,Clock clock,AuditContextService contexts,RegistrationReportingPort roots,FoundationProperties properties,LocalAuditPort audit){this.jdbc=jdbc;this.tx=new TransactionTemplate(tx.getTransactionManager());this.tx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);this.access=access;this.clock=clock;this.contexts=contexts;this.roots=roots;this.properties=properties;this.audit=audit;}
     /** Date, actor and action filters use parameters; duplicate or unknown fields fail closed. */
     public Page read(Proof proof,MultiValueMap<String,String> query){
         if(query.entrySet().stream().anyMatch(e->!Set.of("from","to","actorId","action","page","module").contains(e.getKey())||e.getValue().size()!=1))throw AdminInputs.invalid();
@@ -37,14 +40,49 @@ public class AuditReadService {
         return tx.execute(status->{access.require(proof);var args=new ArrayList<Object>(List.of(range.start(),range.end()));
             String scope=actor==null?"":" AND actor_id=?";if(actor!=null)args.add(actor);
             var auditArgs=new ArrayList<>(args);String actionScope=action==null?"":" AND action=?";if(action!=null)auditArgs.add(action);auditArgs.add(offset);
-            var events=jdbc.query("SELECT event_id,action,target_ref,actor_id,safe_snapshot,occurred_at FROM audit_events WHERE occurred_at>=? AND occurred_at<?"+scope+eventModule+actionScope+" ORDER BY occurred_at DESC,event_id DESC LIMIT 101 OFFSET ?",(rs,n)->new Event(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:Long.toString(rs.getLong(4)),rs.getString(5),DatabaseTime.instant(rs.getObject(6,LocalDateTime.class))),auditArgs.toArray());
+            var events=jdbc.query("SELECT event_id,action,target_ref,actor_id,safe_snapshot,occurred_at FROM audit_events WHERE occurred_at>=? AND occurred_at<?"+scope+eventModule+actionScope+" ORDER BY occurred_at DESC,event_id DESC LIMIT 101 OFFSET ?",(rs,n)->new Event(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:Long.toString(rs.getLong(4)),rs.getString(5),DatabaseTime.instant(rs.getObject(6,LocalDateTime.class)),null),auditArgs.toArray());
             // History uses the same MYT/actor filters; action filters apply to the event stream only and are labelled in the UI.
             args.add(offset);
-            var history=jdbc.query("SELECT id,entity_kind,entity_id,previous_version,version,previous_value,current_value,reason_code,actor_id,changed_at FROM administration_history WHERE changed_at>=? AND changed_at<?"+scope+historyModule+" ORDER BY changed_at DESC,id DESC LIMIT 101 OFFSET ?",(rs,n)->new Change(Long.toString(rs.getLong(1)),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:rs.getLong(4),rs.getLong(5),rs.getString(6),rs.getString(7),rs.getString(8),Long.toString(rs.getLong(9)),DatabaseTime.instant(rs.getObject(10,LocalDateTime.class))),args.toArray());
-            return new Page(clock.instant(),"LOCAL_ONLY",events.size()>100,history.size()>100,events.stream().limit(100).toList(),history.stream().limit(100).toList());
+            var history=jdbc.query("SELECT id,entity_kind,entity_id,previous_version,version,previous_value,current_value,reason_code,actor_id,changed_at FROM administration_history WHERE changed_at>=? AND changed_at<?"+scope+historyModule+" ORDER BY changed_at DESC,id DESC LIMIT 101 OFFSET ?",(rs,n)->new Change(Long.toString(rs.getLong(1)),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:rs.getLong(4),rs.getLong(5),rs.getString(6),rs.getString(7),rs.getString(8),Long.toString(rs.getLong(9)),DatabaseTime.instant(rs.getObject(10,LocalDateTime.class)),null),args.toArray());
+            var requests=new ArrayList<AuditContextService.Request>();
+            events.stream().limit(100).forEach(e->requests.add(new AuditContextService.Request(e.id(),e.target(),e.snapshot())));
+            history.stream().limit(100).forEach(h->requests.add(new AuditContextService.Request("change:"+h.id(),h.kind()+":"+h.target(),null)));
+            var descriptions=contexts.describe(proof,requests);
+            return new Page(clock.instant(),"LOCAL_ONLY",events.size()>100,history.size()>100,events.stream().limit(100).map(e->withContext(e,descriptions.get(e.id()))).toList(),history.stream().limit(100).map(h->new Change(h.id(),h.kind(),h.target(),h.previousVersion(),h.version(),h.previousValue(),h.currentValue(),h.reason(),h.actorId(),h.occurredAt(),descriptions.get("change:"+h.id()))).toList());
         });
     }
-    public record Event(String id,String action,String target,String actorId,String snapshot,Instant occurredAt){}
-    public record Change(String id,String kind,String target,Long previousVersion,long version,String previousValue,String currentValue,String reason,String actorId,Instant occurredAt){}
+    /** An explicit CSRF-protected selection audits name-only access; no visitor name is included in the list read. */
+    public Detail detail(Proof proof,String id) {
+        if(id==null||!id.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"))throw AdminInputs.invalid();
+        return tx.execute(status->{
+            var actor=access.require(proof);
+            var rows=jdbc.query("SELECT event_id,action,target_ref,actor_id,safe_snapshot,occurred_at FROM audit_events WHERE event_id=?",(rs,n)->new Event(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:Long.toString(rs.getLong(4)),rs.getString(5),DatabaseTime.instant(rs.getObject(6,LocalDateTime.class)),null),id);
+            if(rows.isEmpty())throw new ApiFailure(404,"NOT_FOUND","Audit event not found.");
+            var event=rows.getFirst();var context=contexts.describe(proof,List.of(new AuditContextService.Request(id,event.target(),event.snapshot()))).get(id);
+            String before=null,after=null;var snapshot=contexts.values(event.snapshot());
+            String[] target=event.target().split(":",2);
+            if(target.length==2&&Set.of("USER","CATEGORY","DESTINATION","SETTING").contains(target[0])&&snapshot.get("version") instanceof Number version&&event.actorId()!=null) {
+                // Entity + version + actor is the mutation identity; timestamps are deliberately not guessed.
+                var history=jdbc.query("SELECT previous_value,current_value FROM administration_history WHERE entity_kind=? AND entity_id=? AND version=? AND actor_id=? ORDER BY id LIMIT 2",(rs,n)->new String[]{rs.getString(1),rs.getString(2)},target[0],target[1],version.longValue(),event.actorId());
+                if(history.size()==1){before=history.getFirst()[0];after=history.getFirst()[1];}
+            }
+            String visitorName=null;
+            if(context.registrationId()!=null) {
+                var names=roots.reportNames(proof,properties.environment(),List.of(context.registrationId()));visitorName=names.get(context.registrationId());
+                if(visitorName!=null)audit.append(LocalAuditPort.Action.REPORT_VIEWED,"REGISTRATION",context.registrationId(),actor.id(),new LocalAuditPort.Snapshot(null,null,null,null,"LOCAL"));
+            }
+            // Recheck the current session before releasing a personal projection after all owner reads.
+            access.require(proof);
+            String changeSnapshot=Set.of("PASSWORD_CHANGED","CONTACT_REVEALED","FOLLOWUP_RECORDED","REGISTRATION_REVIEW_FIELDS_VIEWED","REPORT_VIEWED").contains(event.action())?null:event.snapshot();
+            return new Detail(withContext(event,context),contexts.changes(changeSnapshot,before,after,snapshot.get("previousVersion")==null&&Long.valueOf(0).equals(snapshot.get("version") instanceof Number n?n.longValue():null),context.kind()),visitorName);
+        });
+    }
+    private static Event withContext(Event event,AuditContextService.Context context) { return new Event(event.id(),event.action(),event.target(),event.actorId(),event.snapshot(),event.occurredAt(),context); }
+    public record Event(String id,String action,String target,String actorId,String snapshot,Instant occurredAt,AuditContextService.Context context){}
+    public record Change(String id,String kind,String target,Long previousVersion,long version,String previousValue,String currentValue,String reason,String actorId,Instant occurredAt,AuditContextService.Context context){}
+    public record Detail(Event event,List<AuditContextService.Delta> changes,String visitorName){
+        /** Personal names must not leak if a diagnostic accidentally formats the response record. */
+        @Override public String toString(){return "AuditDetail[event="+event.id()+", visitorName=REDACTED]";}
+    }
     public record Page(Instant serverUpdatedAt,String auditStatus,boolean moreEvents,boolean moreHistory,List<Event> events,List<Change> changes){}
 }

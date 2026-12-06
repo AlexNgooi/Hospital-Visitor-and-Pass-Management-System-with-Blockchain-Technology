@@ -1,5 +1,7 @@
 # 2026-11-16 atomic approval and issue
 
+2026-12-06 audit readability: LifecycleStore freezes only canonical pass codes/generated loan references/category for future manual/shared lifecycle events, including disable/lost/overdue. Arbitrary legacy labels remain outside evidence. AssignmentAuditRead is an ADMIN/transaction/environment/source guarded bounded facet; exact commitment_event_id links a loan to its event, and actual-return fields appear only on return events. Current labels/status and immutable loan/destination facts are distinct. It selects no registration form data and calls no mutation during reads.
+
 ## Inventory naming
 
 Manual CARD_ENROLL now calls card.PassNaming after idempotent replay lookup: EXECUTIVE exec-, PENJAGA penj-, VENDOR vend-, CONTRACTOR cont-, followed by an operator-chosen integer 1..9999. Leading zeros canonicalize; mismatched prefixes and invalid numbers fail. The existing request fields and encoding remain unchanged, preserving historical successful replay even for old labels. Duplicate checks and the global unique card_code constraint retain names across all statuses; no automatic number allocation is introduced. Explicit native maintenance renames existing labels in place and increments card versions without changing IDs, assignments, states, provenance or enrollment metadata. CARD_RENAMED is local audit only, not an issue/return lifecycle event.

@@ -44,14 +44,21 @@ export function BlockchainProof({ eventId, users }: { eventId: string; users: { 
   return <section className="admin-proof" aria-label="Testnet proof">
     <h3>Blockchain proof · Testnet</h3>
     <LoadNotice busy={data.busy} error={data.error} reload={data.reload} />
-    {save.message && <ToastNotice tone={save.tone}>{save.tone === 'success' ? 'Request recorded. Run the worker and refresh to see the result.' : save.message}</ToastNotice>}
+    {save.message && <ToastNotice tone={save.tone}>{save.tone === 'success' ? 'Request recorded. Refresh after the worker processes it.' : save.message}</ToastNotice>}
     {proof && <>
       <p role="status" aria-atomic="true">{states[proof.status]} · {states[proof.verificationStatus]}{data.error ? ' · Previous result is stale' : ''}</p>
       {!proof.enabled && <p>Capture and worker commands are disabled. Existing proof records remain readable.</p>}
       {proof.status === 'LOCAL_ONLY' && <p>This event has no captured proof. Capture applies only to selected new events while enabled; historical events are not queued.</p>}
       {proof.error && <p role="alert">{errors[proof.error] ?? 'Inspect the persisted worker status and follow the Blockchain runbook.'}</p>}
-      <dl><dt>Attempts since last retry</dt><dd>{proof.attempts}</dd><dt>Last checked (MYT)</dt><dd>{proof.checkedAt ? formatMyt(proof.checkedAt) : 'Not checked'}</dd>
+      <dl><dt>Last checked (MYT)</dt><dd>{proof.checkedAt ? formatMyt(proof.checkedAt) : 'Not checked'}</dd>
         {proof.confirmedDigest && <><dt>Confirmed transaction</dt><dd><a href={`https://suiscan.xyz/testnet/tx/${encodeURIComponent(proof.confirmedDigest)}`} target="_blank" rel="noreferrer">View on Testnet explorer</a></dd></>}
+      </dl>
+      <div className="admin-actions"><Button variant="secondary" disabled={data.busy || save.busy} onClick={data.reload}>Refresh proof</Button>
+        {proof.enabled && proof.status !== 'LOCAL_ONLY' && <Button variant="secondary" disabled={data.busy || save.busy} onClick={() => void save.run(() => apiClient.post(`${path}/verify`, {}, proofSchema, { authRequired: true }))}>Verify proof</Button>}
+        {proof.enabled && canRetry && <Button variant="secondary" disabled={data.busy || save.busy} onClick={() => void save.run(() => apiClient.post(`${path}/retry`, {}, proofSchema, { authRequired: true }))}>Retry event</Button>}
+      </div>
+      <details className="audit-proof-technical"><summary>Technical proof details</summary>
+      <dl><dt>Worker processing attempts</dt><dd>{proof.attempts}</dd>
         {proof.submittedDigest && <><dt>Submitted digest</dt><dd className="admin-proof-id">{proof.submittedDigest}</dd></>}
         {proof.checkpoint && <><dt>Checkpoint</dt><dd>{proof.checkpoint}</dd></>}
         {proof.payloadHash && <><dt>Commitment</dt><dd className="admin-proof-id">{proof.payloadHash}</dd><dt>Chain identifier</dt><dd className="admin-proof-id">{proof.chainIdentifier}</dd><dt>Package</dt><dd className="admin-proof-id">{proof.packageId}</dd><dt>Registry</dt><dd className="admin-proof-id">{proof.registryId}</dd></>}
@@ -61,11 +68,8 @@ export function BlockchainProof({ eventId, users }: { eventId: string; users: { 
         <dt>Issued (MYT)</dt><dd>{formatMyt(pass.issuedAt)} · {staff(pass.issuedBy)}</dd><dt>Due (MYT)</dt><dd>{pass.dueAt ? formatMyt(pass.dueAt) : 'No deadline'}</dd>
         <dt>Actual return at this event (MYT)</dt><dd>{pass.returnedAt && pass.returnedBy ? `${formatMyt(pass.returnedAt)} · ${staff(pass.returnedBy)}` : 'Not returned at issue time'}</dd>
         <dt>Source</dt><dd>{pass.operationOrigin} · {pass.environment}</dd></dl></>}
-      <div className="admin-actions"><Button variant="secondary" disabled={data.busy || save.busy} onClick={data.reload}>Refresh proof</Button>
-        {proof.enabled && proof.status !== 'LOCAL_ONLY' && <Button variant="secondary" disabled={data.busy || save.busy} onClick={() => void save.run(() => apiClient.post(`${path}/verify`, {}, proofSchema, { authRequired: true }))}>Verify proof</Button>}
-        {proof.enabled && canRetry && <Button variant="secondary" disabled={data.busy || save.busy} onClick={() => void save.run(() => apiClient.post(`${path}/retry`, {}, proofSchema, { authRequired: true }))}>Retry event</Button>}
-      </div>
+      </details>
     </>}
-    <p className="muted">A proof checks captured records. It does not prove physical handover or replace the local database. Testnet data may be reset.</p>
+    <p className="muted">The proof verifies captured event evidence. Current record context is separate. It does not prove physical handover; Testnet data may be reset.</p>
   </section>;
 }

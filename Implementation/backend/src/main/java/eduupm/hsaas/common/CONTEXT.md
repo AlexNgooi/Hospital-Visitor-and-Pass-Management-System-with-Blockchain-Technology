@@ -1,5 +1,7 @@
 # common contract
 
+2026-12-06 typed audit snapshot v2 adds only validated canonical inventory code, generated loan/registration references, finite category and before/after role. Five-argument call sites stay compatible; old JSON rows/commitments are never reserialized or backfilled. No generic metadata, person name, credential, patient or contact field is accepted by LocalAuditPort. The canonical chain protocol/Move schema stays unchanged; the current worker validates exact immutable JSON evidence.
+
 - **2026-11-16 Inventory naming**: finite CARD_RENAMED denotes explicitly requested native maintenance. Its safe snapshot carries only card state/version, generated target and LOCAL origin; the maintenance actor is null, never an impersonated account. It does not enqueue external work or rewrite card lifecycle history.
 
 - **2026-11-16 No pass**: finite local action REGISTRATION_NO_PASS records only the generated registration target, actor/time and VERIFIED/version snapshot. It joins the outer approval/disposition transaction and does not create a card event, notification or external work.

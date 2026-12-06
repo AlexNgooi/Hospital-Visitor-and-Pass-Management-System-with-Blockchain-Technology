@@ -33,12 +33,19 @@ public class LocalAuditPort {
                 "CARD","ASSIGNMENT","SCAN","SETTING","REPORT_EXPORT").contains(targetKind)
                 || targetId==null || !targetId.matches("[0-9]+|[0-9a-f-]{36}")) { throw new IllegalArgumentException("Invalid audit target"); }
         validateState(snapshot.previousState()); validateState(snapshot.state());
+        // Only generated references and finite inventory/account values extend future evidence, never personal fields.
+        if(snapshot.passCode()!=null && !snapshot.passCode().matches("(?:exec|penj|vend|cont)-[1-9][0-9]{0,3}")
+                || snapshot.passReference()!=null && !snapshot.passReference().matches("P-(?:DEMO-)?[0-9a-fA-F-]{32,36}")
+                || snapshot.registrationReference()!=null && !snapshot.registrationReference().matches("R-[A-Za-z0-9_-]{22}")
+                || snapshot.categoryCode()!=null && !Set.of("EXECUTIVE","PENJAGA","VENDOR","CONTRACTOR").contains(snapshot.categoryCode())
+                || snapshot.previousRole()!=null && !Set.of("ADMIN","COUNTER_STAFF").contains(snapshot.previousRole())
+                || snapshot.role()!=null && !Set.of("ADMIN","COUNTER_STAFF").contains(snapshot.role())) throw new IllegalArgumentException("Invalid audit reference");
         if(snapshot.origin()!=null && !Set.of("LOCAL","SYNTHETIC_MANUAL","SIMULATED").contains(snapshot.origin())) {
             throw new IllegalArgumentException("Invalid audit origin");
         }
         String id=UUID.randomUUID().toString();
-        jdbc.update("INSERT INTO audit_events(event_id,action,target_ref,actor_id,snapshot_version,safe_snapshot,occurred_at) VALUES(?,?,?,?,1,?,?)",
-                id,action.name(),targetKind+":"+targetId,actorId,json.writeValueAsString(snapshot),DatabaseTime.sql(clock.instant()));
+        jdbc.update("INSERT INTO audit_events(event_id,action,target_ref,actor_id,snapshot_version,safe_snapshot,occurred_at) VALUES(?,?,?,?,?,?,?,?)",
+                id,action.name(),targetKind+":"+targetId,actorId,snapshot.formatVersion(),json.writeValueAsString(snapshot),DatabaseTime.sql(clock.instant()));
         if(blockchain!=null)blockchain.append(id,action.name(),targetKind,targetId,actorId,assignment);
         return id;
     }
@@ -61,6 +68,21 @@ public class LocalAuditPort {
         // Explicit administrator name-only report reads never retain the viewed personal values.
         ,REPORT_VIEWED,WHATSAPP_CONSENT_REVOKED,WHATSAPP_STATUS_CHECKED
     }
-    /** The immutable safe snapshot deliberately has no generic payload or note extension. */
-    public record Snapshot(String previousState,String state,Long previousVersion,Long version,String origin) { }
+    /** Optional v2 identifiers are frozen on new events; existing v1 bytes and rows are never rewritten. */
+    public record Snapshot(String previousState,String state,Long previousVersion,Long version,String origin,
+            String passCode,String passReference,String registrationReference,String categoryCode,String previousRole,String role) {
+        public Snapshot(String previousState,String state,Long previousVersion,Long version,String origin) {
+            this(previousState,state,previousVersion,version,origin,null,null,null,null,null,null);
+        }
+        public Snapshot withPass(String code,String reference,String category) {
+            return new Snapshot(previousState,state,previousVersion,version,origin,code,reference,registrationReference,category,previousRole,role);
+        }
+        public Snapshot withRegistration(String reference,String category) {
+            return new Snapshot(previousState,state,previousVersion,version,origin,passCode,passReference,reference,category,previousRole,role);
+        }
+        public Snapshot withRoles(String before,String after) {
+            return new Snapshot(previousState,state,previousVersion,version,origin,passCode,passReference,registrationReference,categoryCode,before,after);
+        }
+        public int formatVersion() { return passCode!=null || passReference!=null || registrationReference!=null || categoryCode!=null || role!=null ? 2 : 1; }
+    }
 }

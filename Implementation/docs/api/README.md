@@ -49,3 +49,7 @@ The incremental admin OpenAPI now describes password/confirmPassword creation, o
 ## 2026-11-30 WhatsApp increment
 
 [whatsapp.openapi.json](whatsapp.openapi.json) supplements current source with protected status/revoke/reconcile, exact signed callbacks, optional grant and capability values. It documents this increment; the frozen foundation mirror/generated declaration stays historical and untouched. No live acceptance. See [MANUAL_WHATSAPP](../runbooks/MANUAL_WHATSAPP.md).
+
+## 2026-12-06 readable audit increment
+
+[audit.openapi.json](audit.openapi.json) owns human record-context and the explicit ADMIN/CSRF name-only detail POST. Current lookups, immutable event snapshots and linked change history are distinct. No frozen generated declaration, migration or capture allowlist change. See [MANUAL_AUDIT](../runbooks/MANUAL_AUDIT.md).

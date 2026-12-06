@@ -1,5 +1,7 @@
 # Administrator management — local handoff
 
+2026-12-06 System audit readability: see [MANUAL_AUDIT](MANUAL_AUDIT.md) for human Pass/registration/account labels, recorded changes, explicit name-only detail access and separate blockchain evidence. This source change requires no migration or historical rewrite; static checks do not replace user business/browser acceptance.
+
 Date: 2026-11-16. Branch: `codex/admin-management-redesign`, based on main `ced2c6c`.
 Worktree: `C:/Users/alexy/.codex/worktrees/admin-management-redesign/FYP Dev`.
 

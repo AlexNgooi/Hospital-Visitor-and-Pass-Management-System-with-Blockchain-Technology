@@ -17,6 +17,16 @@ export const passReportRowSchema = z.object({ reference: z.string(), passReferen
 export const reportSchema = z.object({ from: z.string(), to: z.string(), serverUpdatedAt: z.iso.datetime(), timezone: z.literal("Asia/Kuala_Lumpur"), origin: z.string(), metrics: z.array(z.object({ metric: z.string(), label: z.string(), amount: z.number().int().nonnegative() })), preview: z.array(z.object({ reference: z.string(), visitor: z.string(), category: z.string(), destination: z.string(), status: z.string(), submittedAt: z.iso.datetime() })), passPreview: z.array(passReportRowSchema) });
 export type Report = z.infer<typeof reportSchema>;
 export const exportSchema = z.object({ id: z.uuid(), filename: z.string().regex(/^hsaas-(masked|passes|compiled|registrations|activities|summary)-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/), csv: z.string(), rowCount: z.number().int().nonnegative(), serverUpdatedAt: z.iso.datetime() });
-export const auditSchema = z.object({ serverUpdatedAt: z.iso.datetime(), auditStatus: z.literal("LOCAL_ONLY"), moreEvents: z.boolean(), moreHistory: z.boolean(), events: z.array(z.object({ id: z.uuid(), action: z.string(), target: z.string(), actorId: id.nullable(), snapshot: z.string(), occurredAt: z.iso.datetime() })), changes: z.array(z.object({ id, kind: z.string(), target: z.string(), previousVersion: version.nullable(), version, previousValue: z.string().nullable(), currentValue: z.string().nullable(), reason: z.string(), actorId: id, occurredAt: z.iso.datetime() })) });
+/** Human context explicitly distinguishes frozen facts, stable references and current-directory lookups. */
+const auditBasis = z.enum(["RECORDED", "REFERENCE", "CURRENT", "UNAVAILABLE"]);
+export const auditFactSchema = z.object({ label: z.string(), value: z.string().nullable(), format: z.enum(["TEXT", "TIME", "STAFF", "STATE", "CATEGORY", "ROLE", "CODE"]), basis: auditBasis });
+export const auditContextSchema = z.object({ title: z.string(), kind: z.string(), basis: auditBasis, facts: z.array(auditFactSchema), registrationId: id.nullable() });
+export const auditEventSchema = z.object({ id: z.uuid(), action: z.string(), target: z.string(), actorId: id.nullable(), snapshot: z.string(), occurredAt: z.iso.datetime(), context: auditContextSchema.nullable().optional() });
+export const auditDeltaSchema = z.object({ label: z.string(), before: z.string().nullable(), after: z.string().nullable(), format: z.string(), beforeKnown: z.boolean(), afterKnown: z.boolean(), basis: z.enum(["EVENT", "HISTORY"]) });
+export const auditDetailSchema = z.object({ event: auditEventSchema, changes: z.array(auditDeltaSchema), visitorName: z.string().nullable() });
+export const auditSchema = z.object({ serverUpdatedAt: z.iso.datetime(), auditStatus: z.literal("LOCAL_ONLY"), moreEvents: z.boolean(), moreHistory: z.boolean(), events: z.array(auditEventSchema), changes: z.array(z.object({ id, kind: z.string(), target: z.string(), previousVersion: version.nullable(), version, previousValue: z.string().nullable(), currentValue: z.string().nullable(), reason: z.string(), actorId: id, occurredAt: z.iso.datetime(), context: auditContextSchema.nullable().optional() })) });
+export type AuditEvent = z.infer<typeof auditEventSchema>;
+export type AuditContext = z.infer<typeof auditContextSchema>;
+export type AuditDetail = z.infer<typeof auditDetailSchema>;
 export const reasons = ["POLICY_UPDATE", "STAFF_ONBOARDING", "ACCESS_REVIEW", "REFERENCE_CORRECTION", "OPERATIONS_CHANGE"] as const;
 export type Reason = typeof reasons[number];

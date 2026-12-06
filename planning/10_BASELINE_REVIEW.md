@@ -1,5 +1,13 @@
 # 当前状态与外部未决项
 
+## 2026-12-06 可读 System audit 源码交接
+
+- 分支 `codex/readable-system-audit` 基于已部署集成源码 `4481c6c`；隔离 worktree 为 `C:/Users/alexy/.codex/worktrees/readable-system-audit/FYP Dev`，没有替换 main 或运行中的 deployment worktree。
+- 审计列表改为具体 pass 编号、员工账号或登记编号；显式详情展示操作人/时间、状态及配置前后值、关联发还/登记/地点/理由，业务事实先于折叠的技术证明。当前目录名称、当前状态、保存的本地变更历史与事件快照分别标注来源。
+- 新事件只增加安全的结构化编号/类别/角色快照；旧 snapshot、链上 commitment 和证明不改写。详情的姓名读取沿用 registration root 的 ADMIN name-only port，CSRF POST 并写本地 REPORT_VIEWED；无证件/电话/MRN/患者资料，不扩展 Blockchain capture allowlist。
+- 实际检查：backend `-DskipTests package`、frontend build/lint/typecheck:test、planning 导航及 diff 检查通过。Vite 保留大于 500 kB 的 chunk 提示。测试套件、SQL、浏览器/业务/权限/并发手测均 NOT_RUN。
+- 本轮没有部署/重启应用、执行迁移、改密钥配置、发送 WhatsApp 或提交链交易；现有运行版仍是独立 deployment worktree。用户启动/切换和手测步骤见 [MANUAL_AUDIT](../Implementation/docs/runbooks/MANUAL_AUDIT.md)。本增量无 migration、worker 或 Move 发布要求。
+
 更新：2026-11-16。此文件是交付状态的唯一规划入口；历史聊天/阶段计划不再覆盖它。
 
 | 范围 | 已知事实 | 尚未完成的验证 |

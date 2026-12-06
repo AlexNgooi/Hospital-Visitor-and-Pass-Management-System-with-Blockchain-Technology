@@ -1,5 +1,11 @@
 # 数据、API 与事务契约
 
+## 2026-12-06 audit context 与类型化快照
+
+沿用现有 audit_events.snapshot_version / safe_snapshot JSON；未来 v2 仅新增经有限值验证的 canonical pass code、系统生成的借用/登记 reference、category 与 before/after role，不迁移或重写旧行。Blockchain canonical/Move 协议不变，既有 worker 对冻结 JSON 精确核验，capture allowlist 不扩展。
+
+GET audit-events 以有界 owner read facets 组合可读对象，标记 RECORDED / REFERENCE / CURRENT / UNAVAILABLE；registration facet 不读取 form JSON，列表不含访客姓名。POST `/api/admin/audit-events/{UUID}/details` 只接受空对象，保留 ADMIN/current-session/CSRF/no-store，按实体+版本+actor关联配置历史，明确选择后才经注册 root 读取姓名并同事务记 REPORT_VIEWED 后返回。角色/状态/未来 staff display name 的本地变更历史不含 credential/hash，姓名变更值不加入链快照。接口见 [audit.openapi.json](../Implementation/docs/api/audit.openapi.json)；不改变业务请求/幂等 encoding、发还事务或既有迁移。
+
 更新：2026-11-10。当前主流程为 R01–R03 的新表单、手动库存、多 pass 与可选期限。业务来源见 [03](03_REQUIREMENTS_AND_TEST_PLAN.md)，结构边界见 [02](02_TECHNICAL_ARCHITECTURE.md)。
 
 V1–V9 已存在于 `Implementation/backend/src/main/resources/db/migration/`；不改已应用 SQL、不预留虚构 V10、不自动执行迁移。实际执行和当前源码交付分开记录。旧 schema、扫描来源和已有记录必须兼容读取；下文旧 scan 协议仅用于已有迁移/记录兼容，不是新办理入口。通知/链状态机是未来协议，当前不创建任务。

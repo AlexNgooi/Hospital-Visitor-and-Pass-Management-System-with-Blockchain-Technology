@@ -1,5 +1,7 @@
 # M06 administration boundary
 
+2026-12-06 readable audit: AuditContextService composes bounded owner-projected card/loan/registration references with current staff/reference labels. POST audit-events/{UUID}/details revalidates ADMIN/CSRF, joins saved changes by entity/version/actor, and audits any root-owned visitor-name read before release. No phone/identity/patient/password/hash response, arbitrary entity serialization, historical rewrite, migration or expanded chain allowlist. Future local staff display-name history is explicitly selected; blockchain snapshots remain structural. See MANUAL_AUDIT.md and audit.openapi.json.
+
 - Inputs: planning/03 A01-A04/D, planning/04 C12/C18-C20, planning/14 coordinator decisions; immutable M00 AccountChanges/SessionCapabilities and M05 V6 settings.
 - Responsibility: ADMIN account/reference/settings commands and bounded local audit reads. The server session supplies all authority; ADMIN never implies COUNTER_STAFF.
 - Outputs: /api/admin/users, categories/destinations/counters, settings, audit-events; V7 administration_history and report_exports. No deletes, password response, provider job or raw visitor payload.

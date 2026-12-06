@@ -17,6 +17,15 @@ final class LifecycleStore {
     static final String ASSIGNMENT_SOURCE="((a.operation_origin='SIMULATED' AND a.data_origin='SIMULATED') OR (a.operation_origin='MANUAL' AND a.data_origin='SYNTHETIC'))";
     final JdbcTemplate jdbc;
     LifecycleStore(JdbcTemplate jdbc) { this.jdbc=jdbc; }
+    /** Freeze canonical stock codes and generated references; arbitrary legacy labels remain current read context. */
+    eduupm.hsaas.common.LocalAuditPort.Snapshot auditSnapshot(String card,String assignment,eduupm.hsaas.common.LocalAuditPort.Snapshot base) {
+        var stock=jdbc.queryForMap("SELECT card_code,category_code FROM cards WHERE id=?",card);
+        String code=stock.get("card_code").toString();
+        if(!code.matches("(?:exec|penj|vend|cont)-[1-9][0-9]{0,3}")) code=null;
+        String reference=assignment==null?null:jdbc.queryForObject("SELECT pass_reference FROM card_assignments WHERE id=?",String.class,assignment);
+        if(reference!=null && !reference.matches("P-(?:DEMO-)?[0-9a-fA-F-]{32,36}")) reference=null;
+        return base.withPass(code,reference,stock.get("category_code").toString());
+    }
     Device device(String id,boolean lock) {
         var rows=jdbc.query("SELECT * FROM reader_devices WHERE id=?"+(lock?" FOR UPDATE":""),
                 (rs,n)->new Device(rs.getString("id"),rs.getBoolean("active"),rs.getString("active_scan_job_id"),rs.getString("environment")),id);

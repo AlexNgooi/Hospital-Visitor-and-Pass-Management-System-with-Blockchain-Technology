@@ -1,5 +1,11 @@
 # 当前需求与验收
 
+## 2026-12-06 可读的 System audit
+
+用户明确要求管理员能看清“谁、什么时候、做了什么、涉及哪条记录、改前/改后是什么”。库存新增/停用/恢复/遗失须显示具体 Pass 编号；staff 账号变更须显示目标账号及保存的角色/状态/姓名变化；发放和实际归还须显示库存编号、借用/登记 reference、目的地、独立经办人与实际时间；visitor 登记/审核/拒绝/No pass 须显示登记 reference、类别、状态变化及明确打开详情后受审计的姓名。
+
+当前资料查询、事件发生时快照、已保存的配置变更历史必须分别标注。旧记录未保存的字段显示未记录，不改写旧审计/commitment，不拿当前状态冒充当时值。链证明作为单独区域展示实际状态，不能把本地登记事件或当前资料标为已上链。访客姓名不进入列表轮询、结构化审计快照或链；IC/MRN/电话/患者字段和密码/hash 不增加展示。业务/浏览器手测由用户执行，详见 [MANUAL_AUDIT](../Implementation/docs/runbooks/MANUAL_AUDIT.md)。
+
 更新：2026-11-16。Overview、默认显示 QR、队列 modal、审核/发卡合并、归还历史/CSV、No pass、staff 面包屑和库存命名按用户确认执行；`codex/visitor-review-issue-dashboard` 至 `1866a6c` 纳入用户明确要求的本机/GitHub main 发布。四类表单、manual pass、MRN mock、条款/日期规则按用户2026-10-26/27确认执行；本机运行和多页面/Copy link 按2026-11-10要求。R01–R03 源码已合并 main；当前手测状态见 [10](10_BASELINE_REVIEW.md)。
 
 业务字段来源：用户说明及 `CamScanner 26-10-2026 20.27.pdf` 第1页（BORANG SERAH DAN PEMULANGAN KAD AKSES PENJAGA，22/08/2025）。PDF 的罚款、收费、固定柜台及转 ward 重办背景不自动成为新增功能。演示只用合成资料，真实 IC/MRN 采集与保留待医院批准。

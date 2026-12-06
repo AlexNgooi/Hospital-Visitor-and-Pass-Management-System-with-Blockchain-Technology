@@ -1,5 +1,7 @@
 # R01 current contract — 2026-10-27
 
+2026-12-06 audit readability: RegistrationReportingPort.auditReferences is a bounded ADMIN/transaction/environment/SYNTHETIC-scoped facet returning reference/category/status/timestamps/reviewer/rejection and saved destinations, without selecting form JSON. Visitor names still use reportNames only on an explicit locally audited detail POST. Submission snapshots freeze generated public reference and finite category, not personal fields. Form/request/replay versions stay unchanged.
+
 2026-11-16 user name-display decision supersedes the masked-name presentation below: the authorized staff queue adds visitorDisplayName containing at most twelve Unicode characters plus an ellipsis. Existing maskedVisitorName and masked identifiers/detail, lifecycle and report projections retain their prior behavior. QueueItem diagnostics are redacted; no schema migration or public name endpoint is added.
 
 Current staff pass-list/history exception: RegistrationLifecyclePort.passVisitors performs one bounded (at most 200 IDs) current-scope read and returns a twelve-character name preview, category and internal name-match boolean. Raw form JSON/full search names never leave this facet. Authorized staff history CSV contains the same preview, pass data and timestamps, with a separate local export audit; existing general/admin reporting projections remain unchanged.

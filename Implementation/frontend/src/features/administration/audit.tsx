@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import { Button, InputField } from "../../components/ui/primitives";
 import { formatMyt } from "../../lib/time";
+import { ClientError } from "../../lib/errors";
 import { auditSchema, usersSchema } from "./contracts";
 import { LoadNotice } from "./data";
 import { useRemote } from "./hooks";
 import { AdminFilterDialog } from "./filter-dialog";
-import { BlockchainProof } from "./blockchain-proof";
+import { AuditEventDetails, AuditSubject } from "./audit-detail";
+import { activityLabel, auditValue, staffLabel } from "./audit-display";
+import { useAuditDetails } from "./use-audit-details";
 import { reportQuery } from "./report-query";
 
 const actions: Record<string, string> = {
@@ -15,7 +18,7 @@ const actions: Record<string, string> = {
   PASSWORD_CHANGED: "Account password changed",
   ADMIN_CHANGED: "Administration changed", ADMIN_BOOTSTRAPPED: "Administrator initialized", REGISTRATION_SUBMITTED: "Registration submitted", REGISTRATION_VERIFIED: "Registration approved", REGISTRATION_REJECTED: "Registration rejected", REGISTRATION_NO_PASS: "No pass recorded", REGISTRATION_REVIEW_FIELDS_VIEWED: "Registration details viewed", CARD_REGISTERED: "Pass added", CARD_RENAMED: "Pass renamed", ISSUED: "Pass issued", RETURNED: "Pass returned", OVERDUE: "Pass overdue", MARKED_LOST: "Pass marked lost", DISABLED: "Pass disabled", RESTORED: "Pass restored", CONTACT_REVEALED: "Contact details viewed", FOLLOWUP_RECORDED: "Follow-up recorded", REPORT_EXPORTED: "Report exported", STAFF_EMAIL_REQUESTED: "Initial password email requested (historical)",
 };
-const fields: Record<string, string> = { previousState: "Previous state", state: "State", previousVersion: "Previous version", version: "Version", origin: "Source", role: "Account type", active: "Active", code: "Code", name: "Name", destination_kind: "Destination type", setting_key: "Setting", value_int: "Value", exportKind: "Export type", rowCount: "Rows", from: "Start date", to: "End date", categoryId: "Visitor type ID", destinationId: "Destination ID", snapshotUpdatedAt: "Snapshot time" };
+const fields: Record<string, string> = { previousState: "Previous state", state: "State", previousVersion: "Previous version", version: "Version", origin: "Source", role: "Account type", active: "Active", full_name: "Staff display name", code: "Code", name: "Name", destination_kind: "Destination type", setting_key: "Setting", value_int: "Default return deadline (hours)", exportKind: "Export type", rowCount: "Rows", from: "Start date", to: "End date", categoryId: "Visitor type ID", destinationId: "Destination ID", snapshotUpdatedAt: "Snapshot time" };
 type SafeValues = Record<string, string | number | boolean | null>;
 /** Only existing safe snapshot fields are rendered; unknown properties never become a raw JSON panel. */
 function values(input: string | null): SafeValues {
@@ -24,6 +27,12 @@ function values(input: string | null): SafeValues {
   catch { return {}; }
 }
 function display(value: unknown) { return value === null || value === undefined ? "—" : typeof value === "boolean" ? value ? "Yes" : "No" : String(value); }
+/** The same field vocabulary is used on both sides of a recorded configuration change. */
+function changeValue(key: string, value: unknown) {
+  if (key === "value_int" && value === null) return "No return deadline";
+  if (key === "role" || key === "active") return auditValue(String(value), key === "role" ? "ROLE" : "ACTIVE");
+  return display(value);
+}
 
 const modules: Record<string, string> = { staff: "Staff accounts", passes: "Pass inventory / loans", registration: "Registrations", reports: "Reports", settings: "Existing settings" };
 function todayMyt() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
@@ -38,7 +47,7 @@ export function AuditPage() {
       {close => <AuditFilters query={query} users={users.data ?? []} disabled={users.busy || Boolean(users.error)} onCancel={close} onApply={next => { setQuery(next); close(); }} />}
     </AdminFilterDialog>
   </div></header>
-    <div className="admin-local-notice"><ShieldCheck size={18} aria-hidden="true" /><strong>Local audit records</strong><span>Selected events can have a Testnet proof. Open an event to inspect its actual status.</span></div>
+    <div className="admin-local-notice"><ShieldCheck size={18} aria-hidden="true" /><strong>Who did what, and which record changed</strong><span>Open details for changes and related records. Selected events also have a separate Testnet proof.</span></div>
     <p className="admin-applied-summary">{applied.get("from")} — {applied.get("to")} · MYT · {actor ? users.data?.find(user => user.id === actor)?.fullName ?? `Staff ID ${actor}` : "All staff / system"} · {action ? actions[action] ?? action : "All actions"} · {module ? modules[module] : "All modules"}</p>
     <LoadNotice busy={users.busy} error={users.error} reload={users.reload} /><AuditResults key={query} query={query} users={users.data ?? []} />
   </div>;
@@ -48,25 +57,27 @@ function AuditResults({ query, users }: { query: string; users: { id: string; fu
   const [page, setPage] = useState(0), [tab, setTab] = useState<"events" | "changes">("events");
   const data = useRemote(`/api/admin/audit-events?${query}&page=${page}`, auditSchema);
   const [selected, setSelected] = useState<string | null>(null);
+  const details = useAuditDetails();
+  const clearDetails = details.clear;
+  // A revoked admin read must discard the personal detail as well as the public list projection.
+  useEffect(() => { if (data.error instanceof ClientError && (data.error.status === 401 || data.error.status === 403)) clearDetails(); }, [data.error, clearDetails]);
+  const close = () => { setSelected(null); details.clear(); };
   const event = selected?.startsWith("event:") ? data.data?.events.find(item => item.id === selected.slice(6)) : undefined;
   const change = selected?.startsWith("change:") ? data.data?.changes.find(item => item.id === selected.slice(7)) : undefined;
-  const actor = (id: string | null) => id === null ? "System" : users.find(user => user.id === id)?.fullName ?? `Staff ID ${id}`;
-  const before = values(change?.previousValue ?? null), after = values(change?.currentValue ?? null), snapshot = values(event?.snapshot ?? null);
+  const actor = (id: string | null) => staffLabel(id, users);
+  const before = values(change?.previousValue ?? null), after = values(change?.currentValue ?? null);
   const keys = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]));
   return <><LoadNotice busy={data.busy} error={data.error} reload={data.reload} />{data.data && <>
-    <div className="admin-audit-tabs"><Button variant={tab === "events" ? "primary" : "secondary"} aria-pressed={tab === "events"} onClick={() => { setTab("events"); setSelected(null); setPage(0); }}>Business events</Button><Button variant={tab === "changes" ? "primary" : "secondary"} aria-pressed={tab === "changes"} onClick={() => { setTab("changes"); setSelected(null); setPage(0); }}>Configuration changes</Button></div>
+    <div className="admin-audit-tabs"><Button variant={tab === "events" ? "primary" : "secondary"} aria-pressed={tab === "events"} onClick={() => { setTab("events"); close(); setPage(0); }}>Business events</Button><Button variant={tab === "changes" ? "primary" : "secondary"} aria-pressed={tab === "changes"} onClick={() => { setTab("changes"); close(); setPage(0); }}>Configuration changes</Button></div>
     <p className="muted">Updated {formatMyt(data.data.serverUpdatedAt)} MYT · Page {page + 1}{tab === "changes" && " · Event action filter applies only to Business events"}</p>
     <div className={`admin-audit-layout admin-task-fill${event || change ? " has-selection" : ""}`}><section className="admin-card admin-audit-table"><div className="admin-table-scroll" role="region" aria-label={tab === "events" ? "Business events" : "Configuration changes"} tabIndex={0}><table><thead><tr><th>Time (MYT)</th><th>Staff</th><th>{tab === "events" ? "Action" : "Change"}</th><th>Record</th><th>Details</th></tr></thead><tbody>
-      {tab === "events" ? data.data.events.map(item => <tr key={item.id} className={selected === `event:${item.id}` ? "is-selected" : ""}><td>{formatMyt(item.occurredAt)}</td><td>{actor(item.actorId)}</td><td>{actions[item.action] ?? item.action.replaceAll("_", " ")}</td><td>{item.target}</td><td><Button variant="ghost" onClick={() => setSelected(`event:${item.id}`)} aria-label={`View ${actions[item.action] ?? item.action} at ${formatMyt(item.occurredAt)}`}>View details</Button></td></tr>) : data.data.changes.map(item => <tr key={item.id} className={selected === `change:${item.id}` ? "is-selected" : ""}><td>{formatMyt(item.occurredAt)}</td><td>{actor(item.actorId)}</td><td>{item.kind.replaceAll("_", " ")}</td><td>{item.target}</td><td><Button variant="ghost" onClick={() => setSelected(`change:${item.id}`)}>View details</Button></td></tr>)}
+      {tab === "events" ? data.data.events.map(item => <tr key={item.id} className={selected === `event:${item.id}` ? "is-selected" : ""}><td>{formatMyt(item.occurredAt)}</td><td>{staffLabel(item.actorId, users, item.action)}</td><td>{activityLabel(item, actions[item.action] ?? item.action.replaceAll("_", " "))}</td><td><AuditSubject context={item.context} fallback={item.target} /></td><td><Button variant="ghost" onClick={() => { setSelected(`event:${item.id}`); void details.open(item.id); }} aria-label={`View ${item.context?.title ?? item.target} at ${formatMyt(item.occurredAt)}`}>View details</Button></td></tr>) : data.data.changes.map(item => <tr key={item.id} className={selected === `change:${item.id}` ? "is-selected" : ""}><td>{formatMyt(item.occurredAt)}</td><td>{actor(item.actorId)}</td><td>{item.previousVersion === null ? "Created" : "Updated"} · {item.kind.replaceAll("_", " ").toLowerCase()}</td><td><AuditSubject context={item.context} fallback={item.target} /></td><td><Button variant="ghost" onClick={() => { details.clear(); setSelected(`change:${item.id}`); }}>View details</Button></td></tr>)}
     </tbody></table></div>{!(tab === "events" ? data.data.events.length : data.data.changes.length) && <p className="admin-empty">No records match these filters.</p>}</section>
-    {(event || change) && <section className="admin-card admin-audit-detail" aria-label="Selected audit record" aria-live="polite" tabIndex={0}><div className="admin-dialog-heading"><h2>{event ? "Event details" : "Change details"}</h2><Button variant="ghost" aria-label="Close audit details" onClick={() => setSelected(null)}><X size={18} aria-hidden="true" /></Button></div>
-      <h3>{event ? actions[event.action] ?? event.action : change!.kind}</h3><dl><dt>Date / time (MYT)</dt><dd>{formatMyt((event ?? change)!.occurredAt)}</dd><dt>Staff</dt><dd>{actor((event ?? change)!.actorId)}</dd><dt>Record</dt><dd>{event?.target ?? change?.target}</dd></dl>
-      {event && <dl>{Object.entries(snapshot).map(([key, value]) => <div key={key}><dt>{fields[key]}</dt><dd>{display(value)}</dd></div>)}</dl>}
-      {change && <><div className="admin-table-scroll" role="region" aria-label="Before and after comparison" tabIndex={0}><table><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>{keys.map(key => <tr key={key}><td>{fields[key]}</td><td>{display(before[key])}</td><td>{display(after[key])}</td></tr>)}</tbody></table></div><p className="muted">Version {change.previousVersion ?? "New"} → {change.version}</p></>}
-      {event && <BlockchainProof key={event.id} eventId={event.id} users={users} />}
-      <p className="muted">Recorded automatically · {event?.id ?? change?.id}</p>
+    {(event || change) && <section className="admin-card admin-audit-detail" aria-label="Selected audit record" aria-live="polite" tabIndex={0}><div className="admin-dialog-heading"><h2>{event ? "Event details" : "Change details"}</h2><Button variant="ghost" aria-label="Close audit details" onClick={close}><X size={18} aria-hidden="true" /></Button></div>
+      {event && <AuditEventDetails event={event} title={activityLabel(event, actions[event.action] ?? event.action)} users={users} details={details} />}
+      {change && <><AuditSubject context={change.context} fallback={change.target} /><dl><dt>Date / time (MYT)</dt><dd>{formatMyt(change.occurredAt)}</dd><dt>Staff</dt><dd>{actor(change.actorId)}</dd><dt>Recorded reason</dt><dd>{change.reason.replaceAll("_", " ").toLowerCase()}</dd></dl><h3>What changed</h3><div className="admin-table-scroll" role="region" aria-label="Before and after comparison" tabIndex={0}><table><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>{keys.filter(key => before[key] !== after[key]).map(key => <tr key={key}><td>{fields[key]}</td><td>{Object.hasOwn(before, key) ? changeValue(key, before[key]) : change.previousVersion === null ? "No previous record" : "Not recorded"}</td><td>{Object.hasOwn(after, key) ? changeValue(key, after[key]) : "Not recorded"}</td></tr>)}</tbody></table></div><details className="audit-identifiers"><summary>Internal identifiers</summary><p>{change.kind}:{change.target} · History {change.id}</p><p>Version {change.previousVersion ?? "New"} → {change.version}</p></details></>}
     </section>}
-    </div><div className="admin-actions admin-list-pagination"><Button variant="secondary" disabled={page === 0 || data.busy} onClick={() => { setSelected(null); setPage(value => value - 1); }}>Previous</Button><Button variant="secondary" disabled={page >= 1000 || data.busy || !(tab === "events" ? data.data.moreEvents : data.data.moreHistory)} onClick={() => { setSelected(null); setPage(value => value + 1); }}>Next</Button><Button variant="secondary" disabled={data.busy} onClick={() => { setSelected(null); data.reload(); }}>Refresh</Button></div>
+    </div><div className="admin-actions admin-list-pagination"><Button variant="secondary" disabled={page === 0 || data.busy} onClick={() => { close(); setPage(value => value - 1); }}>Previous</Button><Button variant="secondary" disabled={page >= 1000 || data.busy || !(tab === "events" ? data.data.moreEvents : data.data.moreHistory)} onClick={() => { close(); setPage(value => value + 1); }}>Next</Button><Button variant="secondary" disabled={data.busy} onClick={() => { close(); data.reload(); }}>Refresh</Button></div>
   </>}</>;
 }
 

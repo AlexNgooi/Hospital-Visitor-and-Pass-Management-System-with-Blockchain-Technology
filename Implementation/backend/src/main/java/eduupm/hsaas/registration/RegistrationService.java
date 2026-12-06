@@ -169,7 +169,7 @@ public final class RegistrationService {
                 entries.consume(access, registration);
                 String reference = store.reference(registration);
                 audit.append(LocalAuditPort.Action.REGISTRATION_SUBMITTED, "REGISTRATION", Long.toString(registration), null,
-                        new LocalAuditPort.Snapshot(null, "SUBMITTED", null, 0L, "LOCAL"));
+                        new LocalAuditPort.Snapshot(null, "SUBMITTED", null, 0L, "LOCAL").withRegistration(reference,category.code()));
                 commands.success(namespace, encoding, 201, new IdempotencyPort.SafeResult(Long.toString(registration), reference, "SUBMITTED", 0));
                 return new Receipt(reference);
             });

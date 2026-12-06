@@ -47,7 +47,7 @@ public class AccountChanges {
                         new LocalAuditPort.Snapshot(null,active?"ACTIVE":"INACTIVE",expectedVersion,expectedVersion+1,"LOCAL"));
             }
             audit.append(LocalAuditPort.Action.ADMIN_CHANGED,"USER",Long.toString(targetId),actorId,
-                    new LocalAuditPort.Snapshot(target.active()?"ACTIVE":"INACTIVE",active?"ACTIVE":"INACTIVE",expectedVersion,expectedVersion+1,"LOCAL"));
+                    new LocalAuditPort.Snapshot(target.active()?"ACTIVE":"INACTIVE",active?"ACTIVE":"INACTIVE",expectedVersion,expectedVersion+1,"LOCAL").withRoles(target.role(),role));
         });
     }
 

@@ -243,9 +243,10 @@ final class ManualLifecycle {
         return new SafeResult(card.id(),card.code(),"RESTORED",card.version()+1);
     }
 
-    /** Audit carries only generated IDs and finite structural values, never card labels or patient data. */
+    /** Canonical inventory codes and generated loan references identify future events without form/patient values. */
     private void event(String type,String card,String assignment,Long registration,Long actor,String previous,String state,Long oldVersion,Long version,String reason,Instant now) {
-        String commitment=audit.append(LocalAuditPort.Action.valueOf(type),"CARD",card,actor,new LocalAuditPort.Snapshot(previous,state,oldVersion,version,"SYNTHETIC_MANUAL"),assignment);
+        String commitment=audit.append(LocalAuditPort.Action.valueOf(type),"CARD",card,actor,
+                store.auditSnapshot(card,assignment,new LocalAuditPort.Snapshot(previous,state,oldVersion,version,"SYNTHETIC_MANUAL")),assignment);
         store.jdbc.update("INSERT INTO lifecycle_events(id,assignment_id,card_id,registration_id,event_type,actor_id,occurred_at,reason_code,commitment_event_id) VALUES(?,?,?,?,?,?,?,?,?)",
                 uuid(),assignment,card,registration,type,actor,DatabaseTime.sql(now),reason,commitment);
     }
