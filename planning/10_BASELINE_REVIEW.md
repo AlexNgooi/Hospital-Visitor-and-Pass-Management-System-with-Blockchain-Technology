@@ -1,5 +1,9 @@
 # 当前状态与外部未决项
 
+## 2026-12-06 Overview 顶栏固定跟进
+
+用户要求滚动时顶部菜单/Administration > Overview/账号/Sign out 不移动。隔离分支 `codex/admin-overview-charts` 从已发布 main `972449e` 继续，仅新增 Overview topbar 的 sticky/top/stacking CSS，保留整页自然滚动与原导航高度/背景；层级低于现有 drawer/dialog。使用原本正在运行的同一 Vite worktree 提供 CSS，不启动、停止或重启任何应用/worker，不操作数据库/迁移/WhatsApp，也不自动再次合并或推送 main。frontend build/lint、planning 导航和 diff 检查 PASS；静态 CSS 源码 HTTP 200 并含本次 sticky 规则。Vite 保留既有 >500 kB chunk 提示。测试套件、SQL、浏览器滚动/视觉/焦点验收 NOT_RUN，用户检查见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md)。
+
 ## 2026-12-06 Admin Overview 四图单列源码交接
 
 用户随后明确要求“local and github push main”，授权将本分支的 Overview 实现 `bae9987`、已授权运行切换记录 `6838fed` 及本次发布说明快进至本机 main 并推送 origin/main。发布前 fetch 核对本机/远端 main 同为 `872c84ec5c8b683d2b057afcc93caea54e7e26ea`，实现分支领先 2 个提交且无分叉；发布内容仅为上述 UI/图表导出、契约/手测及运行交接文档。Git 发布不再次启动/停止应用或 worker，不执行迁移或业务验收，不提交私有配置、密钥、备份、构建产物或原有两个 untracked output 目录。下方未合并/未推送的描述保留其当时阶段含义；本轮发布完成与精确 head 以最终本机 main、origin/main 和 git ls-remote 核对为准。

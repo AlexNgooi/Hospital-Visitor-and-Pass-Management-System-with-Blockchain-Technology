@@ -2,6 +2,8 @@
 
 ## 2026-12-06 已确认的 Admin Overview 图表
 
+用户后续批注：顶部菜单/面包屑/账号/退出导航栏在页面滚动时保持视口顶端。导航栏保留原高度和不透明背景，层级低于菜单 drawer 与筛选弹窗；下方 Overview 内容仍自然纵向滚动。
+
 保留 Overview header、筛选与日期范围、View details、Refresh、CSV/图表导出和 KPI 口径。四张等宽卡片始终单列上下排列、左右对齐，顺序为 Daily registrations 折线图、Pass issues & actual returns 双折线图（Issued / Actually returned）、Registrations by visitor type 环形图、Pass inventory · All destinations 环形图。允许整页纵向滚动，不固定整页高度或裁切；窄屏只有环形图卡片内部由左右布局重排为上下布局。
 
 环形图中心显示真实总数；表格图例显示全部四类/四状态的数量和占比，包含零类别。零总数显示空状态、占比为无分母的“—”、无彩色份额；单一正数类别显示 100% 整环；多个份额有清楚间隔。登记遵循选定 MYT 日期/类别/地点，库存保留类别范围且忽略日期与地点。Actually returned 仅真实归还，不包含 LOST。PNG 同步四卡纵向顺序和环形图完整图例，保持现有授权、审计、过滤、过期数据与不自动重试边界。无新 API/数据库变更。用户手测（NOT_RUN）见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md) 的本日清单。

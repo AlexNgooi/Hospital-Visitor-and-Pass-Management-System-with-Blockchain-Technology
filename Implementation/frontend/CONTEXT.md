@@ -2,6 +2,8 @@
 
 ## 2026-12-06 Admin Overview chart redesign (supersedes its compact viewport rules below)
 
+Follow-up: Overview's shell topbar sticks at the viewport top during document scrolling at every width, retaining its natural height and opaque background. Its stacking layer stays below drawer/dialog overlays. Content and all four charts continue to scroll normally; no fixed page height or service restart is introduced. Browser/scroll/focus acceptance remains user-run / NOT_RUN.
+
 Admin Overview now scrolls with the document at every size. Its equal-width cards are always one column: daily registration line, issue/actual-return lines, visitor-type donut, current inventory donut. Only a donut's ring and semantic count/share table may share a row; they stack at <=650px. Existing header, applied filters, date range, details, polling/stale handling, KPI semantics and export permissions remain. Other admin lists and staff queue viewport frames are unchanged. See the administration CONTEXT and MANUAL_ADMIN for source boundaries and user-run acceptance; source checks do not constitute browser/business acceptance.
 
 ## 2026-11-16 dashboard space and scrolling
