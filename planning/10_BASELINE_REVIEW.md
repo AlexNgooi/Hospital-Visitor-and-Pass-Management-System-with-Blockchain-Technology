@@ -6,7 +6,7 @@
 - 审计列表改为具体 pass 编号、员工账号或登记编号；显式详情展示操作人/时间、状态及配置前后值、关联发还/登记/地点/理由，业务事实先于折叠的技术证明。当前目录名称、当前状态、保存的本地变更历史与事件快照分别标注来源。
 - 新事件只增加安全的结构化编号/类别/角色快照；旧 snapshot、链上 commitment 和证明不改写。详情的姓名读取沿用 registration root 的 ADMIN name-only port，CSRF POST 并写本地 REPORT_VIEWED；无证件/电话/MRN/患者资料，不扩展 Blockchain capture allowlist。
 - 实际检查：backend `-DskipTests package`、frontend build/lint/typecheck:test、planning 导航及 diff 检查通过。Vite 保留大于 500 kB 的 chunk 提示。测试套件、SQL、浏览器/业务/权限/并发手测均 NOT_RUN。
-- 本轮没有部署/重启应用、执行迁移、改密钥配置、发送 WhatsApp 或提交链交易；现有运行版仍是独立 deployment worktree。用户启动/切换和手测步骤见 [MANUAL_AUDIT](../Implementation/docs/runbooks/MANUAL_AUDIT.md)。本增量无 migration、worker 或 Move 发布要求。
+- 源码交接阶段没有部署/重启。随后用户明确要求“启动”，已从本 worktree 的实现提交 `a3c69b8` 启动应用；切换前完整备份成功，复用原 runtime-root 且 `--no-migrate`，launcher READY、backend health/frontend login HTTP 200，新 audit 源码已提供。独立 Sui worker 保持运行；没有迁移、改密钥配置、发送 WhatsApp、提交链交易或执行业务手测。备份/重启/手测说明见 [MANUAL_AUDIT](../Implementation/docs/runbooks/MANUAL_AUDIT.md)。本增量无 migration、worker 或 Move 发布要求。
 
 更新：2026-11-16。此文件是交付状态的唯一规划入口；历史聊天/阶段计划不再覆盖它。
 

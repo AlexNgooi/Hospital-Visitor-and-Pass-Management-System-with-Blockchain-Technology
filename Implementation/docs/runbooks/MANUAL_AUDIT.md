@@ -37,9 +37,13 @@ Implementation verification is limited to package with tests skipped, frontend b
 
 ## Prepared source and user-operated runtime switch
 
-Source: `C:/Users/alexy/.codex/worktrees/readable-system-audit/FYP Dev`, branch `codex/readable-system-audit`. This source has been built; the running deployment checkout has not been changed. No private configuration is copied and no new `.env` value is needed for this increment.
+Source: `C:/Users/alexy/.codex/worktrees/readable-system-audit/FYP Dev`, branch `codex/readable-system-audit`. Source delivery initially left the running deployment checkout unchanged. After the user's explicit “启动” request on 2026-12-06, application code `a3c69b8` was started from this worktree using the original runtime-root and `--no-migrate`. No private configuration was copied and no new `.env` value is needed for this increment.
 
-For the existing dedicated native runtime only (already upgraded to V13 and V14), the user can stop the owned application and start this source as follows. Keep the independently running Sui worker as-is. Do not start a second application instance or remove `--no-migrate`.
+Startup readiness: launcher READY, backend `/api/health` HTTP 200, frontend `/login` HTTP 200, and served audit source contains the new human-subject components. The backend command explicitly disables Flyway. The independently managed Sui worker remained running. These checks are deployment readiness only; no audit detail POST, business mutation, SQL test, browser acceptance, WhatsApp send or chain transaction was performed for this switch.
+
+Pre-switch backup completed at `C:/Users/alexy/Documents/FYP Dev/Implementation/tmp/manual-demo-native/backups/2026-12-06T10-59-54-816Z-f1431a`; database.sql, keys.json and complete.json presence was checked without displaying bundle contents. This bundle is private runtime data and must not be committed or copied into a source worktree.
+
+For a later restart of the existing dedicated native runtime only (already upgraded to V13 and V14), stop the owned application and start this source as follows. It is already running after the authorized switch; do not run a second start. Keep the independently running Sui worker as-is and retain `--no-migrate`.
 
 ```powershell
 Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/readable-system-audit/FYP Dev'
