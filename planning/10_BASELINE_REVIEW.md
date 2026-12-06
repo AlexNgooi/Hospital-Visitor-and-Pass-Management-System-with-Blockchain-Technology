@@ -2,6 +2,8 @@
 
 ## 2026-12-06 Admin Overview 四图单列源码交接
 
+用户随后要求“打开”，本次已先完成专用 native 完整备份（`2026-12-06T11-40-19-021Z-6c0a8c`，只核对文件及完整标记），再经原 launcher 停止 owned 应用，并从本 worktree 的 UI 实现 `bae9987` 启动。沿用原 runtime-root、显式 `--no-migrate` 和现有公开 Sui Testnet capture 坐标，独立 worker PID/start time 保持原样；WhatsApp 仍 disabled。后端 skip-tests package/classpath 准备成功；launcher READY、backend health/frontend login 及新版图表源码 HTTP 200，已请求在 Codex 打开 `/admin`。当前运行命令见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md)。没有迁移、初始化/seed、业务测试、消息或主动链交易；浏览器/业务/视觉验收仍 NOT_RUN。下方“未切换”属于更早源码交接阶段，不再代表当前运行版；main/远端仍未合并或推送此 UI 分支。
+
 独立分支 `codex/admin-overview-charts` 从实际本机/远端 main `872c84ec5c8b683d2b057afcc93caea54e7e26ea` 建立，worktree 为 `C:/Users/alexy/.codex/worktrees/admin-overview-charts/FYP Dev`，已附到本 chat。设计预览现已落实为四张等宽单列卡片：每日登记折线、发卡/实际归还双折线、登记类别环形图、当前库存环形图。Overview 恢复自然整页滚动，环形图窄屏内部上下重排；PNG 导出同步四卡纵向布局、总数与数量/占比图例，并保持图形比例。零类别、空总数、100% 整环与多色间隔已处理；现有 API、日期/库存/LOST 口径、KPI、筛选、权限、CSV 和图表导出审计保留，无新依赖或 migration。
 
 实际检查：frontend `pnpm run build` PASS、`pnpm run lint` PASS（已修复分段计算警告，最终无警告）、`pnpm run typecheck:test` PASS（只编译测试类型，不执行测试）；`python planning/verify_planning.py` PASS（24 个当前文档与 138 个源码/配置入口）、`git diff --check` PASS。Vite 仍有单 chunk 超过 500 kB 提示。测试套件、SQL、浏览器/业务/视觉/权限手测均 NOT_RUN，用户检查清单见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md)。没有合并 main、push、启动/停止/替换应用、迁移或操作 worker。当前运行的 audit 实现 `a3c69b8` 与独立 Sui worker 保持原状态；本源码交付不会切换运行版。原项目两个既有 untracked output 目录保留、不提交，未读取/复制私有配置或密钥。

@@ -2,6 +2,22 @@
 
 ## 2026-12-06 Overview chart redesign — source handoff
 
+### Subsequent user-authorized opening and runtime switch
+
+After the user's “打开” request, the dedicated application was backed up and switched to this worktree's UI implementation `bae9987`. The prior owned application was stopped through its launcher; the new launcher reached READY and backend health, frontend login and new chart source requests returned HTTP 200. Source readiness does not establish browser/business acceptance. The Overview browser tab was requested through Codex at `http://127.0.0.1:15417/admin` (sign in if needed).
+
+The pre-switch backup is `C:/Users/alexy/Documents/FYP Dev/Implementation/tmp/manual-demo-native/backups/2026-12-06T11-40-19-021Z-6c0a8c`; database.sql, keys.json and complete.json presence were verified without displaying their contents. The original runtime-root and keys/data are reused, Flyway is explicitly disabled, WhatsApp stays disabled and the independent Sui worker remains running with the same PID/start time. No initialize, migration, reseed, restore, worker restart, business command, provider message or chain transaction was initiated. The source-handoff statements below describe the earlier implementation stage.
+
+Current restart commands, only when explicitly requested (the application is already running):
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/admin-overview-charts/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-config 'C:/Users/alexy/.codex/worktrees/admin-overview-charts/FYP Dev/Implementation/infra/blockchain.testnet.json'
+```
+
+Ports remain web15417/backend18407/control15418. No private configuration was copied. The backend was packaged with tests skipped and its native classpath prepared before the switch. Rollback, if separately requested, uses the prior audit worktree command in MANUAL_AUDIT with the same runtime-root; do not start a second instance.
+
 Branch: `codex/admin-overview-charts`, based on main `872c84ec5c8b683d2b057afcc93caea54e7e26ea`.
 Worktree: `C:/Users/alexy/.codex/worktrees/admin-overview-charts/FYP Dev`.
 
