@@ -2,7 +2,9 @@
 
 ## 2026-12-06 Admin Overview 四图单列源码交接
 
-用户随后要求“打开”，本次已先完成专用 native 完整备份（`2026-12-06T11-40-19-021Z-6c0a8c`，只核对文件及完整标记），再经原 launcher 停止 owned 应用，并从本 worktree 的 UI 实现 `bae9987` 启动。沿用原 runtime-root、显式 `--no-migrate` 和现有公开 Sui Testnet capture 坐标，独立 worker PID/start time 保持原样；WhatsApp 仍 disabled。后端 skip-tests package/classpath 准备成功；launcher READY、backend health/frontend login 及新版图表源码 HTTP 200，已请求在 Codex 打开 `/admin`。当前运行命令见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md)。没有迁移、初始化/seed、业务测试、消息或主动链交易；浏览器/业务/视觉验收仍 NOT_RUN。下方“未切换”属于更早源码交接阶段，不再代表当前运行版；main/远端仍未合并或推送此 UI 分支。
+用户随后明确要求“local and github push main”，授权将本分支的 Overview 实现 `bae9987`、已授权运行切换记录 `6838fed` 及本次发布说明快进至本机 main 并推送 origin/main。发布前 fetch 核对本机/远端 main 同为 `872c84ec5c8b683d2b057afcc93caea54e7e26ea`，实现分支领先 2 个提交且无分叉；发布内容仅为上述 UI/图表导出、契约/手测及运行交接文档。Git 发布不再次启动/停止应用或 worker，不执行迁移或业务验收，不提交私有配置、密钥、备份、构建产物或原有两个 untracked output 目录。下方未合并/未推送的描述保留其当时阶段含义；本轮发布完成与精确 head 以最终本机 main、origin/main 和 git ls-remote 核对为准。
+
+用户随后要求“打开”，本次已先完成专用 native 完整备份（`2026-12-06T11-40-19-021Z-6c0a8c`，只核对文件及完整标记），再经原 launcher 停止 owned 应用，并从本 worktree 的 UI 实现 `bae9987` 启动。沿用原 runtime-root、显式 `--no-migrate` 和现有公开 Sui Testnet capture 坐标，独立 worker PID/start time 保持原样；WhatsApp 仍 disabled。后端 skip-tests package/classpath 准备成功；launcher READY、backend health/frontend login 及新版图表源码 HTTP 200，已请求在 Codex 打开 `/admin`。当前运行命令见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md)。没有迁移、初始化/seed、业务测试、消息或主动链交易；浏览器/业务/视觉验收仍 NOT_RUN。下方“未切换”属于更早源码交接阶段，不再代表当前运行版；该运行切换当时尚未将本 UI 分支合并或推送 main，后续发布授权与范围见上方。
 
 独立分支 `codex/admin-overview-charts` 从实际本机/远端 main `872c84ec5c8b683d2b057afcc93caea54e7e26ea` 建立，worktree 为 `C:/Users/alexy/.codex/worktrees/admin-overview-charts/FYP Dev`，已附到本 chat。设计预览现已落实为四张等宽单列卡片：每日登记折线、发卡/实际归还双折线、登记类别环形图、当前库存环形图。Overview 恢复自然整页滚动，环形图窄屏内部上下重排；PNG 导出同步四卡纵向布局、总数与数量/占比图例，并保持图形比例。零类别、空总数、100% 整环与多色间隔已处理；现有 API、日期/库存/LOST 口径、KPI、筛选、权限、CSV 和图表导出审计保留，无新依赖或 migration。
 
