@@ -2,6 +2,8 @@
 
 ## 2026-12-06 可读 System audit 源码交接
 
+用户随后明确要求将当前成果合并本机 main 并推送 GitHub main，再新开 chat 实施已确认的 Overview 图表设计。本次发布范围包含本机 main 已有但尚未推送的账号密码与集成源码，以及部署准备/运行交接和可读 audit 分支；发布不上传私有配置/密钥/备份，不重启当前 audit worktree 应用或独立 worker。Overview 仍只有设计预览，尚未实施；新 chat 从发布后的实际最新 main 创建隔离分支，并按四张图上下排列（登记趋势、发还趋势、登记类别环形图、库存环形图）的最终设计实施，业务/浏览器测试仍由用户完成。
+
 - 分支 `codex/readable-system-audit` 基于已部署集成源码 `4481c6c`；隔离 worktree 为 `C:/Users/alexy/.codex/worktrees/readable-system-audit/FYP Dev`，没有替换 main 或运行中的 deployment worktree。
 - 审计列表改为具体 pass 编号、员工账号或登记编号；显式详情展示操作人/时间、状态及配置前后值、关联发还/登记/地点/理由，业务事实先于折叠的技术证明。当前目录名称、当前状态、保存的本地变更历史与事件快照分别标注来源。
 - 新事件只增加安全的结构化编号/类别/角色快照；旧 snapshot、链上 commitment 和证明不改写。详情的姓名读取沿用 registration root 的 ADMIN name-only port，CSRF POST 并写本地 REPORT_VIEWED；无证件/电话/MRN/患者资料，不扩展 Blockchain capture allowlist。
