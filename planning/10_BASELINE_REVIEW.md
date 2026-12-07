@@ -2,6 +2,8 @@
 
 ## 2026-12-07 同批 pass 共用期限与减号移除源码
 
+用户随后持续授权“每次改好改动就启动”：功能/修复必要检查通过后直接按备份/owned stop/原 runtime-root/--no-migrate/配对 worker 流程切换，不再等启动提醒；文档交接提交不触发重启。此约定已写入本分支 AGENTS 与 planning/01，其他迁移、外部部署、merge/push 和业务验收边界保留。已立即从实现 `cf73613` 启动：先完成并核对 native bundle `2026-12-07T09-52-52-281Z-dc25d3`，旧 Destination 应用及其 worker/lock 全部退出后启动新版。launcher READY、backend health/frontend login HTTP 200、一个 owned worker DB connection、实际提供的一个 datetime-local 定义/共用期限及减号源码均已观察到；专用 schema 仍 V14 success、Flyway disabled。没有生成业务记录或执行手动 Verify/Retry/replay、迁移、MySQL 重启、合约发布或业务测试。当前运行版已为 shared-pass-deadline；下方尚未启动描述保留源码交付阶段含义，命令/日志见 MANUAL_NATIVE 顶部。
+
 用户要求 staff 同一次 visiting request 发放多张 pass 时只设置一个 due date，全批共用；移除 pass 用编号旁减号。隔离分支 `codex/shared-pass-deadline`，worktree `C:/Users/alexy/.codex/worktrees/shared-pass-deadline/FYP Dev`，基于已运行 Destination 版及交接 `5c169e2`，未修改正在运行的 destination-auto-audit worktree。
 
 ManualIssue 将卡选择与一个共享 MYT 日期/No deadline 状态分开，日期只转换一次并复制相同 UTC dueAt/null 到本次所有 passes[]。紧凑已选列表的每个编号旁都有带无障碍名称、44px 目标的减号，移除后焦点回选卡框，增减/替换/跨页保留期限；No pass/刷新库存清除本次选择。pending/UNKNOWN 不能改卡、期限、翻页或刷新，原命令恢复不变。后端仅对新 ISSUE/APPROVE_ISSUE 校验整批期限相同或全 null，混合期限在既有事务中拒绝；历史成功重放在此校验前返回，原编码/形状/命名空间不变。独立借用、部分归还、既有历史期限、以后独立批次与链协议保留，无迁移或历史回写。

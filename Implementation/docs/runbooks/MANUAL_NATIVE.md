@@ -1,5 +1,23 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 current shared-pass-deadline runtime and startup authorization
+
+The user now authorizes starting the latest native application after each functional fix/change passes necessary source/build checks, without another startup prompt. Use the existing complete backup, owned application/worker stop, original runtime-root/private files and explicit --no-migrate workflow. Start the configured managed Sui worker alongside the app and verify readiness/served source. Failed preparation/backup leaves the old runtime in place. Documentation-only handoff commits do not cause another restart. This authorization does not include migrations, MySQL/unrelated service control, external deployment, business/browser tests, merge main, push or another integration.
+
+Applied immediately to implementation `cf73613` on `codex/shared-pass-deadline`, worktree `C:/Users/alexy/.codex/worktrees/shared-pass-deadline/FYP Dev`. Backup `C:/Users/alexy/Documents/FYP Dev/Implementation/tmp/manual-demo-native/backups/2026-12-07T09-52-52-281Z-dc25d3` completed and SQL/keys/complete marker presence was verified without displaying contents. The previous Destination launcher/backend/frontend/worker exited and released the lock before the new startup. No private configuration/key was edited or copied across checkouts.
+
+Observed: launcher READY; backend health/frontend login HTTP 200; one owned --watch worker DB connection; served issue source contains one datetime-local definition, the shared-deadline group and inline minus removal. The dedicated database remains successful V14, Flyway disabled. No registration/pass command, manual Verify/Retry/replay, initialization, migration or contract publication was performed. Startup/source readiness does not constitute browser/business/SQL/concurrency/replay/crash-recovery acceptance, which remains NOT_RUN.
+
+Current staff entry: `http://127.0.0.1:15417/staff/registrations`. Logs under the original runtime-root are `tmp/manual-demo-native/shared-pass-deadline-launcher.stdout.log`, `.stderr.log` and the shared append-only `blockchain-worker.log`. The latest app/worker are already running. Exact later stop/start commands are:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/shared-pass-deadline/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+Keep the explicit worker-file flag unless the user saves the optional native JSON path; that private file has not been changed. Older runtime entries below retain their historical scope.
+
 ## 2026-12-07 current destination automatic-audit runtime
 
 The user's explicit “启动最新版本” request authorized switching to `codex/destination-auto-audit`, implementation `884f20b`, at `C:/Users/alexy/.codex/worktrees/destination-auto-audit/FYP Dev`. Before stopping the previous owned application/worker, a complete native backup was saved at `C:/Users/alexy/Documents/FYP Dev/Implementation/tmp/manual-demo-native/backups/2026-12-07T09-15-54-901Z-378a88`; database.sql/keys.json/complete.json presence was verified without displaying contents. The old launcher/backend/frontend/worker all exited and released their lock before the new start.
