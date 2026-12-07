@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { History as HistoryIcon, RefreshCw, X } from "lucide-react";
+import { CreditCard, History as HistoryIcon, Info, RefreshCw, Search, X } from "lucide-react";
 import { useAuth } from "../../../app/auth-context";
 import { Button, StatusPanel } from "../../../components/ui/primitives";
 import { preserveToastInteraction } from "../../../components/ui/dialog-feedback";
@@ -94,8 +94,8 @@ function StaffPassWorkspace({ authority, recheck }: { authority: SessionUser; re
   return <div className="staff-pass-page">
     <header className="pass-page-heading"><div><h1 ref={heading} tabIndex={-1}>Pass returns</h1><p className="muted">Receive issued passes and confirm their return.</p></div><Button ref={historyButton} variant="secondary" disabled={commands.locked} onClick={() => setHistoryOpen(true)}><HistoryIcon size={18} aria-hidden="true" />View pass history</Button></header>
     {commands.notice}
-    <section className="staff-pass-panel" aria-label="Issued passes"><div className="pass-panel-heading"><h2>Issued passes</h2><span className="pass-count">{feed.ready ? `${feed.items.length} ${feed.nextCursor ? "loaded" : "outstanding"}` : "Checking passes"}</span><Button variant="ghost" busy={feed.busy} disabled={commands.locked} onClick={feed.refresh}><RefreshCw size={18} aria-hidden="true" />Refresh</Button></div>
-      <div className="pass-filters"><label className="pass-search">Search<input type="search" placeholder="Visitor or pass ID" maxLength={100} value={search.input} disabled={commands.locked} onChange={event => search.setInput(event.target.value)} /></label>
+    <section className="staff-pass-panel" aria-label="Issued passes"><div className="pass-panel-heading"><h2>Issued passes</h2><span className="pass-count">{feed.ready ? `${feed.items.length} ${feed.nextCursor ? "loaded" : "outstanding"}` : "Checking passes"}</span><Button variant="secondary" busy={feed.busy} disabled={commands.locked} onClick={feed.refresh}><RefreshCw size={16} aria-hidden="true" />Refresh</Button></div>
+      <div className="pass-filters"><label className="pass-search">Search<span className="pass-search-input"><Search size={18} aria-hidden="true" /><input type="search" placeholder="Visitor or pass ID" maxLength={100} value={search.input} disabled={commands.locked} onChange={event => search.setInput(event.target.value)} /></span></label>
         <label>Category<select value={category} disabled={commands.locked} onChange={event => setCategory(event.target.value as PassFilters["category"])}><option value="ALL">All categories</option>{Object.entries(categoryLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
         <label>Status<select value={status} disabled={commands.locked} onChange={event => setStatus(event.target.value as PassFilters["status"])}><option value="ALL">All statuses</option><option value="ISSUED">Issued</option><option value="OVERDUE">Overdue</option></select></label>
       </div>
@@ -112,9 +112,10 @@ function StaffPassWorkspace({ authority, recheck }: { authority: SessionUser; re
         {detailBusy && <p role="status">Loading visitor details…</p>}
         {detailError && <p className="pass-read-error" role="alert">{detailError}</p>}
         {selected && !commands.pending && (detailError || commands.recovery) && <Button variant="ghost" onClick={() => void loadDetails(selected)}>Refresh details / check current status</Button>}
-        {details && <><div className="pass-return-summary"><span>Returning pass</span><strong>{details.assignment.passReference}</strong><span>{details.assignment.destinationLabel ?? "Legacy destination"}</span></div>
+        {/* The specific physical pass remains prominent while the operator verifies receipt. */}
+        {details && <><div className="pass-return-summary"><CreditCard size={18} aria-hidden="true" /><span>Returning pass</span><strong>{details.assignment.passReference}</strong><span>{details.assignment.destinationLabel ?? "Legacy destination"}</span></div>
           <h3>Visitor details</h3><dl className="pass-return-facts">{basic.map(field => <div key={field.name}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}<div><dt>Category</dt><dd>{categoryLabels[selected!.categoryCode]}</dd></div><div><dt>Destination</dt><dd>{details.assignment.destinationLabel ?? "Legacy destination"}</dd></div><div><dt>Issued at</dt><dd>{formatMyt(details.assignment.issuedAt)} MYT</dd></div><div><dt>Status</dt><dd>{details.assignment.status === "OVERDUE" ? "Overdue" : details.assignment.status === "RETURNED" ? "Returned" : details.assignment.status === "LOST" ? "Lost" : "Issued"}</dd></div></dl>
-          <p className="pass-receipt-note">Confirm only after receiving this physical pass. Only this pass will be returned.</p>
+          <p className="pass-receipt-note"><Info size={18} aria-hidden="true" />Confirm only after receiving this physical pass. Only this pass will be returned.</p>
         </>}
         <div className="dialog-actions"><Button variant="secondary" disabled={commands.locked} onClick={closeReturn}>Cancel</Button><Button busy={commands.pending} disabled={!details || detailBusy || !!detailError || commands.locked || details.assignment.closedAt !== null} onClick={confirmReturn}>Confirm return</Button></div>
       </Dialog.Content>
