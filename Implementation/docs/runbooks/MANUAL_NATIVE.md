@@ -1,5 +1,11 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 Admin row action icons
+
+The live app uses `c66b8c4` on `codex/hsaas-admin-icon-actions` at `C:/Users/alexy/.codex/worktrees/hsaas-admin-icon-actions/FYP Dev`. Staff and Destination use gear-only Edit buttons. Pass Management matches Audit with an eye-only View details button. Native hover labels and row-specific accessible names identify the existing actions.
+
+Verified complete backup `2026-12-07T15-30-47-159Z-d7a24b` before the owned stop. Launcher 23624 reached READY with the existing runtime root and worker configuration and `--no-migrate`. Health, the Admin routes, and the served icon buttons and hover labels were verified. The worker connected and schema V14 remains successful. Browser hover and business acceptance remain NOT_RUN. Use the start and stop commands below with the new checkout path. Logs are `tmp/manual-demo-native/hsaas-admin-icon-actions-launcher.stdout.log` and `.stderr.log`.
+
 ## 2026-12-07 Admin chart and audit detail polish
 
 The live app uses `f5420c3` on `codex/hsaas-admin-detail-polish` at `C:/Users/alexy/.codex/worktrees/hsaas-admin-detail-polish/FYP Dev`. Overview uses larger trend plots, donut charts and legends with the same page scroll. Audit details use the Pass details modal styling and icon-only row buttons. Staff and Destination Edit buttons show a gear.
