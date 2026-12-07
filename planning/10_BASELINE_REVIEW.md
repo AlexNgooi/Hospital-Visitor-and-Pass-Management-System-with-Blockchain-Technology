@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 用户授权同步本机与 GitHub main
+
+用户本轮明确要求“push local & github main”，授权将已实现并启动的账号/密码系列成果合入本机 main 并推送 origin/main。来源 `codex/account-errors-toast` 至 `66bd4e2`，包含 `a7e1c9f` 临时凭据/强制个人改密/版本化重设/唯一Admin维护入口、`0070996` 24小时有效期和 `f571810` 共享错误 toast，以及对应 API、规范和启动记录。发布前 fetch 显示 main 与 origin/main 一致，来源领先6个提交，可快进；原 main 的两个未跟踪 output 目录不属于发布内容。发布后以 Git 提交一致性核对本机与远端。
+
+本轮 Git 发布只同步既有成果与发布说明，不重复构建/启动/迁移，不变更原 runtime 私密文件和业务数据；应用/worker 继续由 account-errors-toast worktree 提供。已有构建、类型、lint、启动就绪结果及尚未执行的浏览器/密码/恢复/SQL业务验收保持原范围，不因合并推送变成验收通过。以下未merge/push记录是各隔离分支当时的交付状态，由本轮明确授权更新 Git 发布状态；实际运行入口见 MANUAL_NATIVE 顶部。
+
 ## 2026-12-07 账号错误改为 toast 并启动
 
 用户根据 Reset password 错误截图要求使用 toast。隔离分支 `codex/account-errors-toast` / worktree `C:/Users/alexy/.codex/worktrees/account-errors-toast/FYP Dev`，实现 `f571810`。创建/编辑/重设的命令错误使用共享 ToastNotice，重复同样错误有 revision；管理员密码错时保留无障碍字段关联并回焦点，重新输入清旧提示。toast 操作沿用 modal 外部交互保护，不改变 UNKNOWN 的关闭/刷新恢复。后端和24小时规则不变。

@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-07 本轮 main 发布范围：无 Email 临时密码与首次个人改密、Edit modal 内重设、24小时有效期、账号错误 toast。用户明确要求同步本机和 GitHub main，来源 `codex/account-errors-toast` 至 `66bd4e2`；以下未merge/push描述保留当时交付阶段含义。已运行的 worktree 不因 Git 发布重启。准确发布/运行与未验收范围见 [10](10_BASELINE_REVIEW.md)。
+
 2026-12-07 `codex/account-errors-toast` 已启动：账号创建/编辑/重设错误使用共享 toast，管理员密码错误保留字段关联和回焦点；24小时临时密码不变。main 未修改/合并/推送。准确运行和未验收范围见 [10](10_BASELINE_REVIEW.md)。
 
 2026-12-07 临时密码有效期已按用户要求改为24小时，`codex/temporary-password-24h` 已启动，未merge main/push。准确运行、备份及检查范围见 [10](10_BASELINE_REVIEW.md) 和当前 native runbook。

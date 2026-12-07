@@ -1,5 +1,7 @@
 # 最新版：本机运行与多页面操作
 
+2026-12-07 subsequent Git publication: the user explicitly requested local/GitHub main synchronization for the account-security work through `66bd4e2`. Git publication does not replace the already-running source/JAR or restart application/worker processes. The runtime below remains current; earlier no-merge/no-push statements describe their source-delivery stage. Publication scope belongs to planning/10_BASELINE_REVIEW.md.
+
 ## 2026-12-07 current account-error toast runtime
 
 Implementation `f571810` on `codex/account-errors-toast` is running from `C:/Users/alexy/.codex/worktrees/account-errors-toast/FYP Dev`. Account create/edit/reset command errors now use the existing ToastNotice instead of an inline red error panel. Repeated failures receive a new revision; incorrect administrator-password feedback remains associated with the field and restores input focus. UNKNOWN recovery actions remain in the dialog. Backend rules and 24-hour temporary validity are unchanged.
