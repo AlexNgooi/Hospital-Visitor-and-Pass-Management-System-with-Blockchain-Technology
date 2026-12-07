@@ -44,7 +44,8 @@ public class LocalAuditPort {
             throw new IllegalArgumentException("Invalid audit origin");
         }
         String id=UUID.randomUUID().toString();
-        jdbc.update("INSERT INTO audit_events(event_id,action,target_ref,actor_id,snapshot_version,safe_snapshot,occurred_at) VALUES(?,?,?,?,?,?,?,?)",
+        // Keep the seven columns and bindings aligned; an audit failure rolls back the caller's business write.
+        jdbc.update("INSERT INTO audit_events(event_id,action,target_ref,actor_id,snapshot_version,safe_snapshot,occurred_at) VALUES(?,?,?,?,?,?,?)",
                 id,action.name(),targetKind+":"+targetId,actorId,snapshot.formatVersion(),json.writeValueAsString(snapshot),DatabaseTime.sql(clock.instant()));
         if(blockchain!=null)blockchain.append(id,action.name(),targetKind,targetId,actorId,assignment);
         return id;
