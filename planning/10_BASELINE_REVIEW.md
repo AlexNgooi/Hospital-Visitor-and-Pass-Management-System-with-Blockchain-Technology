@@ -1,5 +1,9 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 暖灯登录背景与医院红色招牌已启动
+
+`codex/hsaas-auth-warm-hsaas` 的 `270ac27` 保留第一张暮色背景的视角和入口暖灯，并按医院照片融入红色 HOSPITAL PENGAJAR UPM 招牌。普通登录与首次设密码共用新版素材。前端构建、lint、测试源码类型检查通过。完整备份、启动就绪、实际提供的认证样式及图片、worker 连接已核对。浏览器视觉与业务验收 NOT_RUN。运行记录见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。
+
 ## 2026-12-07 白天登录背景已启动
 
 `codex/hsaas-auth-daylight` 的 `a3d7ba6` 根据用户提供的概念图生成白天背景，用于普通登录和首次设密码。保留医院白色外墙、入口雨棚、红色招牌及短视窗玻璃布局。前端构建、lint、测试源码类型检查通过。已核对备份、启动、实际提供的背景和认证样式及 worker 连接。浏览器视觉和业务手测 NOT_RUN。实际运行记录见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。

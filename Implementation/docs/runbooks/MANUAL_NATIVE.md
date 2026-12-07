@@ -1,5 +1,11 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 Warm sign-in background with hospital sign
+
+The live app uses `270ac27` on `codex/hsaas-auth-warm-hsaas` at `C:/Users/alexy/.codex/worktrees/hsaas-auth-warm-hsaas/FYP Dev`. Both sign-in screens use the generated dusk image with the original composition, warm entrance lights, and the red HOSPITAL PENGAJAR UPM sign. Compact viewport sizing is retained.
+
+The native control verified complete backup `2026-12-07T14-48-55-943Z-2982f5` before the owned stop. The replacement reuses the existing runtime root and configured worker with `--no-migrate`. Launcher 25724 reached READY, with health, login, served CSS and exact JPEG bytes verified. The worker connected and schema V14 remains successful. Browser visual and business acceptance remain NOT_RUN. Use the start and stop commands below with the new checkout path. Logs are `tmp/manual-demo-native/hsaas-auth-warm-hsaas-launcher.stdout.log` and `.stderr.log`.
+
 ## 2026-12-07 Daylight sign-in background
 
 The live app uses `a3d7ba6` on `codex/hsaas-auth-daylight`, from `C:/Users/alexy/.codex/worktrees/hsaas-auth-daylight/FYP Dev`. The generated daylight image follows the user's reference and preserves the recognizable facade and red hospital sign. Both auth screens use it through the shared glass layout with the compact viewport sizing.
