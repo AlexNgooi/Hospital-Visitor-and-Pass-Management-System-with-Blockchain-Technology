@@ -1,5 +1,21 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 current destination automatic-audit runtime
+
+The user's explicit “启动最新版本” request authorized switching to `codex/destination-auto-audit`, implementation `884f20b`, at `C:/Users/alexy/.codex/worktrees/destination-auto-audit/FYP Dev`. Before stopping the previous owned application/worker, a complete native backup was saved at `C:/Users/alexy/Documents/FYP Dev/Implementation/tmp/manual-demo-native/backups/2026-12-07T09-15-54-901Z-378a88`; database.sql/keys.json/complete.json presence was verified without displaying contents. The old launcher/backend/frontend/worker all exited and released their lock before the new start.
+
+Current launcher reached READY, backend health/frontend login returned HTTP 200, and one owned --watch worker reported its DB connection. Served frontend source contains the reason-free destination form and all five requested action labels. The dedicated native schema remains successful V14 with Flyway disabled. Existing proof counts remain eleven CONFIRMED / VERIFIED; no test destination/business event or manual Verify/Retry/replay was created. Browser/business/SQL/crash-recovery acceptance remains user-run / NOT_RUN. Private files/keys stay in place without edits or copies across checkouts; no MySQL restart, migration, initialization or contract publication occurred.
+
+Current entry: `http://127.0.0.1:15417/admin/destinations`. Logs under the original runtime-root are `tmp/manual-demo-native/destination-auto-audit-launcher.stdout.log`, `.stderr.log` and the shared append-only `blockchain-worker.log`. The app and worker are already running; the following commands are for a later deliberate stop/restart only:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/destination-auto-audit/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+The optional native JSON worker path remains untouched; keep the explicit worker-file flag on subsequent starts. Earlier startup selections below retain their historical scope.
+
 ## 2026-12-07 automatic Blockchain worker source
 
 Implemented on `codex/audit-worker-autosync` in `C:/Users/alexy/.codex/worktrees/audit-worker-autosync/FYP Dev`. This section supersedes the separate-worker startup instructions below for this new source only. Initial source delivery did not switch the running application; the subsequent explicitly authorized startup is recorded next.

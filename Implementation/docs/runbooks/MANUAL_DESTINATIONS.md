@@ -2,6 +2,8 @@
 
 ## 2026-12-07 automatic destination audit actions
 
+Subsequent explicitly authorized startup is complete: implementation `884f20b` is now served from the destination-auto-audit worktree, with the original runtime-root, --no-migrate and one managed worker. Backend/frontend readiness and served reason-free form/action-label source were verified. No destination create/edit business acceptance was performed. Backup, current restart commands and logs belong to MANUAL_NATIVE's current destination runtime section.
+
 Destination add/edit no longer asks for a reason, including the same editor under Operational settings. The backend records `Add destination` on creation and every applicable `Update destination type`, `Change name`, `Active destination` or `Inactive destination` on edit. Combined edits retain all actions in one history row/version and one event/proof capture. An unchanged edit does not create a version/history/event/proof. Existing deactivation confirmation, code immutability, history, authority/CSRF and stale-version checks remain. Category and deadline editors still use their original reasons.
 
 The existing history JSON stores finite `destination_actions` metadata. Schema-compatible reason classification is selected internally; no migration is needed. Business-event and configuration-history audit lists/details show the recorded action labels and before/after values. Old records are not rewritten. The frozen event snapshot/chain evidence is separate and unchanged; no old proofs are re-enqueued.

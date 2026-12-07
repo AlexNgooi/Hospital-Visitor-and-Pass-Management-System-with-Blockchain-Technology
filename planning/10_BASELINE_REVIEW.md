@@ -2,6 +2,8 @@
 
 ## 2026-12-07 Destination 移除 reason 并自动记录实际操作
 
+用户随后明确要求“启动最新版本”：已备份 native 完整 bundle `2026-12-07T09-15-54-901Z-378a88` 并核对 SQL/keys/complete 标记存在，经私有 control 停止原 owned 应用/worker，确认四个旧进程及 lock 已退出，再从本 worktree 的实现 `884f20b` 启动。沿用原 runtime-root 与显式 worker 文件，--no-migrate；没有编辑或跨 checkout 复制私密配置/密钥。新 launcher READY、backend health/frontend login HTTP 200、一个 owned --watch worker DB connection、新版无 reason 表单及五种文字源码均已观察到。数据库仍 hsaas_manual_native V14 success；11 条已有 proof 均 CONFIRMED / VERIFIED，没有制造目的地/业务记录或手动 Verify/Retry/replay。未迁移、初始化、重启 MySQL 或发布合约；浏览器/业务/权限/并发/异常恢复验收仍 NOT_RUN。当前运行命令、日志及入口见 MANUAL_NATIVE 顶部；下面未启动描述保留源码交付阶段含义。
+
 用户要求新增/编辑 Destination 不再选择 reason，并明确编辑操作文字为 Update destination type、Change name、Active destination、Inactive destination；新增使用 Add destination。隔离分支 `codex/destination-auto-audit`，worktree `C:/Users/alexy/.codex/worktrees/destination-auto-audit/FYP Dev`，基于自动 worker 运行交接 `46d525b`。未修改当前运行中的 audit-worker-autosync worktree，未合并/推送 main。
 
 目的地两个前端入口均移除 reason 控件/请求字段；后端专用 DTO 不接收客户端 reason/action。以当前 ADMIN、原版本和锁定行判定实际类型/名称/启停变化，单次多项修改全部记录；无变化不生成新版本/历史/事件/上链任务。操作人、时间、前后值、停用确认、不可改 code 和分类/期限原有 reason 保留。同一事务的一条 administration_history.current_value JSON 新增 finite destination_actions；reason_code 由服务端选既有分类，兼容现有 CHECK，无新迁移。审计 business/configuration 列表和详情使用指定文字；新 recordedActions 投影按事件/实体/版本/actor精确关联本地历史，不改链快照/承诺/协议或旧行，不补发历史。
