@@ -1,5 +1,11 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 Admin Overview page scrolling
+
+The live app uses `c83b603` on `codex/hsaas-admin-page-scroll` at `C:/Users/alexy/.codex/worktrees/hsaas-admin-page-scroll/FYP Dev`. Overview has a summary screen and four chart screens using native scroll snap below the sticky top bar. Short or narrow viewports use continuous document scrolling.
+
+Verified complete backup `2026-12-07T15-09-14-611Z-37ca8d` before the owned stop. The replacement uses the existing runtime root and configured worker with `--no-migrate`. Launcher 25224 reached READY, backend health and Overview entry returned HTTP 200, the served snap CSS and four chart sections were verified, and the worker connected. Schema V14 remains successful. Browser scrolling and business acceptance remain NOT_RUN. Use the start and stop commands below with the new checkout path. Logs are `tmp/manual-demo-native/hsaas-admin-page-scroll-launcher.stdout.log` and `.stderr.log`.
+
 ## 2026-12-07 Mobile visitor registration
 
 The live app uses `68eddab` on `codex/hsaas-mobile-registration` at `C:/Users/alexy/.codex/worktrees/hsaas-mobile-registration/FYP Dev`. The visitor form uses a compact branded header, single column on phones, 48px mobile fields and actions, short step labels, and a single page scroll through review and consent. MRN feedback stays by its controls, and IC accepts the device's numeric keyboard while licence and MRN use the full keyboard.

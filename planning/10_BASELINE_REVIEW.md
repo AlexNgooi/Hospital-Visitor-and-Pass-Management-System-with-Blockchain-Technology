@@ -1,5 +1,9 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 Admin Overview 逐屏滚动已启动
+
+`codex/hsaas-admin-page-scroll` 的 `c83b603` 在宽屏将概览和四张图表分为五个滚动对齐区块，固定顶栏下显示整张图及图例；窄或矮视窗可连续滚动。前端构建、lint、测试源码类型检查通过。完整备份、运行就绪、实际提供的样式与五个区块源码、worker 连接已核对。浏览器滚动与业务手测 NOT_RUN。运行记录见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。
+
 ## 2026-12-07 手机浏览器访客登记布局已启动
 
 `codex/hsaas-mobile-registration` 的 `68eddab` 为扫码访客提供单栏、紧凑步骤条、48px 手机控件和统一整页滚动；按钮随内容排版，IC 请求数字键盘，Penjaga 的 MRN 反馈在查询区呈现。继续使用现有 QR grant、三步及确认/提交机制。前端构建、lint、测试源码类型检查通过。已验证完整备份、无迁移启动、实际提供的新版扫码入口与表单源码及 worker 连接；手机扫码、软键盘、浏览器和业务验收 NOT_RUN。详见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。
