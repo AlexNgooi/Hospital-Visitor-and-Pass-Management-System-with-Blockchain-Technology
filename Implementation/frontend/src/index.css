@@ -1,19 +1,20 @@
-/* Shared light-theme tokens follow UI v4; fonts are bundled, never fetched from a third party. */
+/* Shared light-theme tokens keep the hospital palette consistent across all roles. */
 :root {
   font-family: "Geist", system-ui, sans-serif;
   color: #20232a;
-  background: #f7f8fa;
+  background: #f5f6f5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --primary: #ca0026;
-  --primary-hover: #a80020;
+  --primary: #990000;
+  --primary-hover: #650000;
+  --danger: #cc0000;
   --ink: #20232a;
   --muted: #606773;
-  --border: #e5e7eb;
-  --soft: #fff1f3;
+  --border: #e7e9e7;
+  --soft: #f8eaea;
   --surface: #fff;
-  --focus: #244bc2;
+  --focus: #650000;
   color-scheme: light;
 }
 * {
@@ -194,14 +195,14 @@ h2[tabindex]:focus {
   border-color: #9da6b3;
 }
 .field input[aria-invalid="true"] {
-  border-color: var(--primary);
+  border-color: var(--danger);
 }
 .field-hint {
   color: var(--muted);
   font-size: 13px;
 }
 .field-error {
-  color: #a80020;
+  color: var(--danger);
   font-size: 13px;
 }
 .password-field {

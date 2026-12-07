@@ -4,12 +4,14 @@ import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import "./toast.css";
 
 type Tone = "success" | "error" | "info";
-const ToastContainer = createContext<HTMLDivElement | null>(null);
+type Placement = "top-left" | "top-right";
+const ToastContainer = createContext<Partial<Record<Placement, HTMLDivElement | null>>>({});
 
-/** One live region keeps feedback above page/dialog layers without moving keyboard focus. */
+/** Route notices to the appropriate live region without moving keyboard focus. */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  const [validation, setValidation] = useState<{ message: string; revision: number } | null>(null);
+  const [right, setRight] = useState<HTMLDivElement | null>(null);
+  const [left, setLeft] = useState<HTMLDivElement | null>(null);
+  const [validation, setValidation] = useState<{ message: string; revision: number; placement: Placement } | null>(null);
   useEffect(() => {
     // Native required/pattern/range checks use the same feedback channel as API failures.
     const invalidFields = new Set<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>();
@@ -24,9 +26,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         if (!alive) return;
         const fields = [...invalidFields]; invalidFields.clear(); queued = false;
         fields[0]?.focus();
+        // Auth forms sit on the right of the hospital image, leaving the opposite side for errors.
+        const placement = fields[0]?.closest(".auth-screen") ? "top-left" : "top-right";
         // Read label text only; nested select options and entered values never enter feedback.
         const labels = fields.map(item => Array.from(item.labels?.[0]?.childNodes ?? []).filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join(" ").trim() || item.getAttribute("aria-label") || "Required field");
-        setValidation(previous => ({ message: `Please check: ${labels.join(", ")}. Complete required fields and follow the displayed format or limits.`, revision: (previous?.revision ?? 0) + 1 }));
+        setValidation(previous => ({ message: `Please check: ${labels.join(", ")}. Complete required fields and follow the displayed format or limits.`, revision: (previous?.revision ?? 0) + 1, placement }));
       });
     };
     const clear = () => setValidation(null);
@@ -35,10 +39,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     document.addEventListener("change", clear, true);
     return () => { alive = false; document.removeEventListener("invalid", invalid, true); document.removeEventListener("input", clear, true); document.removeEventListener("change", clear, true); };
   }, []);
-  return <ToastContainer.Provider value={container}>
+  return <ToastContainer.Provider value={{ "top-left": left, "top-right": right }}>
     {children}
-    {validation && <ToastNotice revision={validation.revision}>{validation.message}</ToastNotice>}
-    {createPortal(<div ref={setContainer} className="toast-viewport" aria-label="Notifications" aria-live="polite" aria-relevant="additions text" />, document.body)}
+    {validation && <ToastNotice revision={validation.revision} placement={validation.placement}>{validation.message}</ToastNotice>}
+    {createPortal(<>
+      <div ref={setRight} className="toast-viewport" aria-label="Notifications" aria-live="polite" aria-relevant="additions text" />
+      <div ref={setLeft} className="toast-viewport toast-viewport-left" aria-label="Sign-in notifications" aria-live="polite" aria-relevant="additions text" />
+    </>, document.body)}
   </ToastContainer.Provider>;
 }
 
@@ -49,10 +56,10 @@ function notificationText(node: ReactNode): string {
 }
 
 /** Feedback expires locally; recovery actions stay in the page even after dismissal. */
-export function ToastNotice({ children, tone = "error", title, action, revision = 0 }: {
-  children?: ReactNode; tone?: Tone; title?: string; action?: ReactNode; revision?: number;
+export function ToastNotice({ children, tone = "error", title, action, revision = 0, placement = "top-right" }: {
+  children?: ReactNode; tone?: Tone; title?: string; action?: ReactNode; revision?: number; placement?: Placement;
 }) {
-  const container = useContext(ToastContainer);
+  const container = useContext(ToastContainer)[placement];
   const identity = `${tone}:${title ?? ""}:${notificationText(children)}:${revision}`;
   return <>{container && createPortal(<ToastCard key={identity} tone={tone} title={title}>{children}</ToastCard>, container)}{action}</>;
 }

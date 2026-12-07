@@ -5,7 +5,6 @@ import {
   ChevronRight,
   LogOut,
   Menu,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -42,6 +41,8 @@ export function WorkspaceShell({ slots }: { slots: readonly FeatureSlot[] }) {
   const current =
     navigation.find((slot) => slot.path === currentPath)?.label ??
     (currentPath === base ? "Overview" : currentPath === "/admin/settings" ? "Pass settings" : currentPath === "/admin/reports" ? "Overview" : currentPath === "/admin/report-details" ? "Report details" : "Workspace overview");
+  const roleLabel = isStaff ? "Counter Staff" : "Administrator";
+  const initials = user.login.slice(0, 2).toUpperCase();
   function signOut() {
     // Provider owns pending/UNKNOWN recovery after this protected shell immediately unmounts.
     void logout().catch(() => {});
@@ -49,12 +50,8 @@ export function WorkspaceShell({ slots }: { slots: readonly FeatureSlot[] }) {
   const nav = (
     <>
       <Link to={base} className="shell-brand" onClick={() => setDrawer({ path: location.pathname, open: false })}>
-        <span className="brand-symbol" aria-hidden="true">
-          H
-        </span>
-        <span>
-          HSAAS<small>Visitor & Pass Management</small>
-        </span>
+        <img src="/brand/logo-upm.png" alt="UPM · Hospital Sultan Abdul Aziz Shah" width="716" height="300" />
+        <small>Visitor &amp; Pass Management</small>
       </Link>
       <span className="nav-caption">
         {isStaff ? "COUNTER WORKSPACE" : "ADMINISTRATION"}
@@ -81,12 +78,14 @@ export function WorkspaceShell({ slots }: { slots: readonly FeatureSlot[] }) {
           </div>
         ))}
       </nav>
+      {/* The account footer repeats the top bar's existing identity and sign-out action inside the drawer. */}
       <div className="sidebar-footer">
-        <ShieldCheck size={18} aria-hidden="true" />
-        <div>
-          Role-based access
-          <small>{isStaff ? "Counter Staff" : "Administrator"}</small>
-        </div>
+        <span className="account-avatar" aria-hidden="true">{initials}</span>
+        <span className="account-name">{user.login}<small>{roleLabel}</small></span>
+        <Button variant="ghost" onClick={signOut} aria-label="Sign out">
+          <LogOut size={17} aria-hidden="true" />
+          Sign out
+        </Button>
       </div>
     </>
   );
@@ -140,11 +139,11 @@ export function WorkspaceShell({ slots }: { slots: readonly FeatureSlot[] }) {
           </nav>
           <div className="account-tools">
             <div className="account-avatar" aria-hidden="true">
-              {user.login.slice(0, 2).toUpperCase()}
+              {initials}
             </div>
             <span className="account-name">
               {user.login}
-              <small>{isStaff ? "Counter Staff" : "Administrator"}</small>
+              <small>{roleLabel}</small>
             </span>
             <Button variant="ghost" onClick={signOut} aria-label="Sign out">
               <LogOut size={18} aria-hidden="true" />
@@ -182,9 +181,10 @@ export function WorkspaceOverview(_props: {
 export function VisitorFrame({ children }: { children: ReactNode }) {
   return (
     <main className="visitor-frame" id="main-content" lang="ms">
-      <div className="visitor-brand">
-        HSAAS <span>Pendaftaran pelawat</span>
-      </div>
+      <header className="visitor-brand visitor-header">
+        <img className="visitor-header-logo" src="/brand/logo-upm.png" alt="UPM · Hospital Sultan Abdul Aziz Shah" width="716" height="300" />
+        <span>Pendaftaran pelawat</span>
+      </header>
       {children}
     </main>
   );
