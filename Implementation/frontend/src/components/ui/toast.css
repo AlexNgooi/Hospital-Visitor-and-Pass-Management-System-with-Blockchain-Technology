@@ -19,7 +19,7 @@
 @keyframes toast-enter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 /* Desktop sign-in errors use the photo side. Narrow screens stack both regions to prevent overlap. */
 .toast-viewport-left { left: max(16px, env(safe-area-inset-left)); right: auto; }
-@media (max-width: 600px) {
+@media (max-width: 850px) {
   .toast-layer {
     position: fixed;
     z-index: 1000;
@@ -30,7 +30,14 @@
     gap: 12px;
     pointer-events: none;
   }
-  .toast-layer .toast-viewport { position: static; width: 100%; max-height: none; overflow: visible; }
+  .toast-layer .toast-viewport {
+    position: static;
+    justify-self: end;
+    width: min(420px, 100%);
+    max-height: none;
+    overflow: visible;
+  }
+  .toast-layer .toast-viewport-left { justify-self: start; }
   .toast-layer .toast-viewport:empty { position: absolute; width: 1px; height: 1px; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } .toast.toast-closing { transition:none; transform:none; } }
