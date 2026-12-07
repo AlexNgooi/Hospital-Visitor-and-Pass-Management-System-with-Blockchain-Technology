@@ -63,7 +63,7 @@ export function lifecycleError(error: unknown): string {
       SCAN_PROFILE_UNKNOWN: "Select a supported synthetic sample.",
       CARD_CATEGORY_MISMATCH: "The card must be available and match the verified registration category.",
       CARD_DESTINATION_MISMATCH: "Choose a destination approved for this registration and compatible with the selected card.",
-      DEADLINE_INVALID: "Choose a future return deadline, or explicitly select no deadline.",
+      DEADLINE_INVALID: "Choose one shared future return deadline for all selected passes, or select no deadline for all of them.",
       NO_PASS_ALREADY_RECORDED: "No pass has already been recorded for this registration. Refresh its details.",
       NO_PASS_CONFIRMATION_REQUIRED: "Select No pass and confirm this decision before continuing.",
       REGISTRATION_STATE_CONFLICT: "This registration changed. Refresh its details before continuing.",

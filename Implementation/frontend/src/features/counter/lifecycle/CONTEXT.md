@@ -1,5 +1,7 @@
 # 2026-11-16 combined review and issue
 
+2026-12-07 shared issue deadline supersedes per-pass editing below: ManualIssue keeps one MYT date/time or explicit no-deadline choice for every pass selected in one ISSUE/APPROVE_ISSUE command. Adding/removing/replacing cards preserves that choice; inventory refresh/No pass resets it. Cards appear as compact selected rows with labelled 44px minus buttons beside their codes; removal returns focus to the picker. One UTC value/null is serialized to every existing pass entry, preserving wire/encoding and immutable UNKNOWN recovery. Existing assignments, later separate issue batches and individual returns remain independent. Browser/business acceptance is user-run / NOT_RUN.
+
 ## Inventory naming
 
 New manual inventory uses a fixed category prefix (exec-/penj-/vend-/cont-) and an operator-selected integer from 1 to 9999. The enrollment modal shows Category, a noneditable prefix beside Pass number, a canonical Pass ID preview and destination. Leading zeros normalize away; future numbers may skip or arrive out of order. The existing ADMIN permission remains unchanged. Global card-code uniqueness includes unavailable/lost stock; return never frees the code. Existing inventory was renamed separately through explicit native maintenance, never through this UI or startup. Build/lint pass; browser enrollment/duplicate/UNKNOWN acceptance remains user-run / NOT_RUN.

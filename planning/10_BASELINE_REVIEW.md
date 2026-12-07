@@ -1,5 +1,13 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 同批 pass 共用期限与减号移除源码
+
+用户要求 staff 同一次 visiting request 发放多张 pass 时只设置一个 due date，全批共用；移除 pass 用编号旁减号。隔离分支 `codex/shared-pass-deadline`，worktree `C:/Users/alexy/.codex/worktrees/shared-pass-deadline/FYP Dev`，基于已运行 Destination 版及交接 `5c169e2`，未修改正在运行的 destination-auto-audit worktree。
+
+ManualIssue 将卡选择与一个共享 MYT 日期/No deadline 状态分开，日期只转换一次并复制相同 UTC dueAt/null 到本次所有 passes[]。紧凑已选列表的每个编号旁都有带无障碍名称、44px 目标的减号，移除后焦点回选卡框，增减/替换/跨页保留期限；No pass/刷新库存清除本次选择。pending/UNKNOWN 不能改卡、期限、翻页或刷新，原命令恢复不变。后端仅对新 ISSUE/APPROVE_ISSUE 校验整批期限相同或全 null，混合期限在既有事务中拒绝；历史成功重放在此校验前返回，原编码/形状/命名空间不变。独立借用、部分归还、既有历史期限、以后独立批次与链协议保留，无迁移或历史回写。
+
+实际检查：frontend 离线 frozen install、build/lint/typecheck:test PASS（仅测试源码类型编译）；backend offline -DskipTests package/classpath PASS；planning 导航与 git diff --check PASS。保留既有 Vite >500 kB chunk 与 RegistrationStore deprecated API 提示。未执行测试套件、SQL/数据库、应用/worker启动停止、浏览器/业务/并发/旧命令重放/链上验收；未编辑/复制私密配置或密钥，未重启当前应用、迁移、发送交易、merge main 或 push。用户手测见 [MANUAL_R01_R03](../Implementation/docs/runbooks/MANUAL_R01_R03.md#2026-12-07-shared-deadline-and-inline-removal)。当前运行版仍为上一轮 Destination `884f20b`；源码构建不切换运行版。
+
 ## 2026-12-07 Destination 移除 reason 并自动记录实际操作
 
 用户随后明确要求“启动最新版本”：已备份 native 完整 bundle `2026-12-07T09-15-54-901Z-378a88` 并核对 SQL/keys/complete 标记存在，经私有 control 停止原 owned 应用/worker，确认四个旧进程及 lock 已退出，再从本 worktree 的实现 `884f20b` 启动。沿用原 runtime-root 与显式 worker 文件，--no-migrate；没有编辑或跨 checkout 复制私密配置/密钥。新 launcher READY、backend health/frontend login HTTP 200、一个 owned --watch worker DB connection、新版无 reason 表单及五种文字源码均已观察到。数据库仍 hsaas_manual_native V14 success；11 条已有 proof 均 CONFIRMED / VERIFIED，没有制造目的地/业务记录或手动 Verify/Retry/replay。未迁移、初始化、重启 MySQL 或发布合约；浏览器/业务/权限/并发/异常恢复验收仍 NOT_RUN。当前运行命令、日志及入口见 MANUAL_NATIVE 顶部；下面未启动描述保留源码交付阶段含义。

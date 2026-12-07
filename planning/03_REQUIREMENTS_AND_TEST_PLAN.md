@@ -1,5 +1,9 @@
 # 当前需求与验收
 
+## 2026-12-07 同次多 pass 共用归还期限
+
+用户要求同一次 visiting request 发放多张 pass 时只设置一次期限。Issue/Approve & issue 表单统一选择一个 MYT 日期时间或 No deadline，应用于本次所有已选 pass。pass 编号旁以减号移除，增减卡不重置已选期限；切换 No pass/刷新库存清除本次选择。每张仍保留独立 assignment、发放/归还/逾期/遗失记录并支持部分归还；不改历史期限，也不将以后另一批次的发放回写为同一期限。服务端校验新批次 dueAt 全相同或全 null；旧已成功命令仍先重放原结果。单卡/多卡、跨页增减、No deadline/日期、No pass、UNKNOWN 原命令恢复和旧历史兼容的业务/浏览器验收均由用户执行，当前 NOT_RUN。
+
 2026-12-07 用户取消 main 的 WhatsApp notification 范围。旧需求/验收描述仅为历史，完整实现及免费测试分支已保存到 [archive](https://github.com/AlexNgooi/Hospital-Visitor-and-Pass-Management-System-with-Blockchain-Technology/tree/codex/whatsapp-notification-archive)。当前不展示通知菜单、登记同意或 WhatsApp 能力，不创建/派发消息；保留登记/发还/审计、Overview 四图及固定顶栏。移除功能不删除已应用迁移或数据库历史。
 
 ## 2026-12-06 已确认的 Admin Overview 图表
@@ -69,12 +73,12 @@ Penjaga 的纸本证件栏马来文为 **No. Kad Pengenalan**，英文为 **Pass
 2. Penjaga 输入 MRN 后触发 lookup；显示“查询中 / 找到 / 未找到 / 暂时不可用”，成功自动回填最少患者姓名和 ward/bed。改变 MRN 时立即清除旧患者显示和旧验证凭据；晚到响应不得覆盖较新的 MRN 结果。
 3. Visitor 填完本类别字段并提交；Penjaga 勾选访问卡条款，服务器记录版本与时间。登记进入待审核状态。
 4. Counter staff 从 Overview 或 Registration review 队列打开 modal，直接读取并人工核对资料。拒绝仍需理由；不显示核实 checklist，假的 API 命中不自动批准。
-5. 在同一 modal 选择 AVAILABLE、类别/地点兼容且在当前权限范围内的 pass。Vendor / Contractor 可多卡、多地点；Executive/Penjaga 同登记最多一张活动 pass。每张可选无期限或具体 MYT 日期时间。
+5. 在同一 modal 选择 AVAILABLE、类别/地点兼容且在当前权限范围内的 pass。Vendor / Contractor 可多卡、多地点；Executive/Penjaga 同登记最多一张活动 pass。同次发放统一选择无期限或一个具体 MYT 日期时间，全部已选 pass 共用。
 6. 比对资料并实际交付后，点击 Approve & issue pass 明确确认核实与交付；一次命令在同一事务写入 VERIFIED、独立 assignment/Pass ID/issued_at、库存、审计和幂等结果。任一卡冲突连同审批整体回滚。已 VERIFIED 的旧登记仍可在同一 modal 选卡 Issue pass；旧独立 verify/issue API 保留兼容。
 7. 归还时 staff 在 Pass returns 未归还列表点选实际收到的那张 pass 的 Return pass，经 modal 核对访客基本资料后 Confirm return。只关闭被选 assignment，其余保持借出。每张记录 returned_at、returned_by 和本地审计；不伪造 RETURN scan。完成记录从主列表移至需主动打开的 history。
 8. 对有期限且仍活动的 pass，`now >= due_at` 才成为逾期；无期限显示“未设归还期限”，不自动逾期，仍能归还、标记遗失和查看借出时长。
 
-“整批原子 issue、逐 pass 期限与 location、支持部分归还”已落实到 R01–R03 源码，仍需用户业务验收。多张数量上限没有用户指定，不任意新增固定业务上限；实施时仍需有限请求大小和库存约束。
+“整批原子 issue、同批 pass 共用期限、保存登记地点、支持部分归还”已落实到 R01–R03 源码，仍需用户业务验收。多张数量上限没有用户指定，不任意新增固定业务上限；实施时仍需有限请求大小和库存约束。
 
 ## 日期、时间和报告口径
 
@@ -113,7 +117,7 @@ Must 是当前目标版要求；Conditional/Deferred 是外部条件满足并由
 | P02 | Must / user 2026-10-26 | 每张库存卡最多一条活动借用；Vendor/Contractor 同登记可多张/多地点，Executive 最多一张活动 pass；Penjaga 每份登记最多一张活动 pass；相同 key/body 重放原结果，不同 body 为409 | T-P02：多卡/多地点、Executive 第二张拒绝、并发同卡仅一赢家、幂等重放 |
 | P03 | Must / user 2026-10-26 | staff 手动选择实际收到的 pass 并确认，正常/逾期借用可归还，无需 RETURN scan；多 pass 支持部分归还，其余不关闭；库存/returned_at/actor/审计原子完成，LOST 仍走遗失流程 | T-P03：还一张不关闭其他借用、重复归还/回滚、LOST 拒绝正常归还 |
 | P04 | Must / user 2026-10-26 | 仅 due_at 非空、仍活动且 ISSUED，并且 UTC now >= due_at 才逾期；无期限不产生逾期；每借用一条逾期事件/告警，配置不回写既有 due_at | T-P04：null 期限、截止边界、scheduler replay、归还竞争 |
-| P06 | Must / user 2026-10-26 | 每张发放可设归还日期时间或明确不设；不设仍须实际归还，UI 显示“未设归还期限”，不能自动套24小时或无限远日期 | T-P06：有期限/无期限、无期限归还/遗失、历史兼容 |
+| P06 | Must / user 2026-10-26 | 同次发放的全部 pass 共用一个归还日期时间或明确不设；不设仍须实际归还，UI 显示“未设归还期限”，不能自动套24小时或无限远日期 | T-P06：有期限/无期限、无期限归还/遗失、历史兼容 |
 | P07 | Must / user confirmed 2026-10-26 | 每张记录 issued_at=进、returned_at=出，显示完整日期时间和经办人；未归还/遗失不得伪装实际归还；统计区分 visitor 登记数与 pass 数，UTC 存储/MYT 显示 | T-P07：多 pass 独立时间、跨日、未归还/遗失、CSV 与列表一致 |
 | P05 | Must / UI v4 + proposed closure rule | ADMIN 标记 LOST/DISABLED 必填理由；Issued/Overdue 标 Lost 同时结束活动借用并保留 unresolved lost case；找回后经核实才 Restore | T-P05：遗失不可借；直接归还拒绝；恢复规则/原因有审计。恢复细则待医院确认 |
 | N01 | Conditional / user 2026-11-30 | WhatsApp 独立分支已实现：新手动交付 + VERIFIED + 独立 opt-in，每 assignment 一条 COMBINED_PASS_DETAILS；多卡分别通知，内容不含 IC/MRN/患者/电话字段。默认 disabled 或 Tryout 受限时不采集发送同意、不建新 job；真实投递需兼容 Twilio API、窗口/模板和用户明确启用 | T-N01：源码已实施；V14/disabled/事务/真实消息/签名回调/多 worker 与浏览器验收 NOT_RUN，见 MANUAL_WHATSAPP |

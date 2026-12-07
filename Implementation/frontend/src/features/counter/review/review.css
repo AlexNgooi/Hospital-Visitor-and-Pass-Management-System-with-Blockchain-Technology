@@ -54,7 +54,15 @@
 .pass-issue-form .lc-field { margin:0; }
 .pass-choice { border:0; padding:0; margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; min-width:0; }
 .pass-choice legend { padding:12px 0; font-weight:600; }
-.pass-choice legend .badge { margin-left:8px; color:#175b31; background:#edf8f0; }
+/* Keep each minus beside its pass code, with a full touch target and naturally wrapping selections. */
+.assigned-passes { display:grid; gap:8px; min-width:0; }
+.assigned-passes h3, .assigned-passes > p { margin:0; }
+.assigned-passes h3 { font-size:15px; }
+.assigned-passes ul { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0; padding:0; }
+.assigned-pass { display:flex; align-items:center; gap:6px; min-width:0; max-width:100%; padding:4px 8px; border:1px solid var(--border); border-radius:8px; }
+.assigned-pass-code { min-width:0; font-weight:600; overflow-wrap:anywhere; }
+.assigned-pass .lc-icon-button { flex:0 0 44px; }
+.assigned-pass .badge { flex:none; white-space:nowrap; color:#175b31; background:#edf8f0; }
 .deadline-choice { display:grid; align-content:start; gap:6px; font-size:14px; }
 .deadline-options { display:flex; gap:0; }
 .deadline-options .button { border-radius:0; }

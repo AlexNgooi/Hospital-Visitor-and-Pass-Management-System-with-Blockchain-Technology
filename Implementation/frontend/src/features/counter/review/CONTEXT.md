@@ -1,5 +1,7 @@
 # 2026-11-16 combined modal flow
 
+2026-12-07: the shared review modal renders one return-deadline selector for the entire physical issue batch and compact selected-pass rows with a minus beside each code. All selected passes receive the exact same UTC dueAt or null. Removal preserves the chosen deadline and returns keyboard focus to the picker; pending/UNKNOWN disables selection, date edits, paging and inventory refresh. Approval/No pass, audited comparison fields, category cardinality, immutable original-command recovery and per-pass returns are unchanged. Current browser/business acceptance is NOT_RUN.
+
 The staff queue now displays the server's visitorDisplayName preview: twelve Unicode characters, with an ellipsis only when longer. CSS keeps this one line inside the table. The legacy maskedVisitorName remains a compatibility fallback; identifiers and reports retain their masking. Full names remain available through the audited modal comparison fields.
 
 The standalone /staff/registrations route now shares the desktop viewport frame with Overview. Its heading, filters, pagination and footer retain their height while the table receives the remaining space and scrolls internally. No document overflow is hidden to conceal controls; small/zoomed windows keep the natural reflow fallback. Portal-based review dialogs retain their own scrolling and focus behavior.

@@ -1,5 +1,7 @@
 # 2026-11-16 atomic approval and issue
 
+2026-12-07 shared issue deadline: a new ISSUE/APPROVE_ISSUE batch must carry the same dueAt instant for every selected card, or null for all. ManualLifecycle checks equality after existing successful replay lookups; mixed deadlines fail DEADLINE_INVALID inside the atomic approval/issue transaction. Request shapes, canonical encodings/namespaces, independent assignment records/partial returns and historical due_at values remain unchanged. Existing successful commands replay their original result, including earlier per-pass deadlines. No migration or rewrite. SQL/business/replay/concurrency acceptance remains user-run / NOT_RUN.
+
 2026-12-07: physical handover no longer injects or calls a notification service. Issue, review, inventory, audit INSERT fix, idempotency and Sui capture remain in their original transaction. No new external message work is created.
 
 2026-12-06 audit readability: LifecycleStore freezes only canonical pass codes/generated loan references/category for future manual/shared lifecycle events, including disable/lost/overdue. Arbitrary legacy labels remain outside evidence. AssignmentAuditRead is an ADMIN/transaction/environment/source guarded bounded facet; exact commitment_event_id links a loan to its event, and actual-return fields appear only on return events. Current labels/status and immutable loan/destination facts are distinct. It selects no registration form data and calls no mutation during reads.

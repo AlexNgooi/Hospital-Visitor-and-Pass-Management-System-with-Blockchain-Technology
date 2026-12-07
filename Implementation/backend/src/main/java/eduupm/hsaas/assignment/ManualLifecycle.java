@@ -153,6 +153,9 @@ final class ManualLifecycle {
         CardRules.require(root.status().equals("VERIFIED"),"REGISTRATION_STATE_CONFLICT");
         CardRules.require(input.bool("handoverConfirmed"),"HANDOVER_CONFIRMATION_REQUIRED");
         var selections=input.passes(true); long registration=LifecycleInput.decimal(root.coordinates().id());
+        // New issue batches share one explicit deadline; committed legacy commands replay before this validation.
+        Instant sharedDue=selections.getFirst().due();
+        CardRules.require(selections.stream().allMatch(selection->Objects.equals(sharedDue,selection.due())),"DEADLINE_INVALID");
         if(!root.multipleActivePassesAllowed()) {
             Long active=store.jdbc.queryForObject("SELECT COUNT(*) FROM card_assignments WHERE active_registration_id=?",Long.class,registration);
             CardRules.require(selections.size()==1 && active!=null && active==0,"ASSIGNMENT_ALREADY_ACTIVE");

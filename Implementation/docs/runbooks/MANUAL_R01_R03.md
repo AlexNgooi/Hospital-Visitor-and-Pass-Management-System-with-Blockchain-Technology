@@ -1,5 +1,13 @@
 # R01–R03：手动 pass 与新表单的用户检查指南
 
+## 2026-12-07 shared deadline and inline removal
+
+Source branch `codex/shared-pass-deadline`, worktree `C:/Users/alexy/.codex/worktrees/shared-pass-deadline/FYP Dev`. One ISSUE/APPROVE_ISSUE batch now chooses a single MYT return date/time or No deadline for all selected passes. The form shows the destination set and deadline once. Each selected pass has a labelled 44px minus beside its code; removing/replacing/adding cards preserves the common choice and removal restores keyboard focus to the picker. Refresh inventory or explicit No pass resets the physical selection/deadline. Pending/UNKNOWN blocks edits/paging/refresh while the original immutable command remains recoverable.
+
+The existing request still contains dueAt per pass, copied from the one shared UTC instant/null. The backend rejects new mixed-deadline batches with DEADLINE_INVALID after successful replay lookup. Approval, inventory, assignments, audit/outbox and idempotency retain their atomic boundary. No migration, rewrite of historical due_at, registration-wide deadline or change to separate/partial returns is introduced. A later independent issue batch remains a separate operation.
+
+User-run acceptance (NOT_RUN during implementation): select two Vendor/Contractor cards and see one date control; choose a future MYT date and confirm both issued assignments show the same due time; choose No deadline and confirm both due_at values are null; remove a card with its minus, add/replace cards across inventory pages, and confirm the date choice stays; remove the final card, confirm issue is disabled, then add again; check single-card removal, No pass switching and inventory refresh; verify stale/expired/unauthorized and UNKNOWN recovery keep their existing guards; use a dedicated opt-in SQL test environment for mixed-deadline rejection/combined-approval rollback and old-success replay checks; confirm partial returns and old historical deadlines remain independent. Build/type checks do not execute these cases.
+
 > **2026-11-10：当前环境入口为 [MANUAL_NATIVE.md](MANUAL_NATIVE.md)，使用本机进程和专用MySQL库；本文只描述现行手动pass业务检查。**
 
 2026-10-27。本文对应已审核的 `codex/manual-pass-integration` 整合版，**现已按用户要求合并本机 main（merge `c4cf3d3`），尚未部署、启动新版或执行 V8/V9 迁移**。源码审核/构建状态见[组合审阅记录](../evidence/changes/COORDINATOR/INTEGRATION_REVIEW.md)；需求、模块和共享决定见仓库根 `planning/04_DATA_MODEL_AND_API_PLAN.md`。
@@ -21,7 +29,7 @@
 4. **其他表单**：Executive 填姓名、IC 或 Lesen（二选一）与号码、电话、Wad、Nama Pesakit；Vendor/Contractor 填姓名、IC、电话、Company 和多个 Location。旧 organisation/contact/purpose/relationship 不再作为新表单额外必填。全部患者例子使用虚构资料。
 5. **条款与提交**：Penjaga 勾选 pass 条款，另行确认演示隐私告知；没有电子签名或 WhatsApp 同意。提交只产生待审核登记及 reference，不自动发 pass。
 6. **Staff 人工审核**：Overview 或 Registration review 点击 Review & issue，modal 自动展示完整资料；队列仍脱敏，打开和刷新完整资料保留权限/version/审计。无需 Reveal 或 checklist。Penjaga 仍需人工核对身份、MRN、patient 和 ward，mock MATCH 不替代核实。拒绝在同一 modal 选择理由。
-7. **审核与发卡一次办理**：在同一 modal 选择可用兼容 pass 和地点；Vendor/Contractor 可多卡，Executive/Penjaga 单卡。每张选择具体 MYT 日期时间或 No deadline。人工核对且交付后点 Approve & issue pass，完成后关闭 modal 并刷新 queue。任一卡冲突应连审批一起回滚；刷新资料/库存后重选。旧 Approved 登记用状态筛选打开同一 modal 后 Issue pass。UNKNOWN 时保留 modal，只点 Retry original command，不新建命令。
+7. **审核与发卡一次办理**：在同一 modal 选择可用兼容 pass 和地点；Vendor/Contractor 可多卡，Executive/Penjaga 单卡。本次所有已选 pass 共用一个具体 MYT 日期时间或 No deadline；编号旁的减号移除该 pass。人工核对且交付后点 Approve & issue pass，完成后关闭 modal 并刷新 queue。任一卡冲突应连审批一起回滚；刷新资料/库存后重选。旧 Approved 登记用状态筛选打开同一 modal 后 Issue pass。UNKNOWN 时保留 modal，只点 Retry original command，不新建命令。
 8. **部分归还**：Pass returns 只列未归还/逾期的 pass，姓名、类别、Pass ID、地点、状态一行对应一张卡，不展示 Counter 或 Registration ID。点 Return pass 打开基本资料 modal，收到实体卡后点 Confirm return，无额外 checklist。成功后仅该 assignment 从列表移除并显示渐隐 toast，其他 pass 仍借出。pending/UNKNOWN 不能关 modal，只重试原命令。服务端原权限范围仍有效。
 9. **记录与报表**：每张 issued_at=进、实际 returned_at=出，显示完整 MYT 日期时间和经办 staff ID；due_at 只是预计期限。Admin Reports 分别统计登记数和 pass 数，提供独立 pass history CSV。一般报表/CSV 不含患者、IC、MRN、电话或地址。
 
