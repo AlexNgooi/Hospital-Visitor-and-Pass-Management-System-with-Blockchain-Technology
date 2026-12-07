@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 HSAAS 新版 UI 已启动
+
+整合分支 `codex/hsaas-ui-refresh` 的运行源码为 `30587e4`，已合并登录与访客登记 `852a431`、Counter Staff `a9494dd`、Admin `b713865`。普通登录与首次改密使用医院照片、原始 Logo 和磨砂玻璃面板，登录错误 toast 移至左上。访客登记加入步骤条、适配桌面与手机的布局和字段旁错误提示。Staff 工作台统一 QR 与队列样式，Admin 保留期间与当前快照统计及四张纵向图表；两角色继续使用按需打开的导航。此次实现范围为前端样式、展示和品牌素材，沿用原有业务流程与服务端接口。
+
+前端 build / lint / 测试源码类型检查、变更范围及原始素材比对通过。Vite 仍提示主包超过 500 kB。后端跳过测试打包与 worker 构建用于启动准备。已核对完整备份，使用原配置以 `--no-migrate` 切换，健康检查、实际提供的新版源码与素材、现有 worker 连接和 V14 状态均已确认。浏览器、业务与 SQL 测试验收 NOT_RUN。本地 main 与远端未发布。备份、运行参数及日志见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。
+
 ## 2026-12-07 用户授权同步本机与 GitHub main
 
 用户本轮明确要求“push local & github main”，授权将已实现并启动的账号/密码系列成果合入本机 main 并推送 origin/main。来源 `codex/account-errors-toast` 至 `66bd4e2`，包含 `a7e1c9f` 临时凭据/强制个人改密/版本化重设/唯一Admin维护入口、`0070996` 24小时有效期和 `f571810` 共享错误 toast，以及对应 API、规范和启动记录。发布前 fetch 显示 main 与 origin/main 一致，来源领先6个提交，可快进；原 main 的两个未跟踪 output 目录不属于发布内容。发布后以 Git 提交一致性核对本机与远端。

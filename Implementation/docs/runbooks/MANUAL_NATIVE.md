@@ -1,5 +1,21 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 HSAAS UI refresh runtime
+
+The running app uses UI implementation `30587e4` on `codex/hsaas-ui-refresh`, from `C:/Users/alexy/.codex/worktrees/hsaas-ui-refresh/FYP Dev`. This integrates the login and visitor registration, counter staff, and administration UI branches. The frontend uses the original hospital photo and UPM logo. Sign-in errors appear at the top left, and visitor validation errors appear next to their fields.
+
+Verified complete native backup `2026-12-07T14-26-02-125Z-c98ca6` before stopping the previous owned app and worker. The replacement reused the original runtime root and worker configuration with `--no-migrate`. Launcher READY, backend health and login HTTP 200, refreshed source and original asset bytes served, and managed worker connected. The dedicated schema remains V14 successful, with Flyway disabled. Launcher 20892, backend 11644, frontend 23508, worker 4052. Browser, business and SQL test acceptance remain NOT_RUN.
+
+The local entry is [HSAAS login](http://127.0.0.1:15417/login). Logs are `tmp/manual-demo-native/hsaas-ui-refresh-launcher.stdout.log` and `.stderr.log` under the original runtime root. Later deliberate stop/start:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/hsaas-ui-refresh/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+The runtime entries below describe earlier switches.
+
 2026-12-07 subsequent Git publication: the user explicitly requested local/GitHub main synchronization for the account-security work through `66bd4e2`. Git publication does not replace the already-running source/JAR or restart application/worker processes. The runtime below remains current; earlier no-merge/no-push statements describe their source-delivery stage. Publication scope belongs to planning/10_BASELINE_REVIEW.md.
 
 ## 2026-12-07 current account-error toast runtime
