@@ -3,12 +3,19 @@
   --auth-ink: #20232a;
   --auth-muted: #4c5159;
   --auth-border: #85878a;
+  --auth-gutter: clamp(12px, 3vmin, 42px);
+  --auth-card-padding: clamp(16px, 4vmin, 40px);
+  --auth-spacing: clamp(10px, 2vmin, 18px);
+  --auth-input-height: 48px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(24px, 4vw, 64px);
-  min-height: 100svh;
-  padding: clamp(24px, 4vw, 64px);
+  gap: clamp(16px, 4vmin, 48px);
+  /* A viewport-height minimum centers the form and lets enlarged text or extra feedback reflow. */
+  min-block-size: 100svh;
+  min-block-size: 100dvh;
+  padding-block: max(var(--auth-gutter), env(safe-area-inset-top)) max(var(--auth-gutter), env(safe-area-inset-bottom));
+  padding-inline: max(var(--auth-gutter), env(safe-area-inset-left)) max(var(--auth-gutter), env(safe-area-inset-right));
   background:
     linear-gradient(0deg, rgb(45 4 10 / 88%), rgb(42 18 22 / 5%) 72%),
     #4a292c url("/brand/hsaas-hospital.webp") center 42% / cover no-repeat;
@@ -44,14 +51,14 @@
 }
 
 .auth-main {
-  width: min(100%, 620px);
+  width: min(100%, 580px);
   justify-self: end;
   min-width: 0;
   color: var(--auth-ink);
 }
 
 .auth-card {
-  padding: clamp(20px, 4.2vw, 56px);
+  padding: var(--auth-card-padding);
   border: 1px solid rgb(255 255 255 / 92%);
   border-radius: clamp(18px, 2.6vw, 28px);
   background: rgb(255 255 255 / 94%);
@@ -68,20 +75,23 @@
 
 .auth-logo {
   display: block;
-  width: min(100%, 420px);
+  width: min(100%, 320px);
   height: auto;
-  margin: -12px auto 4px;
+  /* Trim the source PNG's outer blank bands while keeping the original artwork intact. */
+  aspect-ratio: 4 / 1;
+  object-fit: cover;
+  margin: 0 auto var(--auth-spacing);
 }
 
 .auth-card .label-chip {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   background: #f4e5e6;
   color: #650000;
 }
 
 .auth-card h1 {
-  margin: 0 0 8px;
-  font-size: clamp(1.75rem, 3vw, 2.8rem);
+  margin: 0 0 6px;
+  font-size: clamp(1.625rem, 3.6vmin, 2.65rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
 }
@@ -95,8 +105,9 @@
 
 .auth-card form {
   display: grid;
-  gap: 16px;
-  margin-top: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--auth-spacing);
+  margin-top: var(--auth-spacing);
 }
 
 .auth-card .field {
@@ -111,7 +122,7 @@
 }
 
 .auth-card .field input {
-  height: 48px;
+  height: var(--auth-input-height);
   border-color: var(--auth-border);
   background: rgb(255 255 255 / 88%);
   font-size: 1rem;
@@ -126,7 +137,7 @@
 }
 
 .auth-card .password-toggle {
-  top: calc(1.5rem + 8px);
+  top: calc(1.5rem + 6px + (var(--auth-input-height) - 44px) / 2);
   color: var(--auth-muted);
   border-radius: 6px;
 }
@@ -154,19 +165,19 @@
 }
 
 .auth-help {
-  margin-top: 16px;
+  margin-top: var(--auth-spacing);
   font-size: 0.875rem;
 }
 
 .auth-identity {
-  margin-top: 12px;
+  margin-top: 8px;
   overflow-wrap: anywhere;
 }
 
 .auth-exit {
   display: flex;
   width: fit-content;
-  margin: 8px auto 0;
+  margin: 4px auto 0;
   color: #650000;
 }
 
@@ -178,8 +189,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 18px;
-  padding-top: 12px;
+  margin-top: var(--auth-spacing);
+  padding-top: min(var(--auth-spacing), 10px);
   border-top: 1px solid rgb(68 53 54 / 24%);
   font-size: 0.875rem;
 }
@@ -190,10 +201,10 @@
 
 @media (max-width: 850px) {
   .auth-screen {
+    --auth-gutter: clamp(10px, 3vmin, 24px);
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
-    gap: 12px;
-    padding: clamp(12px, 4vw, 32px);
+    background-position: center, 58% 42%;
   }
 
   .auth-main {
@@ -206,8 +217,40 @@
   }
 }
 
+/* Short browser windows keep the full form visible with compact spacing and touch-sized controls. */
+@media (max-height: 680px) {
+  .auth-screen {
+    --auth-gutter: clamp(8px, 2vmin, 16px);
+    --auth-card-padding: clamp(12px, 3vmin, 24px);
+    --auth-spacing: 10px;
+    --auth-input-height: 44px;
+  }
+
+  .auth-logo { width: min(100%, 252px); }
+  .auth-card h1 { font-size: clamp(1.5rem, 4vmin, 2rem); }
+  .auth-card .field input { padding-block: 8px; }
+}
+
+@media (max-height: 540px) {
+  .auth-card .label-chip { display: none; }
+  .auth-logo { width: min(100%, 220px); }
+  .auth-note { margin-top: 6px; padding-top: 6px; }
+}
+
+@media (min-width: 1040px) and (max-height: 580px) {
+  /* The two password fields fit side by side on wide, short screens in their existing tab order. */
+  .auth-card .auth-setup-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .auth-setup-form > button[type="submit"] {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 390px) {
-  .auth-actions {
-    grid-template-columns: minmax(0, 1fr);
+  .auth-actions .button {
+    padding-inline: 8px;
+    gap: 5px;
   }
 }

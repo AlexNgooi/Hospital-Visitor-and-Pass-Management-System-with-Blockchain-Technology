@@ -46,7 +46,7 @@ export function PasswordSetupPage() {
     <p className="auth-intro">{outcome === "saved" ? "Your temporary password and previous sessions are no longer valid. Sign in again using your personal password." : "Choose a personal password to access your workspace."}</p>
     <p className="auth-identity">Signed in as <strong>{user.login}</strong> · {user.role === "ADMIN" ? "Administrator" : "Counter staff"}</p>
     {message && <ToastNotice placement="top-left" title="Password setup">{message}</ToastNotice>}
-    {outcome === "idle" && <form onSubmit={submit} aria-busy={busy}>
+    {outcome === "idle" && <form className="auth-setup-form" onSubmit={submit} aria-busy={busy}>
       {[{ id: "setup-password", label: "New password", value: password, change: setPassword }, { id: "setup-confirmation", label: "Confirm new password", value: confirmation, change: setConfirmation }].map(field => <div className="password-field" key={field.id}>
         <InputField id={field.id} label={field.label} type={visible ? "text" : "password"} required minLength={12} maxLength={72} autoComplete="new-password" value={field.value} disabled={busy} onChange={event => { field.change(event.target.value); setMessage(""); }} hint={field.id === "setup-password" ? "Use at least 12 characters and at most 72 UTF-8 bytes. Password managers and paste are supported." : undefined} />
         <button type="button" className="password-toggle" aria-label={visible ? "Hide passwords" : "Show passwords"} aria-controls="setup-password setup-confirmation" aria-pressed={visible} disabled={busy} onClick={() => setVisible(value => !value)}>{visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
