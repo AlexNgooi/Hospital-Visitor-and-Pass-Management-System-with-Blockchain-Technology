@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-07 `codex/account-errors-toast` 已启动：账号创建/编辑/重设错误使用共享 toast，管理员密码错误保留字段关联和回焦点；24小时临时密码不变。main 未修改/合并/推送。准确运行和未验收范围见 [10](10_BASELINE_REVIEW.md)。
+
 2026-12-07 临时密码有效期已按用户要求改为24小时，`codex/temporary-password-24h` 已启动，未merge main/push。准确运行、备份及检查范围见 [10](10_BASELINE_REVIEW.md) 和当前 native runbook。
 
 2026-12-07 隔离分支 `codex/temporary-password-setup` 已实现并启动：无 Email 的临时密码、首次强制个人改密及 Edit modal 内重设；main 未合并/推送。当前运行和检查见 [10](10_BASELINE_REVIEW.md)，用户手测见 [密码流程](../Implementation/docs/runbooks/MANUAL_PASSWORDS.md)。

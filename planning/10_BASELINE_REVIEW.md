@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 账号错误改为 toast 并启动
+
+用户根据 Reset password 错误截图要求使用 toast。隔离分支 `codex/account-errors-toast` / worktree `C:/Users/alexy/.codex/worktrees/account-errors-toast/FYP Dev`，实现 `f571810`。创建/编辑/重设的命令错误使用共享 ToastNotice，重复同样错误有 revision；管理员密码错时保留无障碍字段关联并回焦点，重新输入清旧提示。toast 操作沿用 modal 外部交互保护，不改变 UNKNOWN 的关闭/刷新恢复。后端和24小时规则不变。
+
+Frontend build/lint/typecheck:test、unchanged backend skip-tests package/classpath、worker build、planning/diff PASS；测试套件及浏览器/键盘/toast/业务/SQL验收 NOT_RUN。核对完整备份 `2026-12-07T11-46-14-145Z-efcd01` 后 owned stop，原 runtime-root/私密文件/明确 worker 配置与 --no-migrate 重启。READY、backend/login HTTP200、实际提供的 ToastNotice/revision/字段关联源码及24小时文案、worker连接已观察；schema仍V14成功。未操作账号密码、执行迁移、重启MySQL、构造手动proof交易或修改/复制私密配置；未merge main/push。运行细节见 MANUAL_NATIVE 顶部。
+
 ## 2026-12-07 临时密码改为24小时并启动
 
 用户要求临时密码保留一天。从当前功能分支创建隔离分支 `codex/temporary-password-24h` / worktree `C:/Users/alexy/.codex/worktrees/temporary-password-24h/FYP Dev`，实现 `0070996`。统一生成器改用 Duration.ofDays(1)，新建、重设、初始化及维护恢复共用；UI、当前 API/手册同步24小时。已发密码仍按保存的原到期时间，不改写既有数据；完成个人密码设定或再次重设仍立即失效。

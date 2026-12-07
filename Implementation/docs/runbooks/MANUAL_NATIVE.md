@@ -1,5 +1,21 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 current account-error toast runtime
+
+Implementation `f571810` on `codex/account-errors-toast` is running from `C:/Users/alexy/.codex/worktrees/account-errors-toast/FYP Dev`. Account create/edit/reset command errors now use the existing ToastNotice instead of an inline red error panel. Repeated failures receive a new revision; incorrect administrator-password feedback remains associated with the field and restores input focus. UNKNOWN recovery actions remain in the dialog. Backend rules and 24-hour temporary validity are unchanged.
+
+Frontend build/lint/test-source typing, unchanged backend skip-tests package/classpath, prepared worker build and planning/diff checks passed. Native backup `2026-12-07T11-46-14-145Z-efcd01` was verified complete before owned stop. Old ports/lock released; restart reused original runtime-root/private files and explicit worker with --no-migrate. READY, backend health/login HTTP200, served shared-toast/revision/password-field source, 24-hour copy and connected worker were observed. Flyway disabled; schema remains V1-V14 successful. Launcher 21012, backend 20708, worker 35484. No account/password command, browser/business/SQL test, migration, MySQL restart or manual proof command was executed. No private config/key edits/copies, main merge or push. Business/focus/toast acceptance remains user-run / NOT_RUN.
+
+Logs under original runtime-root: `tmp/manual-demo-native/account-errors-toast-launcher.stdout.log`, `.stderr.log`, shared backend/frontend and blockchain-worker logs. Already running; later stop/start:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/account-errors-toast/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+Documentation-only recording does not restart the application. Earlier runtime entries below are historical.
+
 ## 2026-12-07 current 24-hour temporary-password runtime
 
 Implementation `0070996` on `codex/temporary-password-24h` is running from `C:/Users/alexy/.codex/worktrees/temporary-password-24h/FYP Dev`. Newly generated temporary passwords now expire 24 hours after issuance across creation, reset, offline recovery and initial bootstrap. The UI displays 24-hour validity. Existing stored expiry timestamps are not rewritten; personal-password completion and explicit replacement still invalidate prior credentials immediately. Current behavior/manual acceptance: [MANUAL_PASSWORDS](MANUAL_PASSWORDS.md).
