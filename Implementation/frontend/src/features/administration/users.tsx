@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Plus, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { Eye, EyeOff, Plus, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { ToastNotice } from "../../components/ui/toast";
 import { preserveToastInteraction } from "../../components/ui/dialog-feedback";
 import { useAuth } from "../../app/auth-context";
@@ -73,7 +73,8 @@ function AccountWorkspace({ currentUserId }: { currentUserId: string }) {
 /** One account status controls sign-in and role access; security changes require confirmation. */
 function AccountForm({ user, busy, lastAdmin, onCancel, onSubmit }: { user: User | null; busy: boolean; lastAdmin: boolean; onCancel: () => void; onSubmit: (body: unknown) => void }) {
   const [name, setName] = useState(user?.fullName ?? ""), [login, setLogin] = useState(user?.login ?? "");
-  const [password, setPassword] = useState(""), [confirmation, setConfirmation] = useState(""), [visible, setVisible] = useState(false), [error, setError] = useState("");
+  const [password, setPassword] = useState(""), [confirmation, setConfirmation] = useState(""), [error, setError] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false), [confirmationVisible, setConfirmationVisible] = useState(false);
   const [role, setRole] = useState(user?.role ?? "COUNTER_STAFF"), [active, setActive] = useState(user?.active ?? true), [confirmed, setConfirmed] = useState(false);
   const policyChanged = Boolean(user && (user.role !== role || user.active !== active));
   const passwordEntered = password.length > 0 || confirmation.length > 0;
@@ -89,15 +90,25 @@ function AccountForm({ user, busy, lastAdmin, onCancel, onSubmit }: { user: User
     }
     const credentials = passwordRequired ? { password, confirmPassword: confirmation } : {};
     const body = user ? { version: user.version, role, active, fullName: name, ...credentials } : { login, fullName: name, role, ...credentials };
-    setPassword(""); setConfirmation(""); setVisible(false); setError(""); setConfirmed(false);
+    setPassword(""); setConfirmation(""); setPasswordVisible(false); setConfirmationVisible(false); setError(""); setConfirmed(false);
     onSubmit(body);
   }
   return <form onSubmit={submit} aria-busy={busy}>
     <InputField id="staff-full-name" label="Full name" required maxLength={120} autoComplete="name" value={name} disabled={busy} onChange={event => setName(event.target.value)} />
     <InputField id="staff-login" label="Staff login" required pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,63}" maxLength={64} autoComplete="off" value={login} disabled={busy || Boolean(user)} onChange={event => setLogin(event.target.value)} />
-    <InputField id="staff-password" label={user ? "New password" : "Password"} type={visible ? "text" : "password"} required={passwordRequired} minLength={12} maxLength={72} autoComplete="new-password" hint={user && !user.passwordRequired ? "Leave both password fields empty to keep the current password." : "Use at least 12 characters and at most 72 UTF-8 bytes."} value={password} disabled={busy} onChange={event => { setPassword(event.target.value); setConfirmed(false); setError(""); }} />
-    <InputField id="staff-confirm-password" label="Confirm password" type={visible ? "text" : "password"} required={passwordRequired} minLength={12} maxLength={72} autoComplete="new-password" value={confirmation} disabled={busy} onChange={event => { setConfirmation(event.target.value); setConfirmed(false); setError(""); }} />
-    <label className="admin-check"><input type="checkbox" checked={visible} disabled={busy} onChange={event => setVisible(event.target.checked)} />Show passwords</label>
+    {/* Match the login eye controls while keeping each secret hidden until its own explicit toggle. */}
+    <div className="password-field">
+      <InputField id="staff-password" label={user ? "New password" : "Password"} type={passwordVisible ? "text" : "password"} required={passwordRequired} minLength={12} maxLength={72} autoComplete="new-password" hint={user && !user.passwordRequired ? "Leave both password fields empty to keep the current password." : "Use at least 12 characters and at most 72 UTF-8 bytes."} value={password} disabled={busy} onChange={event => { setPassword(event.target.value); setConfirmed(false); setError(""); }} />
+      <button className="password-toggle" type="button" aria-label={passwordVisible ? "Hide password" : "Show password"} aria-controls="staff-password" aria-pressed={passwordVisible} disabled={busy} onClick={() => setPasswordVisible(value => !value)}>
+        {passwordVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+      </button>
+    </div>
+    <div className="password-field">
+      <InputField id="staff-confirm-password" label="Confirm password" type={confirmationVisible ? "text" : "password"} required={passwordRequired} minLength={12} maxLength={72} autoComplete="new-password" value={confirmation} disabled={busy} onChange={event => { setConfirmation(event.target.value); setConfirmed(false); setError(""); }} />
+      <button className="password-toggle" type="button" aria-label={confirmationVisible ? "Hide confirm password" : "Show confirm password"} aria-controls="staff-confirm-password" aria-pressed={confirmationVisible} disabled={busy} onClick={() => setConfirmationVisible(value => !value)}>
+        {confirmationVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+      </button>
+    </div>
     {user?.passwordRequired && <p className="muted">This account is awaiting an administrator-set password. Set one before the staff member can sign in.</p>}
     {error && <p className="admin-inline-error" role="alert">{error}</p>}
     <label className="admin-field">Account type<select disabled={busy || lastAdmin} value={role} onChange={event => { setRole(event.target.value as User["role"]); setConfirmed(false); }}><option value="COUNTER_STAFF">Counter staff</option><option value="ADMIN">Administrator</option></select></label>

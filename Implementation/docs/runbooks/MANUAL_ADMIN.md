@@ -1,5 +1,11 @@
 # Administrator management — local handoff
 
+## 2026-12-07 staff password eye controls
+
+Staff account create/edit now uses the same Eye/EyeOff icon style as login, placed inside Password/New password and Confirm password. Each field toggles independently and starts masked. The checkbox is removed; native non-submit buttons retain 44px targets, descriptive show/hide names, pressed state and input association, and are disabled while saving. The input reserves room for the icon. Submit clears both secrets and visibility; closing/reopening remounts an empty masked form. No password rules, API, backend, session revocation or login behavior change.
+
+User-run checks (NOT_RUN during implementation): create/edit dialog eye alignment at normal/narrow widths; keyboard toggle affects only its associated field and does not submit; long text does not run under the icon; cancel/reopen and save clear/reset fields; existing password validation and edit confirmation behave as before. Do not enter real credentials into screenshots or logs.
+
 2026-12-07 current scope: WhatsApp runtime is removed from main and saved separately on `codex/whatsapp-notification-archive`. Overview retains its four charts and fixes the topbar at the viewport top during document scrolling, below drawer/dialog layers. Menus, breadcrumb, account and Sign out remain visible while chart content scrolls naturally. Current runtime commands belong to MANUAL_NATIVE; user-run scrolling/focus/business acceptance is NOT_RUN.
 
 ## 2026-12-06 Overview chart redesign — source handoff
