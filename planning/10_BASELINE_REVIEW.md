@@ -1,5 +1,9 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 Admin 图表尺寸、审计弹窗与 Edit 图标已启动
+
+`codex/hsaas-admin-detail-polish` 的 `f5420c3` 放大逐屏图表，Audit 采用 Pass Management 详情弹窗样式和眼睛图标入口，Staff 与 Destination 的 Edit 增加齿轮。前端构建、lint、测试源码类型检查通过。完整备份、启动、Admin 新源码和 worker 连接已核对。浏览器与业务手测 NOT_RUN，运行记录见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。
+
 ## 2026-12-07 Admin Overview 逐屏滚动已启动
 
 `codex/hsaas-admin-page-scroll` 的 `c83b603` 在宽屏将概览和四张图表分为五个滚动对齐区块，固定顶栏下显示整张图及图例；窄或矮视窗可连续滚动。前端构建、lint、测试源码类型检查通过。完整备份、运行就绪、实际提供的样式与五个区块源码、worker 连接已核对。浏览器滚动与业务手测 NOT_RUN。运行记录见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。

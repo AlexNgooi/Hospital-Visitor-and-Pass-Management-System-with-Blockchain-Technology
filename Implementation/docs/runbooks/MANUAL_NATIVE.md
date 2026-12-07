@@ -1,5 +1,11 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 Admin chart and audit detail polish
+
+The live app uses `f5420c3` on `codex/hsaas-admin-detail-polish` at `C:/Users/alexy/.codex/worktrees/hsaas-admin-detail-polish/FYP Dev`. Overview uses larger trend plots, donut charts and legends with the same page scroll. Audit details use the Pass details modal styling and icon-only row buttons. Staff and Destination Edit buttons show a gear.
+
+Verified complete backup `2026-12-07T15-23-36-192Z-7773df` before the owned stop. Launcher 12876 reached READY with the existing runtime root and worker configuration and `--no-migrate`. Health, Admin routes and served chart, audit, staff and destination source were verified. The worker connected and schema V14 remains successful. Browser and business acceptance remain NOT_RUN. Use the start and stop commands below with the new checkout path. Logs are `tmp/manual-demo-native/hsaas-admin-detail-polish-launcher.stdout.log` and `.stderr.log`.
+
 ## 2026-12-07 Admin Overview page scrolling
 
 The live app uses `c83b603` on `codex/hsaas-admin-page-scroll` at `C:/Users/alexy/.codex/worktrees/hsaas-admin-page-scroll/FYP Dev`. Overview has a summary screen and four chart screens using native scroll snap below the sticky top bar. Short or narrow viewports use continuous document scrolling.

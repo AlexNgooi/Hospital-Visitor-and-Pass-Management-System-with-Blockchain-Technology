@@ -1,5 +1,7 @@
 # M06 frontend administration
 
+2026-12-07 Audit opens business event and configuration change details in the Pass details dialog style. The icon-only opener has a record-specific accessible name and regains focus on close. Existing detail authorization, explicit reads and abort-on-close behavior continue. Admin trend plots grow with their chart pages, and donut charts plus legends use the available width. Staff and Destination Edit include a gear icon.
+
 2026-12-07 Admin Overview uses native document scroll snapping from 850px wide and 600px high. The summary is the first section and the four existing charts are separate sections. Measure the sticky top bar for the snap inset, allow content to grow, and retain continuous scrolling on smaller viewports. Chart and export order stay the same.
 
 2026-12-07 account command errors (create/edit/reset) now use the shared ToastNotice with a revision per failed attempt, including identical repeated errors. The reset password field retains a nonvisual associated error and receives focus after an incorrect administrator password; editing clears stale feedback. Existing toast/dialog interaction protection keeps dismissal inside the current modal workflow. UNKNOWN recovery stays as an explicit Close & refresh action after the toast disappears. Expiry status and manual-copy help remain persistent handover guidance. Backend, credential expiry and command semantics are unchanged; browser/business acceptance is user-run / NOT_RUN.
