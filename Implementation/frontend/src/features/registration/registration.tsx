@@ -1,7 +1,7 @@
 import { ToastNotice } from "../../components/ui/toast";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CheckCircle2, ShieldCheck } from "lucide-react";
-import { Button, InputField, StatusPanel } from "../../components/ui/primitives";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Info } from "lucide-react";
+import { Button, StatusPanel } from "../../components/ui/primitives";
 import { ClientError, safeError } from "../../lib/errors";
 import type { Command } from "../../lib/api-client";
 import { RegistrationEntry } from "../registration-qr/entry";
@@ -9,6 +9,7 @@ import type { EntryGrant, QrPort } from "../registration-qr/contracts";
 import type { EntryVault } from "../../app/entry-token";
 import { entryVault } from "../../app/entry";
 import { LocationSelect } from "./location-select";
+import { RegistrationField, RegistrationFieldError } from "./registration-field";
 import { registrationPort, type RegistrationPort, type RegistrationSchema, type FieldName, type FieldSpec,
   type Feedback, type Receipt, type Submission } from "./contracts";
 import "./registration.css";
@@ -20,6 +21,7 @@ interface Draft {
 interface Pending { readonly command: Command<Receipt>; readonly original: Draft }
 const common = new Set<FieldName>(["fullName", "identificationType", "identificationNumber", "phone"]);
 const contextKey = (entry: EntryGrant) => entry.formContext.grantReference + ":" + entry.formContext.bindingVersion;
+const stepTitles = ["Maklumat pelawat", "Butiran lawatan", "Semak pendaftaran"];
 
 /** Transport, parse and server failures may have committed; UNKNOWN requires an explicit same-command retry. */
 function uncertain(error: unknown) {
@@ -90,10 +92,11 @@ export function RegistrationPage({ port = registrationPort, entryPort, vault }: 
       <RegistrationEntry compact port={entryPort} vault={activeVault}>{entry => <RegistrationForm key={contextKey(entry)} entry={entry} port={port}
         initial={draft?.context === contextKey(entry) ? draft : null} onDraft={setDraft} onSubmit={submit} />}</RegistrationEntry>
     </>}
+    <footer className="registration-footer">Hospital Sultan Abdul Aziz Shah · UPM</footer>
   </div>;
 }
 
-/** Three steps keep fields in memory, with toast validation and focus on the first invalid control. */
+/** Three steps keep fields in memory and focus the first control with an inline validation error. */
 function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
   entry: EntryGrant; port: RegistrationPort; initial: Draft | null;
   onDraft: (draft: Draft) => void; onSubmit: (body: Submission, draft: Draft) => void;
@@ -226,43 +229,72 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
     : feedback?.feedback === "NO_MATCH" ? "Tiada padanan demo. Semak input atau teruskan untuk pengesahan manual."
     : feedback ? "Semakan demo tidak tersedia. Teruskan untuk pengesahan manual." : feedbackError;
   return <div className="registration-form">
-    <p className="registration-demo"><ShieldCheck size={16} aria-hidden="true" />DEMO sahaja · Gunakan data sintetik.</p>
-    {Object.values(errors).some(Boolean) && <ToastNotice revision={errorRevision} title="Sila semak maklumat borang">
-      {Object.entries(errors).filter(([, error]) => error).map(([name, error]) => <p key={name}>{definitions.find(field => field.name === name)?.label ?? (name === "termsAcknowledgement" ? "Terma kad penjaga" : "Notis demo")}: {error}</p>)}
-    </ToastNotice>}
-    <div className="registration-step"><span>Langkah {step + 1} / 3</span>
-      <h3 ref={stage} tabIndex={-1}>{step === 0 ? "Maklumat pelawat" : step === 1 ? "Butiran lawatan" : "Semak pendaftaran"}</h3></div>
-    {step === 0 && <div className="field"><label htmlFor="registration-category">Kategori pelawat</label>
-      <select id="registration-category" value={category} onChange={event => changeCategory(event.target.value)}>
-        {schema.categories.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}</select></div>}
-    <div className="registration-fields">{visible.filter(field => !(category === "PENJAGA" && feedback?.patient && field.name === "wardCode")).map(field =>
-      field.kind === "DESTINATIONS" ? <LocationSelect key={field.name} field={field} value={values[field.name] ?? ""}
-        destinations={selectableDestinations} error={errors[field.name]} onChange={value => update(field.name, value)} />
-      : field.kind === "SELECT" || field.kind === "DESTINATION"
-      ? <div className="field" key={field.name}><label htmlFor={"registration-" + field.name}>{field.label}</label>
-        <select id={"registration-" + field.name} value={values[field.name] ?? (field.name === "identificationType" ? "IC" : "")}
-          aria-invalid={Boolean(errors[field.name])} aria-describedby={errors[field.name] ? "registration-" + field.name + "-error" : undefined}
-          onChange={event => update(field.name, event.target.value)}>
-          {field.name !== "identificationType" && <option value="">Pilih {field.label.toLowerCase()}</option>}
-          {(field.kind === "DESTINATION" ? selectableDestinations.map(item => ({value:item.code,label:item.label})) : field.options)
-            .map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
-        {errors[field.name] && <span className="feedback-sr-only" id={"registration-" + field.name + "-error"}>{errors[field.name]}</span>}</div>
-      : <InputField key={field.name} id={"registration-" + field.name} label={field.label} value={values[field.name] ?? ""}
-        type={field.kind === "PHONE" ? "tel" : "text"} autoComplete="off"
-        hint={errors[field.name] ? undefined : field.rule === "DEMO_MRN" ? "Contoh sintetik: DEMO-MRN-4821"
-          : field.rule === "PHONE" ? "Contoh sintetik: +999123456789" : field.hint || undefined}
-        error={errors[field.name]} onChange={event => update(field.name, event.target.value)}
-        onBlur={field.name === "mrn" ? () => void checkMrn(true) : undefined} />)}</div>
+    <ol className="registration-stepper" aria-label="Kemajuan pendaftaran">
+      {stepTitles.map((title, index) => <li key={title} aria-current={index === step ? "step" : undefined}
+        data-complete={index < step}>
+        <span className="registration-step-number" aria-hidden="true">{index < step ? <Check size={18} /> : index + 1}</span>
+        {index < step && <span className="feedback-sr-only">Selesai: </span>}
+        <span className="registration-step-name">{title}</span>
+      </li>)}
+    </ol>
+    <div className="registration-step">
+      <span>Langkah {step + 1} / {stepTitles.length}</span>
+      <h3 ref={stage} tabIndex={-1}>{stepTitles[step]}</h3>
+    </div>
+    {step === 0 && <RegistrationField id="registration-category" label="Kategori pelawat">
+      {control => <select {...control} value={category} onChange={event => changeCategory(event.target.value)}>
+        {schema.categories.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
+      </select>}
+    </RegistrationField>}
+    {step === 1 && <p className="registration-category"><span className="feedback-sr-only">Kategori pelawat: </span>{current.label}</p>}
+    <div className="registration-fields">
+      {visible.filter(field => !(category === "PENJAGA" && feedback?.patient && field.name === "wardCode")).map(field => {
+        if (field.kind === "DESTINATIONS")
+          return <LocationSelect key={field.name} field={field} value={values[field.name] ?? ""}
+            destinations={selectableDestinations} error={errors[field.name]} onChange={value => update(field.name, value)} />;
+
+        const id = "registration-" + field.name;
+        if (field.kind === "SELECT" || field.kind === "DESTINATION") {
+          const options = field.kind === "DESTINATION"
+            ? selectableDestinations.map(item => ({ value: item.code, label: item.label }))
+            : field.options;
+          return <RegistrationField key={field.name} id={id} label={field.label} error={errors[field.name]}>
+            {control => <select {...control} value={values[field.name] ?? (field.name === "identificationType" ? "IC" : "")}
+              onChange={event => update(field.name, event.target.value)}>
+              {field.name !== "identificationType" && <option value="">Pilih {field.label.toLowerCase()}</option>}
+              {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>}
+          </RegistrationField>;
+        }
+
+        const hint = field.rule === "DEMO_MRN" ? "Contoh sintetik: DEMO-MRN-4821"
+          : field.rule === "PHONE" ? "Contoh sintetik: +999123456789" : field.hint;
+        return <RegistrationField key={field.name} id={id} label={field.label}
+          hint={errors[field.name] ? undefined : hint} error={errors[field.name]}>
+          {control => <input {...control} value={values[field.name] ?? ""} type={field.kind === "PHONE" ? "tel" : "text"}
+            autoComplete="off" onChange={event => update(field.name, event.target.value)}
+            onBlur={field.name === "mrn" ? () => void checkMrn(true) : undefined} />}
+        </RegistrationField>;
+      })}
+    </div>
     {step === 1 && category === "PENJAGA" && <div className="registration-mrn">
       <Button variant="secondary" busy={checking} onClick={() => void checkMrn()}>Semak MRN demo</Button>
       <p className="muted">MRN yang lengkap disemak automatik apabila anda meninggalkan medan. Gunakan butang untuk cuba semula atau teruskan untuk pengesahan manual.</p>
       {checking && <p role="status">Semakan MRN demo sedang dijalankan…</p>}{feedbackText && <ToastNotice tone={feedbackError ? "error" : "info"}>{feedbackText}</ToastNotice>}
-      {feedback?.patient && <dl className="registration-review" aria-label="Pesakit MOCK / SYNTHETIC">
-        <div><dt>Nama pesakit (MOCK / SYNTHETIC)</dt><dd>{feedback.patient.patientName}</dd></div>
-        <div><dt>Wad / Katil</dt><dd>{feedback.patient.wardLabel} / {feedback.patient.bed ?? "Tidak tersedia"}</dd></div>
-      </dl>}</div>}
+      {feedback?.patient && <section className="registration-mrn-result" aria-label="Pesakit MOCK / SYNTHETIC">
+        <span className="registration-mrn-source">MOCK / SYNTHETIC</span>
+        <h4><CheckCircle2 size={20} aria-hidden="true" />Rekod demo ditemui</h4>
+        <dl>
+          <div><dt>Nama pesakit</dt><dd>{feedback.patient.patientName}</dd></div>
+          <div><dt>Wad / Katil</dt><dd>{feedback.patient.wardLabel} / {feedback.patient.bed ?? "Tidak tersedia"}</dd></div>
+        </dl>
+        <p>Maklumat ini akan disemak oleh petugas kaunter.</p>
+      </section>}
+    </div>}
     {step === 2 && <><div className="registration-review-region" tabIndex={0} role="region" aria-label="Ringkasan pendaftaran, tatal untuk butiran">
-      <dl className="registration-review">{definitions.map(field => <div key={field.name}>
+      <dl className="registration-review">
+      <div><dt>Kategori pelawat</dt><dd>{current.label}</dd></div>
+      {definitions.map(field => <div key={field.name}>
       <dt>{field.name === "relationship" ? "Hubungan"
         : field.name.endsWith("Purpose") ? "Tujuan" : field.label}</dt>
       <dd>{field.name === "identificationType" ? values.identificationType ?? "IC" : field.kind === "DESTINATIONS"
@@ -276,15 +308,20 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
           aria-invalid={Boolean(errors.termsAcknowledgement)} aria-describedby={errors.termsAcknowledgement ? "registration-terms-error" : undefined}
           onChange={event => {setTermsAcknowledged(event.target.checked);setErrors(previous => ({...previous,termsAcknowledgement:undefined}));}} />
           <label htmlFor="registration-termsAcknowledgement">Saya bersetuju dengan terma kad akses penjaga.</label></div>
-        {errors.termsAcknowledgement && <p id="registration-terms-error" className="feedback-sr-only">{errors.termsAcknowledgement}</p>}
+        {errors.termsAcknowledgement && <RegistrationFieldError id="registration-terms-error" icon>{errors.termsAcknowledgement}</RegistrationFieldError>}
       </>}
       <p className="registration-policy">{schema.privacy.text}</p>
       <div className="registration-ack"><input id="registration-privacyAcknowledgement" type="checkbox" checked={acknowledged}
         aria-invalid={Boolean(errors.privacyAcknowledgement)} aria-describedby={errors.privacyAcknowledgement ? "registration-privacy-error" : undefined}
         onChange={event => {setAcknowledged(event.target.checked);setErrors(previous => ({...previous,privacyAcknowledgement:undefined}));}} />
         <label htmlFor="registration-privacyAcknowledgement">Saya telah membaca dan mengakui notis demo ini.</label></div>
-      {errors.privacyAcknowledgement && <p id="registration-privacy-error" className="feedback-sr-only">{errors.privacyAcknowledgement}</p>}</>}
-    <div className="registration-actions">{step > 0 && <Button variant="secondary" onClick={() => {setErrors({});setStep(step - 1);}}>Kembali</Button>}
-      <Button disabled={checking} onClick={step === 2 ? send : next}>{step === 2 ? "Hantar pendaftaran" : "Seterusnya"}</Button></div>
+      {errors.privacyAcknowledgement && <RegistrationFieldError id="registration-privacy-error" icon>{errors.privacyAcknowledgement}</RegistrationFieldError>}</>}
+    {step < 2 && <p className="registration-demo"><Info size={17} aria-hidden="true" />DEMO sahaja · Gunakan data sintetik.</p>}
+    <div className="registration-actions">
+      {step > 0 && <Button variant="secondary" onClick={() => {setErrors({});setStep(step - 1);}}><ArrowLeft size={17} aria-hidden="true" />Kembali</Button>}
+      <Button disabled={checking} onClick={step === 2 ? send : next}>
+        {step === 2 ? "Hantar pendaftaran" : <>Seterusnya<ArrowRight size={17} aria-hidden="true" /></>}
+      </Button>
+    </div>
   </div>;
 }

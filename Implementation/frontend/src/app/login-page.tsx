@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  ShieldCheck,
   LockKeyhole,
 } from "lucide-react";
 import { Navigate, useNavigate, useLocation } from "react-router-dom";
@@ -13,6 +12,7 @@ import { canonicalLogin } from "../lib/contracts";
 import { ClientError, safeError } from "../lib/errors";
 import { useAuth } from "./auth-context";
 import { PasswordSetupPage } from "./password-setup-page";
+import { AuthScreen } from "./auth-screen";
 
 /** Staff-only login; role and staff access come exclusively from the server response. */
 export function LoginPage() {
@@ -80,133 +80,94 @@ export function LoginPage() {
     }
   }
   return (
-    <div className="login-layout">
-      <aside className="brand-panel" aria-label="HSAAS">
-        <a className="wordmark" href="/login">
-          <span className="brand-symbol" aria-hidden="true">
-            H
-          </span>
-          <span>
-            HSAAS<small>Visitor & Pass Management</small>
-          </span>
-        </a>
-        <div className="brand-copy">
-          <span className="eyebrow">HOSPITAL OPERATIONS</span>
-          <h1>
-            A thoughtful welcome.
-            <br />A trusted workflow.
-          </h1>
-          <p>
-            A shared workspace for visitor registration, counter review and pass
-            management.
-          </p>
-          <div className="brand-rule" />
-          <div className="brand-detail">
-            <ShieldCheck size={22} aria-hidden="true" />
-            <span>
-              Authorised staff access
-              <br />
-              <small>Your role defines your workspace.</small>
-            </span>
-          </div>
+    <AuthScreen>
+      <span className="label-chip">
+        <LockKeyhole size={14} aria-hidden="true" /> STAFF PORTAL
+      </span>
+      <h1 id="auth-heading">Welcome back</h1>
+      <p className="auth-intro">Sign in to your HSAAS workspace.</p>
+      {location.state?.passwordSetupComplete === true && <ToastNotice tone="success">Password saved. Sign in using your personal password.</ToastNotice>}
+      {/* Transient feedback is shared; invalid controls retain their accessible descriptions. */}
+      {auth.state.kind === "anonymous" && auth.state.expired && <ToastNotice tone="info">Your session has ended. Sign in again.</ToastNotice>}
+      {auth.state.kind === "error" && <ToastNotice placement="top-left">Unable to check your current session.</ToastNotice>}
+      {checkedSession && auth.state.kind === "anonymous" && auth.logoutState.kind === "idle" && <ToastNotice tone="info">No authorised staff session was found. You can sign in.</ToastNotice>}
+      {auth.logoutState.kind === "pending" && <ToastNotice tone="info">Signing out… Local staff access has been cleared.</ToastNotice>}
+      {auth.logoutState.kind === "unknown" && <ToastNotice placement="top-left" title="Server sign-out could not be confirmed." action={<Button variant="secondary" disabled={auth.mutationPending || checking} onClick={() => { void auth.logout().catch(() => {}); }}>Retry sign out</Button>}>Local staff access remains cleared. {auth.logoutState.message}</ToastNotice>}
+      {auth.logoutState.kind === "confirmed" && <ToastNotice tone="success">Local staff access is cleared. Your staff session is no longer authorised.</ToastNotice>}
+      {(message || Object.keys(errors).length > 0) && <ToastNotice placement="top-left" revision={attempt} title="Check your sign-in details">
+        {message || Object.values(errors).join(" ")}
+      </ToastNotice>}
+      <form onSubmit={submit} noValidate aria-busy={busy}>
+        <InputField
+          id="login"
+          label="Username / Staff account"
+          placeholder="Enter your staff account"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={account}
+          onChange={(event) => setAccount(event.target.value)}
+          error={errors.login}
+          disabled={disabled}
+        />
+        <div className="password-field">
+          <InputField
+            id="password"
+            label="Password"
+            type={visible ? "text" : "password"}
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            error={errors.password}
+            disabled={disabled}
+          />
+          <button
+            className="password-toggle"
+            type="button"
+            aria-label={visible ? "Hide password" : "Show password"}
+            aria-pressed={visible}
+            onClick={() => setVisible((value) => !value)}
+            disabled={disabled}
+          >
+            {visible ? (
+              <EyeOff size={18} aria-hidden="true" />
+            ) : (
+              <Eye size={18} aria-hidden="true" />
+            )}
+          </button>
         </div>
-        <p className="brand-footer">Hospital Sultan Abdul Aziz Shah · UPM</p>
-      </aside>
-      <main className="login-main" id="main-content">
-        <div className="login-card">
-          <span className="label-chip">
-            <LockKeyhole size={14} aria-hidden="true" /> STAFF PORTAL
-          </span>
-          <h2>Welcome back</h2>
-          <p className="login-intro">Sign in to your HSAAS workspace.</p>
-          {location.state?.passwordSetupComplete === true && <ToastNotice tone="success">Password saved. Sign in using your personal password.</ToastNotice>}
-          {/* Transient feedback is shared; invalid controls retain their accessible descriptions. */}
-          {auth.state.kind === "anonymous" && auth.state.expired && <ToastNotice tone="info">Your session has ended. Sign in again.</ToastNotice>}
-          {auth.state.kind === "error" && <ToastNotice>Unable to check your current session.</ToastNotice>}
-          {checkedSession && auth.state.kind === "anonymous" && auth.logoutState.kind === "idle" && <ToastNotice tone="info">No authorised staff session was found. You can sign in.</ToastNotice>}
-          {auth.logoutState.kind === "pending" && <ToastNotice tone="info">Signing out… Local staff access has been cleared.</ToastNotice>}
-          {auth.logoutState.kind === "unknown" && <ToastNotice title="Server sign-out could not be confirmed." action={<Button variant="secondary" disabled={auth.mutationPending || checking} onClick={() => { void auth.logout().catch(() => {}); }}>Retry sign out</Button>}>Local staff access remains cleared. {auth.logoutState.message}</ToastNotice>}
-          {auth.logoutState.kind === "confirmed" && <ToastNotice tone="success">Local staff access is cleared. Your staff session is no longer authorised.</ToastNotice>}
-          {(message || Object.keys(errors).length > 0) && <ToastNotice revision={attempt} title="Check your sign-in details">
-            {message || Object.values(errors).join(" ")}
-          </ToastNotice>}
-          <form onSubmit={submit} noValidate aria-busy={busy}>
-            <InputField
-              id="login"
-              label="Username / Staff account"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={account}
-              onChange={(event) => setAccount(event.target.value)}
-              error={errors.login}
-              disabled={disabled}
-            />
-            <div className="password-field">
-              <InputField
-                id="password"
-                label="Password"
-                type={visible ? "text" : "password"}
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                error={errors.password}
-                disabled={disabled}
-              />
-              <button
-                className="password-toggle"
-                type="button"
-                aria-label={visible ? "Hide password" : "Show password"}
-                aria-pressed={visible}
-                onClick={() => setVisible((value) => !value)}
-                disabled={disabled}
-              >
-                {visible ? (
-                  <EyeOff size={18} aria-hidden="true" />
-                ) : (
-                  <Eye size={18} aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            {/* Both explicit actions share a row without shrinking their touch targets or changing auth behavior. */}
-            <div className="login-actions">
-              <Button
-                type="submit"
-                busy={busy}
-                disabled={disabled}
-                className="sign-in"
-              >
-                {busy ? "Signing in…" : "Sign in"}
-                {!busy && <ArrowRight size={18} aria-hidden="true" />}
-              </Button>
-              {/* Always available for ambiguous login and post-login CSRF failures; never replays login. */}
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  // A read resolves the ambiguous result without resubmitting credentials or retaining stale copy.
-                  setCheckedSession(true);
-                  setMessage("");
-                  auth.refresh();
-                }}
-                disabled={auth.mutationPending}
-                busy={checking}
-              >
-                {logoutUnresolved
-                  ? "Check sign-out status"
-                  : "Check current session"}
-              </Button>
-            </div>
-          </form>
-          <p className="login-help">
-            Need an account or forgot your password?<br /><strong>Contact your administrator in person.</strong>
-          </p>
-          <div className="login-security">
-            <ShieldCheck size={16} aria-hidden="true" /> Access is restricted to
-            authorised hospital staff.
-          </div>
+        {/* Both explicit actions share a row without shrinking their touch targets or changing auth behavior. */}
+        <div className="auth-actions">
+          <Button
+            type="submit"
+            busy={busy}
+            disabled={disabled}
+          >
+            {busy ? "Signing in…" : "Sign in"}
+            {!busy && <ArrowRight size={18} aria-hidden="true" />}
+          </Button>
+          {/* Always available for ambiguous login and post-login CSRF failures; never replays login. */}
+          <Button
+            variant="secondary"
+            onClick={() => {
+              // A read resolves the ambiguous result without resubmitting credentials or retaining stale copy.
+              setCheckedSession(true);
+              setMessage("");
+              auth.refresh();
+            }}
+            disabled={auth.mutationPending}
+            busy={checking}
+          >
+            {logoutUnresolved
+              ? "Check sign-out status"
+              : "Check current session"}
+          </Button>
         </div>
-        <p className="login-footer">HSAAS Visitor & Pass Management</p>
-      </main>
-    </div>
+      </form>
+      <p className="auth-help">
+        Use the account provided by your administrator. For account or password help, contact your administrator in person.
+      </p>
+      <p className="auth-note">HSAAS · Secure staff workspace</p>
+    </AuthScreen>
   );
 }

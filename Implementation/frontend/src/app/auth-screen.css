@@ -1,0 +1,213 @@
+/* A contrast-safe tint remains available when backdrop blur is unsupported. */
+.auth-screen {
+  --auth-ink: #20232a;
+  --auth-muted: #4c5159;
+  --auth-border: #85878a;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  min-height: 100svh;
+  padding: clamp(24px, 4vw, 64px);
+  background:
+    linear-gradient(0deg, rgb(45 4 10 / 88%), rgb(42 18 22 / 5%) 72%),
+    #4a292c url("/brand/hsaas-hospital.webp") center 42% / cover no-repeat;
+}
+
+.auth-brand {
+  display: grid;
+  align-self: end;
+  gap: 6px;
+  max-inline-size: 36rem;
+  color: #fff;
+  text-shadow: 0 1px 5px rgb(25 0 0 / 65%);
+}
+
+.auth-brand-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.auth-brand-title {
+  font-size: clamp(1.8rem, 3.5vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.auth-brand-access {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.auth-main {
+  width: min(100%, 620px);
+  justify-self: end;
+  min-width: 0;
+  color: var(--auth-ink);
+}
+
+.auth-card {
+  padding: clamp(20px, 4.2vw, 56px);
+  border: 1px solid rgb(255 255 255 / 92%);
+  border-radius: clamp(18px, 2.6vw, 28px);
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 16px 44px rgb(32 10 10 / 18%);
+}
+
+@supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
+  .auth-card {
+    background: rgb(255 255 255 / 82%);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+}
+
+.auth-logo {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+  margin: -12px auto 4px;
+}
+
+.auth-card .label-chip {
+  margin-bottom: 12px;
+  background: #f4e5e6;
+  color: #650000;
+}
+
+.auth-card h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.75rem, 3vw, 2.8rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.auth-intro,
+.auth-help,
+.auth-note {
+  color: var(--auth-muted);
+  overflow-wrap: anywhere;
+}
+
+.auth-card form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.auth-card .field {
+  gap: 6px;
+  margin: 0;
+}
+
+.auth-card .field label {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-weight: 650;
+}
+
+.auth-card .field input {
+  height: 48px;
+  border-color: var(--auth-border);
+  background: rgb(255 255 255 / 88%);
+  font-size: 1rem;
+}
+
+.auth-card .field input[aria-invalid="true"] {
+  border-color: var(--danger, #cc0000);
+}
+
+.auth-card .field-hint {
+  color: var(--auth-muted);
+}
+
+.auth-card .password-toggle {
+  top: calc(1.5rem + 8px);
+  color: var(--auth-muted);
+  border-radius: 6px;
+}
+
+.auth-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.auth-card .button {
+  min-height: 44px;
+  white-space: normal;
+}
+
+.auth-actions .button-secondary {
+  background: rgb(255 255 255 / 40%);
+  color: #650000;
+  border-color: #650000;
+}
+
+.auth-actions .button-secondary:hover:not(:disabled) {
+  background: #f4e5e6;
+}
+
+.auth-help {
+  margin-top: 16px;
+  font-size: 0.875rem;
+}
+
+.auth-identity {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.auth-exit {
+  display: flex;
+  width: fit-content;
+  margin: 8px auto 0;
+  color: #650000;
+}
+
+.auth-exit.button-primary {
+  color: white;
+}
+
+.auth-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(68 53 54 / 24%);
+  font-size: 0.875rem;
+}
+
+.auth-note svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 850px) {
+  .auth-screen {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 12px;
+    padding: clamp(12px, 4vw, 32px);
+  }
+
+  .auth-main {
+    justify-self: center;
+  }
+
+  /* The logo and heading in the card carry the same identity on limited screens. */
+  .auth-brand {
+    display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .auth-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
