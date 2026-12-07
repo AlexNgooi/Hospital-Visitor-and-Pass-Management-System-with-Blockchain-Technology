@@ -34,19 +34,20 @@ const errors: Record<string, string> = {
   MISSING_ON_CHAIN: 'The receipt was not found. It may still be pending, or Testnet may have reset. Check the saved deployment and digest; old events are not backfilled.',
 };
 
-/** Manual refresh and explicit commands avoid hidden signing, automatic write retries and misleading optimistic proof badges. */
+/** Background GETs follow asynchronous proof processing; signing, verification requests and retries stay explicit. */
 export function BlockchainProof({ eventId, users }: { eventId: string; users: { id: string; fullName: string; login: string }[] }) {
   const path = `/api/admin/blockchain-proofs/${eventId}`;
-  const data = useRemote(path, proofSchema), save = useSave(data.reload), proof = data.data;
+  const data = useRemote(path, proofSchema, 5000, true), save = useSave(data.reload), proof = data.data;
   const staff = (id: string) => users.find(user => user.id === id)?.fullName ?? `Staff ID ${id}`;
   const pass = proof?.passTransaction;
   const canRetry = proof?.retryAllowed;
   return <section className="admin-proof" aria-label="Testnet proof">
     <h3>Blockchain proof · Testnet</h3>
     <LoadNotice busy={data.busy} error={data.error} reload={data.reload} />
-    {save.message && <ToastNotice tone={save.tone}>{save.tone === 'success' ? 'Request recorded. Refresh after the worker processes it.' : save.message}</ToastNotice>}
+    {save.message && <ToastNotice tone={save.tone}>{save.tone === 'success' ? 'Request recorded. Status updates automatically as processing completes.' : save.message}</ToastNotice>}
     {proof && <>
-      <p role="status" aria-atomic="true">{states[proof.status]} · {states[proof.verificationStatus]}{data.error ? ' · Previous result is stale' : ''}</p>
+      <p role="status" aria-atomic="true">{states[proof.status]} · {states[proof.verificationStatus]}{data.stale ? ' · Previous result is stale' : ''}</p>
+      <p className="muted">Status updates automatically every 5 seconds while this page is visible. You can continue other work while proofs are processed.</p>
       {!proof.enabled && <p>Capture and worker commands are disabled. Existing proof records remain readable.</p>}
       {proof.status === 'LOCAL_ONLY' && <p>This event has no captured proof. Capture applies only to selected new events while enabled; historical events are not queued.</p>}
       {proof.error && <p role="alert">{errors[proof.error] ?? 'Inspect the persisted worker status and follow the Blockchain runbook.'}</p>}

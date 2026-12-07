@@ -79,15 +79,27 @@ async function main() {
   const pool = mysql.createPool(config.database), store = new Store(pool), chain = new Chain(config);
   let stopping = false;
   process.once('SIGINT', () => { stopping = true; }); process.once('SIGTERM', () => { stopping = true; });
+  // The native launcher uses IPC for graceful Windows shutdown and startup reporting, never for job payloads.
+  process.on('message', (message: unknown) => {
+    if (message && typeof message === 'object' && 'type' in message && message.type === 'worker-stop') stopping = true;
+  });
+  process.once('disconnect', () => { stopping = true; });
   try {
+    const connection = await pool.getConnection();
+    connection.release();
+    if (process.connected) process.send?.({ type: 'worker-ready' }, () => {});
     do {
+      if (stopping) break;
       const job = await store.claim(replayEvent);
       if (job) { await processJob(job, store, chain, Boolean(replayEvent)); console.log(`Proof ${job.event_id} processed; inspect persisted status.`); }
       else if (!args.includes('--watch')) console.log('No eligible proof: check lease, backoff or settled status.');
       if (!args.includes('--watch') || stopping) break;
       if (!job) await new Promise(resolve => setTimeout(resolve, 2000));
     } while (!stopping);
-  } finally { await pool.end(); }
+  } finally {
+    try { await pool.end(); }
+    finally { if (process.connected) process.disconnect?.(); }
+  }
 }
 // Never print raw errors: SDK/database failures can include credentials, signed payloads or endpoint diagnostics.
 main().catch(() => { console.error('Blockchain worker stopped. Check private configuration and persisted proof status.'); process.exitCode = 1; });

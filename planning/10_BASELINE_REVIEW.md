@@ -1,5 +1,17 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 Audit 自动上链与本机 worker 配对启动源码
+
+用户明确要求自动异步上链，并解决 worker 没有随应用启动。隔离分支 `codex/audit-worker-autosync`，worktree `C:/Users/alexy/.codex/worktrees/audit-worker-autosync/FYP Dev`，基于 main `5e16749`；未合并或推送 main。
+
+本机 start/resume 支持 `--blockchain-worker-config`，也可在既有 native JSON 一次设置可选 `blockchainWorkerConfig` 绝对路径。仅从显式选定的私密 env 原地读取允许字段；专用 native 库/端口/独立账号、public deployment 一致性预检，backend 仅接收公开 capture 坐标，worker 凭据仅进入其子进程。默认仍 disabled，capture-only 本机启动在应用启动前拒绝；initialize/restore 和控制/只读命令不加载保存的 worker 选择。没有复制或改写任何现有私密配置/密钥。
+
+应用启动后统一启动一个 owned --watch worker，独立报告 DB connection readiness，崩溃以 5/10/20/40/60 秒退避恢复，不阻断业务操作；统一停止时 IPC 请求完成当前任务，15 秒后必要时终止。既有 lease、durable signed evidence、UNKNOWN 对账及显式 replay 边界不变。Audit proof 详情每 5 秒自动 GET，隐藏标签暂停/恢复时刷新、关闭/切换时取消请求，保留过期/错误与权限清除；不会自动 Verify/Retry。业务仍在本地事务完成后返回，无需等待 Testnet。
+
+实际检查：frontend build/lint/typecheck:test PASS（测试类型编译，不执行测试）；worker check/build PASS；backend offline skip-tests package/classpath PASS（仅为本 worktree 准备启动产物）；三个启动模块 Node syntax、planning 导航和 git diff --check PASS。依赖使用既有离线 store/frozen lockfile，无锁文件或依赖变更。保留既有 Vite >500 kB chunk 与 RegistrationStore deprecated API 提示。
+
+应用/worker 启动停止及异常恢复、数据库/SQL、浏览器/业务/权限/并发、Testnet 实际上链和测试套件均 NOT_RUN，按用户约定自行启动/手测。未重启/切换当前运行版，未迁移、读写原 hsaas_db、签名/发送交易、发布合约、创建业务记录或启动其他模块。当前新版启动说明见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md#2026-12-07-automatic-blockchain-worker-source)；历史部署/验收记录不改写为本版本结果。
+
 ## 2026-12-07 撤下 WhatsApp、保存独立分支并发布 main
 
 用户明确取消 WhatsApp notification，要求完整实现推送 GitHub 新分支，main（本机及远端）移除该功能，保留至 Overview 顶栏固定并打开清理后的版本。完整旧集成与免费试用 demo 已保存并核对至 `codex/whatsapp-notification-archive`，远端 head `84c6c24f785919a019b7fff5d40ef34044f1c2b1`；包括 trial 实现 `8c57c98`、固定顶栏 `e368679` 和后来 main 的登记审计 INSERT 修复 `7a4f318`。私密配置/密钥/备份/产物未上传。

@@ -1,5 +1,7 @@
 # Native Sui worker
 
+2026-12-07 managed native lifecycle: after explicit native worker-file selection, the launcher owns --watch alongside the app and supervises exits independently. Worker IPC reports only database connection readiness and accepts graceful stop/disconnect; it drains the current durable job and closes its pool/channel. This does not report chain success or change capture scope, leases, signed evidence, UNKNOWN reconciliation or explicit replay. Standalone CLI remains supported; do not run it alongside the managed worker for the same wallet. No live startup/DB/chain acceptance was run for this source update.
+
 Input: V13 queue/evidence view and explicitly supplied private operator configuration; implementation contract is planning/SUI_TESTNET.md.
 Responsibility: one short MySQL lease, lock-free remote Testnet binding/receipt/digest reads, durable signed bytes before submission, fenced state updates and deliberate identical-transaction replay after reconciliation.
 Output: persisted status/error/checkpoint/verification only. No raw SDK/database error, secret, canonical snapshot or signing payload is logged. No visitor/account table SELECT grant is needed.

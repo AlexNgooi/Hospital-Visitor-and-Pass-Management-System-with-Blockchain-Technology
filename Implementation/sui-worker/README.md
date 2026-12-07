@@ -1,5 +1,7 @@
 # HSAAS native Testnet worker
 
+Native app startup can now manage this worker automatically using an explicit private env-file path (`--blockchain-worker-config` or native JSON `blockchainWorkerConfig`). See [current startup](../docs/runbooks/MANUAL_NATIVE.md#2026-12-07-automatic-blockchain-worker-source). Managed --watch starts/stops with the application and recovers worker exits without blocking business operations; do not also start a standalone worker for the same wallet. The instructions below retain standalone/operator recovery use.
+
 Build with Node 24+ / pnpm 11.19.0: `pnpm install --frozen-lockfile`, then `pnpm run check` and `pnpm run build`.
 Dependencies are pinned to `@mysten/sui` 3.0.1 and mysql2 3.24.6 in the lockfile; the official gRPC client is used, with no legacy JSON-RPC adapter.
 

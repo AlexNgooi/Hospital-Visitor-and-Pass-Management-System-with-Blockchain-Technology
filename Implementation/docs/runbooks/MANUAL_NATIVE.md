@@ -1,5 +1,36 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 automatic Blockchain worker source
+
+Implemented on `codex/audit-worker-autosync` in `C:/Users/alexy/.codex/worktrees/audit-worker-autosync/FYP Dev`. This section supersedes the separate-worker startup instructions below for this new source only. The running application has not been switched or restarted by this implementation.
+
+Normal start/resume can now start one owned Sui worker alongside the application. Select the existing absolute private env-file path using `--blockchain-worker-config`, or set `blockchainWorkerConfig` once in the existing runtime's ignored `infra/.env.native.json`. Example property value: `"C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env"`. Omission/null keeps Blockchain disabled unless public capture was explicitly requested; capture without a paired worker is rejected before applications start. No private file is copied, discovered or rewritten.
+
+The private file must select `BLOCKCHAIN_MODE=testnet`, the native schema/port, a separate worker account and the existing public deployment. This native opt-in sets `HSAAS_SUI_WORKER_ENABLED=true` in the worker process only, even if the private template retains false. Public coordinates are taken from that same file for backend capture; its credentials reach only the worker. An additional `--blockchain-config` must agree exactly. Unknown env keys, application/root DB credentials and another DB binding are refused. Existing key validation stays inside the worker.
+
+Prepare frontend/backend artifacts as described below. Also prepare the worker without running it:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/audit-worker-autosync/FYP Dev/Implementation/sui-worker'
+pnpm.cmd install --frozen-lockfile --ignore-scripts
+pnpm.cmd run build
+```
+
+For the existing migrated runtime, the following is a **user-run version switch**. Do not run it while another application or separately managed worker remains running. The implementation has not executed these commands; use the existing launcher's backup/stop controls before a deliberate switch.
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/audit-worker-autosync/FYP Dev'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+With `blockchainWorkerConfig` saved in native JSON, the same start/resume command can omit both Blockchain flags. Stop through the same launcher's `stop --runtime-root ...`, or Ctrl+C. Backend, web and worker are owned together; MySQL/data/keys remain untouched. Initialize/restore never load the saved worker selection and reject explicit integration flags. Do not start a second manual worker against the same wallet.
+
+The launcher reports worker connection separately from application READY, appends sanitized worker output to `tmp/manual-demo-native/blockchain-worker.log`, and retries worker exits after 5/10/20/40/60 seconds (capped at 60). A worker outage leaves business operations available and preserves the durable queue. Shutdown requests completion of the current job, forcing exit after 15 seconds if needed; saved submission evidence is reconciled on the next run using the existing worker protocol. It never enables automatic signed-transaction replay.
+
+Audit proof details refresh using GET every five seconds while visible, pause in hidden tabs, refresh on return, and abort on closing/changing the selected record. Failed reads retain a stale result; lost authorization clears it and stops polling. Verify/Retry remain explicit actions. Business commands still finish after their local transaction, without waiting for Testnet.
+
+Checks and remaining user-run acceptance are recorded in planning/10. No live worker/application/DB/Testnet/browser acceptance or runtime switch is implied by this source delivery.
+
 ## 2026-12-07 WhatsApp removal and sticky-header source
 
 The user discontinued WhatsApp notification, requested its complete implementation saved to a new GitHub branch, main cleaned locally/remotely, and the cleaned version opened. The archive is `codex/whatsapp-notification-archive` at `84c6c24`; current main cleanup is prepared in `C:/Users/alexy/.codex/worktrees/remove-whatsapp-from-main/FYP Dev`. It preserves the registration audit INSERT fix `7a4f318`, Overview charts and the sticky topbar. Messaging navigation, opt-in, enqueue/worker/provider/callback code and configuration entry points are removed; there is no sending mode to enable.

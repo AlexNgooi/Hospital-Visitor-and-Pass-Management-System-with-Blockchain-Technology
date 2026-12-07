@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { createChildEnvironment } from './child-environment.mjs';
 import { blockchainConfiguration } from './blockchain-configuration.mjs';
+import { nativeBlockchainWorker } from './native-blockchain-worker.mjs';
+import { ManagedBlockchainWorker } from './managed-blockchain-worker.mjs';
 
 /** Native MySQL launcher: manages its child applications, never the database service or schema lifecycle. */
 const implementation = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,6 +24,10 @@ if (runtimeOption >= 0) args.splice(runtimeOption, 2);
 const blockchainOption = args.indexOf('--blockchain-config');
 const blockchainArgument = blockchainOption < 0 ? undefined : args[blockchainOption + 1];
 if (blockchainOption >= 0) args.splice(blockchainOption, 2);
+// A private worker path may also be configured once in the existing native JSON file.
+const workerOption = args.indexOf('--blockchain-worker-config');
+const workerArgument = workerOption < 0 ? undefined : args[workerOption + 1];
+if (workerOption >= 0) args.splice(workerOption, 2);
 const noMigrateOption = args.indexOf('--no-migrate'), noMigrate = noMigrateOption >= 0;
 if (noMigrate) args.splice(noMigrateOption, 1);
 const runtimeRoot = runtimeArgument ? resolve(runtimeArgument) : implementation;
@@ -33,6 +39,7 @@ const backendPort = 18407, webPort = 15417, controlPort = 15418;
 const execute = promisify(execFile), children = [], logs = [];
 let environment, config, keys, control, stopping = false, interrupted = false, accepting = false, controlBusy = false;
 let blockchain = { mode: 'disabled', environment: {} };
+let workerConfiguration, managedWorker, workerLog;
 let lockHeld = false;
 let stage = 'configuration: copy infra/.env.native.example.json to infra/.env.native.json and set credentials';
 
@@ -48,6 +55,18 @@ async function configure() {
   if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535
       || config.user !== 'hsaas_manual_native' || typeof config.password !== 'string' || !config.password || config.password.startsWith('REPLACE_')
       || ![config.mysql, config.mysqldump].every(value => typeof value === 'string' && value.length)) throw new Error('Invalid configuration');
+  const normalStart = ['start', 'resume'].includes(args[0]) && !args.includes('--initialize') && !args.includes('--restore');
+  if (normalStart) {
+    const workerPath = workerArgument ?? config.blockchainWorkerConfig;
+    if (workerPath != null) {
+      stage = 'native worker configuration: use an absolute private file with the matching native database and Testnet deployment';
+      workerConfiguration = await nativeBlockchainWorker(workerPath, config, blockchain, blockchainOption >= 0);
+      blockchain = workerConfiguration.capture;
+    } else if (blockchain.mode === 'testnet') {
+      stage = 'paired Blockchain startup: set blockchainWorkerConfig in native JSON or pass --blockchain-worker-config';
+      throw new Error('Capture requires a managed worker');
+    }
+  }
 }
 function sqlArgs(dump = false) {
   // mysql accepts connect-timeout; mysqldump 8.0 rejects it before producing a backup.
@@ -67,6 +86,12 @@ async function preflight() {
     resolve(backend, 'target/manual-demo-classpath.txt'), resolve(frontend, 'node_modules/vite/bin/vite.js')]) await access(file);
   const classpath = (await readFile(resolve(backend, 'target/manual-demo-classpath.txt'), 'utf8')).trim();
   if (!classpath) throw new Error('Missing classpath');
+  if (workerConfiguration) {
+    stage = 'prepared Sui worker: install locked dependencies and run pnpm build in Implementation/sui-worker';
+    await access(resolve(implementation, 'sui-worker/dist/main.js'));
+    await access(resolve(implementation, 'sui-worker/node_modules/@mysten/sui/package.json'));
+    await access(resolve(implementation, 'sui-worker/node_modules/mysql2/package.json'));
+  }
   stage = 'native MySQL connection: provision the dedicated schema/account per MANUAL_NATIVE.md';
   await sql('SELECT 1'); await exec(config.mysqldump, ['--version']);
   stage = 'application port availability';
@@ -77,12 +102,17 @@ async function preflight() {
   return classpath;
 }
 /** Hidden, directly owned child handles avoid shell processes and unrelated process cleanup. */
-function launch(command, args, env, filename, cwd) {
+function launch(command, args, env, filename, cwd, worker = false) {
   if (interrupted) throw new Error('Interrupted');
-  const log = createWriteStream(resolve(output, filename), { flags: 'w', mode: 0o600 }); logs.push(log);
-  const child = spawn(command, args, { cwd, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  const log = worker && workerLog ? workerLog : createWriteStream(resolve(output, filename), { flags: worker ? 'a' : 'w', mode: 0o600 });
+  if (!worker || !workerLog) logs.push(log);
+  if (worker) workerLog = log;
+  const child = spawn(command, args, { cwd, env, windowsHide: true, stdio: worker ? ['ignore', 'pipe', 'pipe', 'ipc'] : ['ignore', 'pipe', 'pipe'] });
   child.once('error', () => { child.spawnFailed = true; });
-  child.stdout.pipe(log); child.stderr.pipe(log); children.push(child); return child;
+  child.stdout.pipe(log, { end: !worker }); child.stderr.pipe(log, { end: !worker });
+  // The supervisor owns worker recovery; application children retain their existing fail-together policy.
+  if (!worker) children.push(child);
+  return child;
 }
 async function ready(url, child) {
   const deadline = Date.now() + 120000;
@@ -139,14 +169,15 @@ async function restoreBundle(requested) {
 async function cleanup() {
   if (stopping) return; stopping = true; control?.close();
   let failed = false;
+  try { await managedWorker?.stop(); } catch { failed = true; }
   for (const child of children) if (!child.spawnFailed && child.exitCode === null && child.signalCode === null) {
     child.kill();
     await Promise.race([new Promise(accept => child.once('exit', accept)), new Promise(accept => setTimeout(accept, 5000))]);
     if (child.exitCode === null && child.signalCode === null) failed = true;
   }
   for (const log of logs) log.end();
-  if (accepting) await rm(statePath, { force: true });
   if (failed) throw new Error('An owned application process is still running');
+  if (accepting) await rm(statePath, { force: true });
   if (lockHeld) { await rm(lockPath); lockHeld = false; }
   console.log('Application stopped. Native database, private keys and backups retained.');
 }
@@ -232,11 +263,19 @@ async function start(initialize, restorePath) {
   console.log('Native MySQL data persists. Use stop before closing this terminal; start/resume preserves existing data.');
   // A crashed service unwinds its sibling rather than leaving the launcher apparently healthy.
   for (const child of children) child.once('exit', () => { if (!stopping) void cleanup().then(() => process.exit(1), () => process.exit(1)); });
+  if (workerConfiguration) {
+    managedWorker = new ManagedBlockchainWorker(() => launch(process.execPath, ['dist/main.js', '--watch'],
+      { ...environment, ...workerConfiguration.environment }, 'blockchain-worker.log', resolve(implementation, 'sui-worker'), true),
+    message => console.log(message));
+    console.log('Starting managed Blockchain worker; proof synchronization is asynchronous.');
+    managedWorker.start();
+  }
 }
 
 try {
   // Reject malformed switches before reading private control or creating any runtime resources.
   if (blockchainOption >= 0 && (!blockchainArgument || blockchainArgument.startsWith('--') || !['start', 'resume'].includes(args[0]) || args.includes('--restore') || args.includes('--initialize'))
+      || workerOption >= 0 && (!workerArgument || workerArgument.startsWith('--') || !['start', 'resume'].includes(args[0]) || args.includes('--restore') || args.includes('--initialize'))
       || runtimeOption >= 0 && (!runtimeArgument || runtimeArgument.startsWith('--'))
       || noMigrate && !['start', 'resume', 'check'].includes(args[0])
       || noMigrate && args.some(value => ['--initialize', '--restore'].includes(value))) throw new Error('Invalid launch options');

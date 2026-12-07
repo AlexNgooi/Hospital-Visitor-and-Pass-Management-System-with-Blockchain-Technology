@@ -1,5 +1,7 @@
 # Native infrastructure contract
 
+2026-12-07: native JSON has optional blockchainWorkerConfig (default null). An explicit absolute private worker env-file selection enables paired capture/managed worker startup and supplies only public coordinates to the backend; worker credentials stay in its own child environment. Current startup is MANUAL_NATIVE's automatic Blockchain section. Existing private files are not edited/read/copied during implementation; no runtime integration action occurs in checks.
+
 2026-12-07: main no longer ships a WhatsApp example/config loader or accepts its credentials. Private operator files are retained outside source and are not read or copied by the removal. The complete messaging setup is saved in the archive branch; native DB and public Sui templates remain.
 
 Input: current local-only runtime decision and MANUAL_NATIVE.md.

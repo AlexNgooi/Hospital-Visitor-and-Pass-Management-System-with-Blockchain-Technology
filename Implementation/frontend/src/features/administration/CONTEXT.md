@@ -1,5 +1,7 @@
 # M06 frontend administration
 
+2026-12-07 asynchronous proof feedback: selected event proof details poll authenticated GET every five seconds while visible, resume on visibility, and abort on selection/close. Background reads do not flash loading or disable commands; failures retain the stale previous result, and authorization loss clears protected data/stops polling. No automatic Verify/Retry or transaction submission is added. Manual Refresh remains available. Business commands do not wait for chain finality. Browser/business acceptance remains user-run / NOT_RUN.
+
 ## 2026-12-06 Overview charts (supersedes the earlier compact/60–40 chart layout)
 
 Four cards always form one full-width column in this order: Daily registrations (line), Pass issues & actual returns (two lines), Registrations by visitor type (donut), Pass inventory · All destinations (donut). Overview uses document scrolling, not a fixed viewport or internal chart scroller. Trend coordinates adapt to available width while retaining readable labels. Donuts share vector geometry with their export representation and expose semantic HTML tables with count/share rows for all four categories/statuses, including zeros. Empty totals show a neutral ring and no percentage or colored swatches; one positive category is a solid 100% ring. Multiple shares have bounded visible gaps; tiny shares are not rounded to zero/100%.
