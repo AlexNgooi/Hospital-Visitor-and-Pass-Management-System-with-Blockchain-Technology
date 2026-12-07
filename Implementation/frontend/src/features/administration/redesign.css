@@ -113,6 +113,7 @@
 /* Keep navigation visible during document scrolling, below the existing modal/drawer overlay layers. */
 .workspace-admin-overview .topbar { position: sticky; top: 0; z-index: 10; }
 .admin-overview { gap: 20px; }
+.admin-overview-summary { display: grid; align-content: start; gap: 20px; min-width: 0; }
 .admin-overview .admin-heading { align-items: center; gap: 12px; }
 .admin-overview .admin-heading p { margin: 4px 0 0; }
 .admin-overview .admin-details-button { flex-shrink: 0; white-space: nowrap; }
@@ -171,9 +172,10 @@
 .admin-overview-metric dd { margin: 0; font-size: clamp(21px, 2.4vw, 30px); line-height: 1.2; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .admin-overview-metric dd.admin-overview-metric-empty { color: var(--muted); font-size: 14px; }
 
-/* Overview has one equal-width card per row and uses natural page scrolling at every viewport size. */
+/* Overview has one chart per section, with the legend and its chart in the same card. */
 .admin-chart-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.admin-overview .admin-chart-grid > .admin-card { display: flex; flex-direction: column; gap: 12px; padding: clamp(12px, 2vw, 24px); }
+.admin-overview-chart-page { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.admin-overview .admin-overview-chart-page > .admin-card { display: flex; flex-direction: column; gap: 12px; padding: clamp(12px, 2vw, 24px); min-width: 0; }
 .admin-chart-heading { display: flex; align-items: flex-start; gap: 12px; }
 .admin-chart-heading > svg { flex: none; color: var(--primary); margin-top: 2px; }
 .admin-overview .admin-chart-grid h2 { margin: 0; }
@@ -202,7 +204,7 @@
 .admin-report-details-page .admin-report-data > h2:first-child { margin-top: 0; }
 .admin-report-details-page .admin-notice p { margin: 6px 0 0; }
 
-/* List-oriented admin tasks retain their viewport frame; Overview deliberately grows with its four charts. */
+/* List-oriented admin tasks retain their viewport frame; Overview uses the document scroller. */
 @media (min-width: 800px) and (min-height: 620px) {
   .workspace-admin-tasks { height: 100dvh; min-height: 0; }
   .workspace-admin-tasks .workspace-body { height: 100%; min-height: 0; }
@@ -210,6 +212,40 @@
   :is(.workspace-admin-overview, .workspace-admin-tasks) .workspace-footer { flex: 0 0 26px; padding: 3px 16px; line-height: 19px; }
   :is(.workspace-admin-overview, .workspace-admin-tasks) .workspace-main { min-height: 0; display: flex; flex-direction: column; padding: 10px 14px; }
   .workspace-admin-overview .workspace-main { padding: 20px clamp(20px, 2.5vw, 40px); }
+}
+
+/* Snap native document scrolling on wide screens. Keep oversized sections readable at high zoom. */
+@media (min-width: 850px) and (min-height: 600px) {
+  html:has(.workspace-admin-overview .admin-overview-chart-page) {
+    --admin-overview-page-height: calc(100dvh - var(--admin-overview-topbar-height, 56px));
+    --admin-overview-footer-height: 26px;
+    scroll-padding-block-start: var(--admin-overview-topbar-height, 56px);
+    scroll-snap-type: y mandatory;
+  }
+
+  .workspace-admin-overview:has(.admin-overview-chart-page) .workspace-main { padding-block: 0; }
+  .workspace-admin-overview .admin-overview:has(.admin-overview-chart-page),
+  .workspace-admin-overview .admin-chart-grid { gap: 0; }
+
+  .workspace-admin-overview .admin-overview:has(.admin-overview-chart-page) .admin-overview-page {
+    min-block-size: var(--admin-overview-page-height);
+    padding-block: clamp(12px, 2.6dvh, 24px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .workspace-admin-overview .admin-overview-chart-page { align-content: center; }
+
+  /* Include the shell footer in the last screen instead of reserving a sixth snap point. */
+  .workspace-admin-overview .admin-overview:has(.admin-overview-chart-page) .admin-overview-chart-page:last-child {
+    min-block-size: calc(var(--admin-overview-page-height) - var(--admin-overview-footer-height));
+  }
+
+  .workspace-admin-overview:has(.admin-overview-chart-page) .workspace-footer {
+    flex: 0 0 var(--admin-overview-footer-height);
+    padding-block: 3px;
+    line-height: 19px;
+  }
 }
 
 /* Only a donut's illustration and value table reflow from columns to rows; chart cards never share a row. */

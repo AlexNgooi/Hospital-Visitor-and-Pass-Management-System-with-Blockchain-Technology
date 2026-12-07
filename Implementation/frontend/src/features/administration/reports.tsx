@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeftRight, ArrowUpRight, CalendarDays, CircleAlert, CircleCheck,
   ClipboardList, CreditCard, ImageDown, Info, Layers3, Minus, RefreshCw,
@@ -43,17 +43,32 @@ export function ReportsPage() {
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState(() => { const today = todayMyt(); return reportQuery(params) ?? new URLSearchParams({ from: `${today.slice(0, 7)}-01`, to: today }).toString(); });
   const [filterOpen, setFilterOpen] = useState(false);
+  const overview = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const topbar = overview.current?.closest(".workspace-admin-overview")?.querySelector<HTMLElement>(".topbar");
+    if (!topbar) return;
+    // Measure the sticky header so each snap point begins below it, even when its content wraps.
+    const rootStyle = document.documentElement.style;
+    const measure = () => rootStyle.setProperty("--admin-overview-topbar-height", `${Math.ceil(topbar.getBoundingClientRect().height)}px`);
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(topbar);
+    return () => { observer?.disconnect(); rootStyle.removeProperty("--admin-overview-topbar-height"); };
+  }, []);
   const categories = useRemote("/api/admin/categories", referencesSchema), destinations = useRemote("/api/admin/destinations", referencesSchema);
   const applied = new URLSearchParams(query), category = applied.get("categoryId"), destination = applied.get("destinationId");
   const visitorType = category ? categories.data?.find(item => item.id === category)?.name ?? `Visitor type ID ${category}` : "All visitor types";
   const destinationName = destination ? destinations.data?.find(item => item.id === destination)?.name ?? `Destination ID ${destination}` : "All destinations";
   const referencesReady = Boolean(categories.data && destinations.data && !categories.busy && !destinations.busy && !categories.error && !destinations.error);
-  return <div className="admin-page admin-overview">
+  return <div ref={overview} className="admin-page admin-overview">
     <Dialog.Root open={filterOpen} onOpenChange={setFilterOpen}>
-      <header className="admin-heading"><div><h1>Overview</h1><p>Visitor activity and pass performance.</p></div><div className="admin-actions admin-overview-heading-actions">
-        <Dialog.Trigger asChild><Button variant="secondary"><SlidersHorizontal size={17} aria-hidden="true" />Filter</Button></Dialog.Trigger>
-        <Link className="button button-secondary admin-details-button" to={`/admin/report-details?${query}`} target="_blank" rel="noopener noreferrer" aria-label="View report details (opens in a new tab)">View details<ArrowUpRight size={17} aria-hidden="true" /></Link>
-      </div></header>
+      <ReportResults key={query} query={query} visitorType={visitorType} destination={destinationName} referencesReady={referencesReady}>
+        <header className="admin-heading"><div><h1 id="admin-overview-title">Overview</h1><p>Visitor activity and pass performance.</p></div><div className="admin-actions admin-overview-heading-actions">
+          <Dialog.Trigger asChild><Button variant="secondary"><SlidersHorizontal size={17} aria-hidden="true" />Filter</Button></Dialog.Trigger>
+          <Link className="button button-secondary admin-details-button" to={`/admin/report-details?${query}`} target="_blank" rel="noopener noreferrer" aria-label="View report details (opens in a new tab)">View details<ArrowUpRight size={17} aria-hidden="true" /></Link>
+        </div></header>
+        <LoadNotice busy={categories.busy || destinations.busy} error={categories.error || destinations.error} reload={() => { categories.reload(); destinations.reload(); }} />
+      </ReportResults>
       <Dialog.Portal><Dialog.Overlay className="dialog-overlay" /><Dialog.Content className="dialog-content admin-dialog admin-filter-dialog" onInteractOutside={preserveToastInteraction} onOpenAutoFocus={event => { const input = document.getElementById("overview-filter-period"); if (input) { event.preventDefault(); input.focus(); } }}>
         <div className="admin-dialog-heading"><Dialog.Title>Overview filters</Dialog.Title><Dialog.Close asChild><Button variant="ghost" aria-label="Close filters"><X size={20} aria-hidden="true" /></Button></Dialog.Close></div>
         <Dialog.Description>Choose a time period, visitor type and destination. Apply to update the overview.</Dialog.Description>
@@ -61,8 +76,6 @@ export function ReportsPage() {
         <ReportFilterForm key={query} query={query} categories={categories.data ?? []} destinations={destinations.data ?? []} disabled={!referencesReady} onApply={next => { setQuery(next); setParams(new URLSearchParams(next), { replace: true }); setFilterOpen(false); }} />
       </Dialog.Content></Dialog.Portal>
     </Dialog.Root>
-    <LoadNotice busy={categories.busy || destinations.busy} error={categories.error || destinations.error} reload={() => { categories.reload(); destinations.reload(); }} />
-    <ReportResults key={query} query={query} visitorType={visitorType} destination={destinationName} referencesReady={referencesReady} />
   </div>;
 }
 
@@ -101,7 +114,13 @@ function ReportFilterForm({ query, categories, destinations, disabled, onApply }
 }
 
 /** Failed polling retains a labelled snapshot; exports require fresh authorized data and never retry themselves. */
-function ReportResults({ query, visitorType, destination, referencesReady }: { query: string; visitorType: string; destination: string; referencesReady: boolean }) {
+function ReportResults({ query, visitorType, destination, referencesReady, children }: {
+  query: string;
+  visitorType: string;
+  destination: string;
+  referencesReady: boolean;
+  children: ReactNode;
+}) {
   const remote = useRemote(`/api/admin/reports?${query}`, reportSchema, 5000);
   const [exporting, setExporting] = useState(false), [message, setMessage] = useState(""), [tone, setTone] = useState<"success" | "error">("success");
   const lock = useRef(false), alive = useRef(true), charts = useRef<HTMLDivElement>(null);
@@ -128,44 +147,52 @@ function ReportResults({ query, visitorType, destination, referencesReady }: { q
     } catch (error) { if (alive.current) { setTone("error"); setMessage(error instanceof ClientError && error.code === "EXPORT_TOO_LARGE" ? "The complete export exceeds 10,000 rows or the response size limit. Narrow the range; no partial CSV was produced." : `${safeError(error)} An uncertain download may still have an export audit. No automatic retry was sent.`); } }
     finally { lock.current = false; if (alive.current) setExporting(false); }
   }
-  return <><LoadNotice busy={remote.busy && !remote.data} error={remote.error} reload={remote.reload} />
+  return <>
+    <section className="admin-overview-summary admin-overview-page" aria-labelledby="admin-overview-title">
+      {children}
+      <LoadNotice busy={remote.busy && !remote.data} error={remote.error} reload={remote.reload} />
+      {remote.data && <>
+        <div className="admin-report-toolbar">
+          <div className="admin-report-context">
+            <ul className="admin-report-scope" aria-label="Applied report filters">
+              <li><CalendarDays size={15} aria-hidden="true" />{remote.data.from} — {remote.data.to} · MYT</li>
+              <li>{visitorType}</li>
+              <li>{destination}</li>
+            </ul>
+            <p role="status" className={remote.stale ? "admin-report-updated is-stale" : "admin-report-updated"}>
+              {remote.stale ? "Stale · last successful data" : "Updated"} {formatMyt(remote.data.serverUpdatedAt)} MYT
+            </p>
+          </div>
+          <div className="admin-actions">
+            <Button variant="secondary" disabled={remote.busy || exporting} onClick={remote.reload}><RefreshCw size={17} aria-hidden="true" />Refresh</Button>
+            <CsvExport query={query} disabled={remote.stale || exporting || !referencesReady} />
+            <Button variant="secondary" disabled={remote.stale || exporting || !referencesReady} busy={exporting} onClick={() => { void download(true); }}><ImageDown size={17} aria-hidden="true" />Export PNG</Button>
+          </div>
+        </div>
+        {message && <ToastNotice tone={tone}>{message}</ToastNotice>}
+        <div className="admin-overview-metric-groups">
+          <section aria-labelledby="admin-overview-period">
+            <h2 id="admin-overview-period">Selected period</h2>
+            <dl className="admin-metrics">{periodMetrics.map(({ key, label, icon }) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} icon={icon} />)}</dl>
+          </section>
+          <section aria-labelledby="admin-overview-snapshot">
+            <h2 id="admin-overview-snapshot">Current snapshot</h2>
+            <dl className="admin-metrics admin-current-metrics">{currentMetrics.map(({ key, label, icon }) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} icon={icon} />)}</dl>
+          </section>
+        </div>
+      </>}
+    </section>
     {remote.data && <>
-      <div className="admin-report-toolbar">
-        <div className="admin-report-context">
-          <ul className="admin-report-scope" aria-label="Applied report filters">
-            <li><CalendarDays size={15} aria-hidden="true" />{remote.data.from} — {remote.data.to} · MYT</li>
-            <li>{visitorType}</li>
-            <li>{destination}</li>
-          </ul>
-          <p role="status" className={remote.stale ? "admin-report-updated is-stale" : "admin-report-updated"}>
-            {remote.stale ? "Stale · last successful data" : "Updated"} {formatMyt(remote.data.serverUpdatedAt)} MYT
-          </p>
-        </div>
-        <div className="admin-actions">
-          <Button variant="secondary" disabled={remote.busy || exporting} onClick={remote.reload}><RefreshCw size={17} aria-hidden="true" />Refresh</Button>
-          <CsvExport query={query} disabled={remote.stale || exporting || !referencesReady} />
-          <Button variant="secondary" disabled={remote.stale || exporting || !referencesReady} busy={exporting} onClick={() => { void download(true); }}><ImageDown size={17} aria-hidden="true" />Export PNG</Button>
-        </div>
-      </div>
-      {message && <ToastNotice tone={tone}>{message}</ToastNotice>}
-      <div className="admin-overview-metric-groups">
-        <section aria-labelledby="admin-overview-period">
-          <h2 id="admin-overview-period">Selected period</h2>
-          <dl className="admin-metrics">{periodMetrics.map(({ key, label, icon }) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} icon={icon} />)}</dl>
-        </section>
-        <section aria-labelledby="admin-overview-snapshot">
-          <h2 id="admin-overview-snapshot">Current snapshot</h2>
-          <dl className="admin-metrics admin-current-metrics">{currentMetrics.map(({ key, label, icon }) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} icon={icon} />)}</dl>
-        </section>
-      </div>
-      {/* Keep every chart in one document-flow column; only donut content may sit side by side. */}
+      {/* Each chart owns one page section; the export still reads the same four SVGs in order. */}
       <div ref={charts} className="admin-chart-grid" role="region" aria-label="Overview charts">
-        <section className="admin-card"><ChartHeading icon={TrendingUp} title="Daily registrations" subtitle="Registrations by day · Selected period" /><TrendChart report={remote.data} /></section>
-        <section className="admin-card"><ChartHeading icon={ArrowLeftRight} title="Pass issues & actual returns" subtitle="Operation counts · Selected period" /><TrendChart report={remote.data} movement /></section>
-        <section className="admin-card"><ChartHeading icon={Users} title="Registrations by visitor type" subtitle="Selected period" /><CategoryChart report={remote.data} /></section>
-        <section className="admin-card"><ChartHeading icon={Layers3} title="Pass inventory · All destinations" subtitle="Current snapshot · Visitor type filter only" /><InventoryChart report={remote.data} /></section>
+        <ChartPage id="overview-daily-registrations" icon={TrendingUp} title="Daily registrations" subtitle="Registrations by day · Selected period"><TrendChart report={remote.data} /></ChartPage>
+        <ChartPage id="overview-pass-movement" icon={ArrowLeftRight} title="Pass issues & actual returns" subtitle="Operation counts · Selected period"><TrendChart report={remote.data} movement /></ChartPage>
+        <ChartPage id="overview-visitor-types" icon={Users} title="Registrations by visitor type" subtitle="Selected period"><CategoryChart report={remote.data} /></ChartPage>
+        <ChartPage id="overview-pass-inventory" icon={Layers3} title="Pass inventory · All destinations" subtitle="Current snapshot · Visitor type filter only"
+          note={<p className="admin-report-note"><Info size={17} aria-hidden="true" /><span>{remote.data.origin} · Registrations ≠ passes. Overdue / no deadline are included in unreturned. Current counts ignore dates; inventory ignores destination. Issue / return = staff handover / receipt; lost ≠ returned.</span></p>}>
+          <InventoryChart report={remote.data} />
+        </ChartPage>
       </div>
-      <p className="admin-report-note"><Info size={17} aria-hidden="true" /><span>{remote.data.origin} · Registrations ≠ passes. Overdue / no deadline are included in unreturned. Current counts ignore dates; inventory ignores destination. Issue / return = staff handover / receipt; lost ≠ returned.</span></p>
     </>}
   </>;
 }
@@ -177,9 +204,22 @@ function MetricCard({ report, metricKey, label, icon: Icon }: { report: Report; 
   </div>;
 }
 
-function ChartHeading({ icon: Icon, title, subtitle }: { icon: LucideIcon; title: string; subtitle: string }) {
-  return <header className="admin-chart-heading">
-    <Icon size={22} aria-hidden="true" />
-    <div><h2>{title}</h2><p>{subtitle}</p></div>
-  </header>;
+function ChartPage({ id, icon: Icon, title, subtitle, children, note }: {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+  note?: ReactNode;
+}) {
+  return <section className="admin-overview-page admin-overview-chart-page" aria-labelledby={id}>
+    <div className="admin-card">
+      <header className="admin-chart-heading">
+        <Icon size={22} aria-hidden="true" />
+        <div><h2 id={id}>{title}</h2><p>{subtitle}</p></div>
+      </header>
+      {children}
+    </div>
+    {note}
+  </section>;
 }
