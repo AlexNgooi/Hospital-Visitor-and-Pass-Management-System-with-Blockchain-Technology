@@ -1,7 +1,8 @@
 import type { Report } from "./contracts";
 
 export const categoryLabels: Record<string, string> = { PENJAGA: "Penjaga", EXECUTIVE: "Executive", VENDOR: "Vendor", CONTRACTOR: "Contractor" };
-export const colors = ["#087F82", "#557CA6", "#CA0026", "#B46B0A"];
+// Explicit colors keep charts consistent in the document and in standalone SVG captures.
+export const colors = ["#990000", "#565b63", "#a7757b", "#c4c7cb"];
 export function metric(report: Report, key: string) { return report.metrics.find(item => item.metric === key)?.amount; }
 
 /** An empty population has no percentage; tiny positive shares must not round to zero or 100%. */

@@ -2,6 +2,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Report } from "./contracts";
 import { colors, categoryLabels, metric, series, shareLabel } from "./chart-data";
 
+// Stroke attributes survive SVG export, including the dash pattern that distinguishes actual returns.
+const issuedColor = "#990000";
+const returnedColor = "#59616b";
+const returnedDash = "7 4";
+const gridColor = "#E7E9E7";
+
 /** Adapt plot coordinates, rather than shrinking text, as the full-width card reflows. */
 export function TrendChart({ report, movement = false }: { report: Report; movement?: boolean }) {
   const title = useId(), container = useRef<HTMLDivElement>(null);
@@ -24,15 +30,15 @@ export function TrendChart({ report, movement = false }: { report: Report; movem
   const tickIndices = new Set(Array.from({ length: Math.min(first.length, tickCount) }, (_, index) => Math.round(index * (first.length - 1) / Math.max(1, Math.min(first.length, tickCount) - 1))));
   return <div ref={container} className="admin-trend-chart"><svg data-report-chart="true" xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${width} 280`} role="img" aria-labelledby={title} fontFamily="Arial, sans-serif" fontSize="14" fill="#606773">
     <title id={title}>{movement ? "Passes issued and actually returned" : "Daily registrations"}, {report.from} to {report.to}, MYT. Exact daily values are available through View details.</title>
-    {[0, .5, 1].map(step => <g key={step}><line x1={left} x2={right} y1={y(ceiling * step)} y2={y(ceiling * step)} stroke="#E5E7EB" /><text x={left - 10} y={y(ceiling * step) + 5} textAnchor="end">{ceiling * step}</text></g>)}
+    {[0, .5, 1].map(step => <g key={step}><line x1={left} x2={right} y1={y(ceiling * step)} y2={y(ceiling * step)} stroke={gridColor} /><text x={left - 10} y={y(ceiling * step) + 5} textAnchor="end">{ceiling * step}</text></g>)}
     <text x={left} y="20">{movement ? "Pass count" : "Registration count"}</text>
-    <polyline points={points(first)} fill="none" stroke="#CA0026" strokeWidth="2" strokeLinejoin="round" />
-    {movement && <polyline points={points(second)} fill="none" stroke="#087F82" strokeWidth="2" strokeDasharray="7 4" />}
-    {first.length <= 31 && first.map((item, index) => <circle key={item.label} cx={x(index)} cy={y(item.amount)} r="3" fill="white" stroke="#CA0026"><title>{item.label}: {item.amount}</title></circle>)}
-    {movement && second.length <= 31 && second.map((item, index) => <circle key={item.label} cx={x(index)} cy={y(item.amount)} r="2" fill="#087F82"><title>{item.label}: {item.amount} actually returned</title></circle>)}
+    <polyline points={points(first)} fill="none" stroke={issuedColor} strokeWidth="2" strokeLinejoin="round" />
+    {movement && <polyline points={points(second)} fill="none" stroke={returnedColor} strokeWidth="2" strokeDasharray={returnedDash} />}
+    {first.length <= 31 && first.map((item, index) => <circle key={item.label} cx={x(index)} cy={y(item.amount)} r="3" fill="white" stroke={issuedColor}><title>{item.label}: {item.amount}</title></circle>)}
+    {movement && second.length <= 31 && second.map((item, index) => <rect key={item.label} x={x(index) - 2} y={y(item.amount) - 2} width="4" height="4" fill="white" stroke={returnedColor}><title>{item.label}: {item.amount} actually returned</title></rect>)}
     {first.map((item, index) => tickIndices.has(index) && <text key={item.label} x={x(index)} y="216" textAnchor="middle">{item.label.slice(5)}</text>)}
-    <line x1={left} x2={left + 26} y1="242" y2="242" stroke="#CA0026" strokeWidth="2" /><text x={left + 34} y="247" fill="#CA0026">{movement ? "Issued" : "Registrations"}</text>
-    {movement && <><line x1={width < 420 ? left : left + 140} x2={width < 420 ? left + 26 : left + 166} y1={width < 420 ? 268 : 242} y2={width < 420 ? 268 : 242} stroke="#087F82" strokeWidth="2" strokeDasharray="7 4" /><text x={width < 420 ? left + 34 : left + 174} y={width < 420 ? 273 : 247} fill="#087F82">Actually returned</text></>}
+    <line x1={left} x2={left + 26} y1="242" y2="242" stroke={issuedColor} strokeWidth="2" /><text x={left + 34} y="247" fill={issuedColor}>{movement ? "Issued" : "Registrations"}</text>
+    {movement && <><line x1={width < 420 ? left : left + 140} x2={width < 420 ? left + 26 : left + 166} y1={width < 420 ? 268 : 242} y2={width < 420 ? 268 : 242} stroke={returnedColor} strokeWidth="2" strokeDasharray={returnedDash} /><text x={width < 420 ? left + 34 : left + 174} y={width < 420 ? 273 : 247} fill={returnedColor}>Actually returned</text></>}
   </svg></div>;
 }
 
