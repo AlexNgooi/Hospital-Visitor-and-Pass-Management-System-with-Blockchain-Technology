@@ -1,10 +1,12 @@
 # Temporary password and personal password setup
 
-Current implementation: `codex/temporary-password-setup`. This supersedes administrator-entered create/edit passwords and the historical email-onboarding flow. Runtime location/readiness belong to MANUAL_NATIVE.md; current checks belong to planning/10_BASELINE_REVIEW.md.
+Current implementation: `codex/temporary-password-24h`. This supersedes administrator-entered create/edit passwords and the historical email-onboarding flow. Runtime location/readiness belong to MANUAL_NATIVE.md; current checks belong to planning/10_BASELINE_REVIEW.md.
+
+New temporary passwords issued after this update expire 24 hours after issuance. Existing issued passwords retain their stored expiry; complete setup or an explicit reset still invalidates them immediately. No existing credential rows are rewritten.
 
 ## Account workflow
 
-- Create account collects full name, canonical username and ADMIN/COUNTER_STAFF role. The server generates a 24-character, 144-bit random temporary password, persists its adaptive hash and sets a 30-minute expiry. Both roles must set a personal password before business access. Existing ready accounts keep their current passwords.
+- Create account collects full name, canonical username and ADMIN/COUNTER_STAFF role. The server generates a 24-character, 144-bit random temporary password, persists its adaptive hash and sets a 24-hour expiry. Both roles must set a personal password before business access. Existing ready accounts keep their current passwords.
 - The no-store creation result displays the temporary password only while that result is mounted. Copy details deliberately writes it to the clipboard; a selectable field provides a manual fallback. Closing clears the result. The directory never contains passwords or hashes, and there is no reveal/retrieval endpoint.
 - The account list exposes Edit only. Inside Edit, Password & security offers Reset password. Save or discard pending profile changes first. Reset replaces the modal content with identity confirmation and a masked administrator-password field. Back returns without resetting. Confirm reset reauthenticates the acting ADMIN, checks the account version, rotates the temporary credential, increments version/security epoch and records PASSWORD_RESET without credentials. All previous sessions become unusable. A new temporary password is shown once for verified in-person handover.
 - Admins cannot reset their own account through this command. Another ready administrator must reset it. Inactive accounts stay inactive after reset. The last ready admin is protected; pending admins do not count as ready.
@@ -36,7 +38,7 @@ This is a local maintenance path, not a public forgot-password page. The operato
 node Implementation/scripts/recover-native-admin.mjs --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
 ```
 
-3. Enter the sole administrator's username and the exact `RESET <canonical-username>` confirmation. A new temporary password is displayed once in that console. Do not redirect this console to a log. Reuse the normal --no-migrate startup command and original configured worker from MANUAL_NATIVE; then complete password setup within 30 minutes.
+3. Enter the sole administrator's username and the exact `RESET <canonical-username>` confirmation. A new temporary password is displayed once in that console. Do not redirect this console to a log. Reuse the normal --no-migrate startup command and original configured worker from MANUAL_NATIVE; then complete password setup within 24 hours.
 
 The helper reads the existing dedicated native config/keys in place, passes credentials only in a cleaned child environment, and starts Java with non-web mode/Flyway disabled. It can only target the fixed loopback `hsaas_manual_native` schema/account. The SQL reset is audited with a null maintenance actor. The helper was syntax-checked, not executed. The interactive initial-admin bootstrap also generates setup-only credentials; existing synthetic seed accounts remain ready for compatibility.
 

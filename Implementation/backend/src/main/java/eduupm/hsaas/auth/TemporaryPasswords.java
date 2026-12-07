@@ -18,7 +18,8 @@ public class TemporaryPasswords {
         byte[] bytes=new byte[18]; random.nextBytes(bytes);
         String secret=Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         java.util.Arrays.fill(bytes,(byte)0);
-        return new Issued(secret,passwords.encode(secret),clock.instant().plusSeconds(1800));
+        // New issuance uses a rolling 24-hour deadline, independent of calendar-day boundaries.
+        return new Issued(secret,passwords.encode(secret),clock.instant().plus(java.time.Duration.ofDays(1)));
     }
     /** Accidental formatting must never expose a generated secret or hash. */
     public record Issued(String secret,String hash,Instant expiresAt) {

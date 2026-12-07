@@ -112,7 +112,7 @@ function HandoverDetails({ handover, onClose }: { handover: Handover; onClose: (
   const expired = Date.parse(handover.expiresAt) <= now;
   return <div className="account-handover">
     <div className="account-summary"><strong>{login}</strong><span>Personal password setup required</span></div>
-    <div className="temporary-password"><label htmlFor="handover-password">Temporary password</label><input id="handover-password" readOnly value={secret} autoComplete="off" spellCheck={false} onFocus={event => event.target.select()} /><p>Expires: {formatMyt(handover.expiresAt)} · 30-minute validity</p></div>
+    <div className="temporary-password"><label htmlFor="handover-password">Temporary password</label><input id="handover-password" readOnly value={secret} autoComplete="off" spellCheck={false} onFocus={event => event.target.select()} /><p>Expires: {formatMyt(handover.expiresAt)} · 24-hour validity</p></div>
     <p className="account-security-notice">Shown only on this screen. Once closed, the temporary password cannot be viewed again. If it is lost or expires, use Edit → Reset password to generate a replacement.</p>
     {expired && <p className="admin-inline-error">This temporary password has expired. Close and reset again to generate a replacement.</p>}
     <p className="muted">The user signs in with this temporary password, sets a personal password, then signs in again using their personal password.</p>

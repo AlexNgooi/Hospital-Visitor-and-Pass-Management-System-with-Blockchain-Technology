@@ -274,7 +274,7 @@ Current auth retains staffAccessEnabled as a derived capability: active AND COUN
 
 ## 2026-12-07 temporary credentials and restricted setup
 
-CreateStaff 只接收 login/fullName/role；Create/独立 Reset 返回一次性 no-store 的 login/temporaryPassword/expiresAt，用于现场交付，不提供读取密码接口。EditStaff 只修改 profile/role/active。Me 包含 passwordChangeRequired；临时认证仅允许身份、登出和 POST /api/auth/password/setup，后端 business guard 同样拒绝未完成账号。使用已有 V10 flag/expiry（30分钟）和 hash，不新增/执行迁移；现有 ready 账号不变。Reset 必须为不同 ADMIN 操作，重新验证操作者密码、目标 version 和身份确认；更新 version/security_epoch 撤销旧会话。个人密码保存校验至少12字符/最多72 UTF-8字节且不同于临时密码，替换 hash/清 flag 与期限/撤销会话并记录无密码的 PASSWORD_CHANGED；重设记录 PASSWORD_RESET。旧邮件凭据不自动认领。增量契约：[admin-management.openapi.json](../Implementation/docs/api/admin-management.openapi.json)，维护和手测：[MANUAL_PASSWORDS](../Implementation/docs/runbooks/MANUAL_PASSWORDS.md)。
+CreateStaff 只接收 login/fullName/role；Create/独立 Reset 返回一次性 no-store 的 login/temporaryPassword/expiresAt，用于现场交付，不提供读取密码接口。EditStaff 只修改 profile/role/active。Me 包含 passwordChangeRequired；临时认证仅允许身份、登出和 POST /api/auth/password/setup，后端 business guard 同样拒绝未完成账号。使用已有 V10 flag/expiry（24小时）和 hash，不新增/执行迁移；现有 ready 账号不变。Reset 必须为不同 ADMIN 操作，重新验证操作者密码、目标 version 和身份确认；更新 version/security_epoch 撤销旧会话。个人密码保存校验至少12字符/最多72 UTF-8字节且不同于临时密码，替换 hash/清 flag 与期限/撤销会话并记录无密码的 PASSWORD_CHANGED；重设记录 PASSWORD_RESET。旧邮件凭据不自动认领。增量契约：[admin-management.openapi.json](../Implementation/docs/api/admin-management.openapi.json)，维护和手测：[MANUAL_PASSWORDS](../Implementation/docs/runbooks/MANUAL_PASSWORDS.md)。
 
 ## 2026-11-30 Blockchain source increment
 

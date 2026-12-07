@@ -88,7 +88,7 @@
         }
       },
       "post": {
-        "summary": "Create either account role with a generated 30-minute temporary password for verified in-person handover.",
+        "summary": "Create either account role with a generated 24-hour temporary password for verified in-person handover.",
         "security": [
           {
             "sessionCookie": [],
@@ -1468,7 +1468,7 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time",
-            "description": "UTC expiry, 30 minutes from issuance."
+            "description": "UTC expiry, 24 hours from issuance."
           }
         }
       },
