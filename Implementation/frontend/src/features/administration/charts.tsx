@@ -11,24 +11,32 @@ const gridColor = "#E7E9E7";
 /** Adapt plot coordinates, rather than shrinking text, as the full-width card reflows. */
 export function TrendChart({ report, movement = false }: { report: Report; movement?: boolean }) {
   const title = useId(), container = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(650);
+  const [{ width, height }, setPlotSize] = useState({ width: 650, height: 280 });
   useEffect(() => {
     const node = container.current;
     if (!node) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(240, Math.round(entry.contentRect.width))));
+    // Recalculate both axes from the available plot area so taller cards enlarge the actual chart.
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      setPlotSize({ width: Math.max(240, Math.round(contentRect.width)), height: Math.max(280, Math.round(contentRect.height)) });
+    });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
   const first = series(report, movement ? "dayIssued" : "day"), second = movement ? series(report, "dayReturned") : [];
   const ceiling = Math.max(2, Math.ceil(Math.max(...first.map(item => item.amount), ...second.map(item => item.amount), 0) / 2) * 2);
   const left = Math.max(42, String(ceiling).length * 9 + 16), right = width - 24;
+  const stackedLegend = movement && width < 420;
+  const baseline = height - (stackedLegend ? 90 : 72);
+  const legendY = baseline + 52;
+  const returnedLegendY = legendY + (stackedLegend ? 26 : 0);
+  const returnedLegendX = left + (stackedLegend ? 0 : 140);
   const x = (index: number) => left + (first.length <= 1 ? (right - left) / 2 : index * (right - left) / (first.length - 1));
-  const y = (amount: number) => 190 - amount * 148 / ceiling;
+  const y = (amount: number) => baseline - amount * (baseline - 42) / ceiling;
   const points = (items: typeof first) => items.map((item, index) => `${x(index)},${y(item.amount)}`).join(" ");
   // Fewer date ticks keep narrow cards legible; every day still contributes to the line.
   const tickCount = Math.max(2, Math.min(6, Math.floor((right - left) / 85)));
   const tickIndices = new Set(Array.from({ length: Math.min(first.length, tickCount) }, (_, index) => Math.round(index * (first.length - 1) / Math.max(1, Math.min(first.length, tickCount) - 1))));
-  return <div ref={container} className="admin-trend-chart"><svg data-report-chart="true" xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${width} 280`} role="img" aria-labelledby={title} fontFamily="Arial, sans-serif" fontSize="14" fill="#606773">
+  return <div ref={container} className="admin-trend-chart"><svg data-report-chart="true" xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={title} fontFamily="Arial, sans-serif" fontSize={width >= 850 ? 16 : 14} fill="#606773">
     <title id={title}>{movement ? "Passes issued and actually returned" : "Daily registrations"}, {report.from} to {report.to}, MYT. Exact daily values are available through View details.</title>
     {[0, .5, 1].map(step => <g key={step}><line x1={left} x2={right} y1={y(ceiling * step)} y2={y(ceiling * step)} stroke={gridColor} /><text x={left - 10} y={y(ceiling * step) + 5} textAnchor="end">{ceiling * step}</text></g>)}
     <text x={left} y="20">{movement ? "Pass count" : "Registration count"}</text>
@@ -36,9 +44,9 @@ export function TrendChart({ report, movement = false }: { report: Report; movem
     {movement && <polyline points={points(second)} fill="none" stroke={returnedColor} strokeWidth="2" strokeDasharray={returnedDash} />}
     {first.length <= 31 && first.map((item, index) => <circle key={item.label} cx={x(index)} cy={y(item.amount)} r="3" fill="white" stroke={issuedColor}><title>{item.label}: {item.amount}</title></circle>)}
     {movement && second.length <= 31 && second.map((item, index) => <rect key={item.label} x={x(index) - 2} y={y(item.amount) - 2} width="4" height="4" fill="white" stroke={returnedColor}><title>{item.label}: {item.amount} actually returned</title></rect>)}
-    {first.map((item, index) => tickIndices.has(index) && <text key={item.label} x={x(index)} y="216" textAnchor="middle">{item.label.slice(5)}</text>)}
-    <line x1={left} x2={left + 26} y1="242" y2="242" stroke={issuedColor} strokeWidth="2" /><text x={left + 34} y="247" fill={issuedColor}>{movement ? "Issued" : "Registrations"}</text>
-    {movement && <><line x1={width < 420 ? left : left + 140} x2={width < 420 ? left + 26 : left + 166} y1={width < 420 ? 268 : 242} y2={width < 420 ? 268 : 242} stroke={returnedColor} strokeWidth="2" strokeDasharray={returnedDash} /><text x={width < 420 ? left + 34 : left + 174} y={width < 420 ? 273 : 247} fill={returnedColor}>Actually returned</text></>}
+    {first.map((item, index) => tickIndices.has(index) && <text key={item.label} x={x(index)} y={baseline + 26} textAnchor="middle">{item.label.slice(5)}</text>)}
+    <line x1={left} x2={left + 26} y1={legendY} y2={legendY} stroke={issuedColor} strokeWidth="2" /><text x={left + 34} y={legendY + 5} fill={issuedColor}>{movement ? "Issued" : "Registrations"}</text>
+    {movement && <><line x1={returnedLegendX} x2={returnedLegendX + 26} y1={returnedLegendY} y2={returnedLegendY} stroke={returnedColor} strokeWidth="2" strokeDasharray={returnedDash} /><text x={returnedLegendX + 34} y={returnedLegendY + 5} fill={returnedColor}>Actually returned</text></>}
   </svg></div>;
 }
 

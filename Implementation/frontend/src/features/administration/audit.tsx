@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
-import { ShieldCheck, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Eye, ShieldCheck, X } from "lucide-react";
+import { preserveToastInteraction } from "../../components/ui/dialog-feedback";
 import { Button, InputField } from "../../components/ui/primitives";
 import { formatMyt } from "../../lib/time";
 import { ClientError } from "../../lib/errors";
@@ -59,9 +61,12 @@ function AuditResults({ query, users }: { query: string; users: { id: string; fu
   const [selected, setSelected] = useState<string | null>(null);
   const details = useAuditDetails();
   const clearDetails = details.clear;
+  const opener = useRef<HTMLButtonElement>(null);
+  const tableRegion = useRef<HTMLDivElement>(null);
+  const modalTitle = useRef<HTMLHeadingElement>(null);
+  const close = useCallback(() => { setSelected(null); clearDetails(); }, [clearDetails]);
   // A revoked admin read must discard the personal detail as well as the public list projection.
   useEffect(() => { if (data.error instanceof ClientError && (data.error.status === 401 || data.error.status === 403)) clearDetails(); }, [data.error, clearDetails]);
-  const close = () => { setSelected(null); details.clear(); };
   const event = selected?.startsWith("event:") ? data.data?.events.find(item => item.id === selected.slice(6)) : undefined;
   const change = selected?.startsWith("change:") ? data.data?.changes.find(item => item.id === selected.slice(7)) : undefined;
   const actor = (id: string | null) => staffLabel(id, users);
@@ -71,15 +76,100 @@ function AuditResults({ query, users }: { query: string; users: { id: string; fu
   return <><LoadNotice busy={data.busy} error={data.error} reload={data.reload} />{data.data && <>
     <div className="admin-audit-tabs"><Button variant={tab === "events" ? "primary" : "secondary"} aria-pressed={tab === "events"} onClick={() => { setTab("events"); close(); setPage(0); }}>Business events</Button><Button variant={tab === "changes" ? "primary" : "secondary"} aria-pressed={tab === "changes"} onClick={() => { setTab("changes"); close(); setPage(0); }}>Configuration changes</Button></div>
     <p className="muted">Updated {formatMyt(data.data.serverUpdatedAt)} MYT · Page {page + 1}{tab === "changes" && " · Event action filter applies only to Business events"}</p>
-    <div className={`admin-audit-layout admin-task-fill${event || change ? " has-selection" : ""}`}><section className="admin-card admin-audit-table"><div className="admin-table-scroll" role="region" aria-label={tab === "events" ? "Business events" : "Configuration changes"} tabIndex={0}><table><thead><tr><th>Time (MYT)</th><th>Staff</th><th>{tab === "events" ? "Action" : "Change"}</th><th>Record</th><th>Details</th></tr></thead><tbody>
-      {tab === "events" ? data.data.events.map(item => <tr key={item.id} className={selected === `event:${item.id}` ? "is-selected" : ""}><td>{formatMyt(item.occurredAt)}</td><td>{staffLabel(item.actorId, users, item.action)}</td><td>{activityLabel(item, actions[item.action] ?? item.action.replaceAll("_", " "))}</td><td><AuditSubject context={item.context} fallback={item.target} /></td><td><Button variant="ghost" onClick={() => { setSelected(`event:${item.id}`); void details.open(item.id); }} aria-label={`View ${item.context?.title ?? item.target} at ${formatMyt(item.occurredAt)}`}>View details</Button></td></tr>) : data.data.changes.map(item => <tr key={item.id} className={selected === `change:${item.id}` ? "is-selected" : ""}><td>{formatMyt(item.occurredAt)}</td><td>{actor(item.actorId)}</td><td>{item.kind === "DESTINATION" && destinationHistoryActions(item.currentValue) || `${item.previousVersion === null ? "Created" : "Updated"} · ${item.kind.replaceAll("_", " ").toLowerCase()}`}</td><td><AuditSubject context={item.context} fallback={item.target} /></td><td><Button variant="ghost" onClick={() => { details.clear(); setSelected(`change:${item.id}`); }}>View details</Button></td></tr>)}
-    </tbody></table></div>{!(tab === "events" ? data.data.events.length : data.data.changes.length) && <p className="admin-empty">No records match these filters.</p>}</section>
-    {(event || change) && <section className="admin-card admin-audit-detail" aria-label="Selected audit record" aria-live="polite" tabIndex={0}><div className="admin-dialog-heading"><h2>{event ? "Event details" : "Change details"}</h2><Button variant="ghost" aria-label="Close audit details" onClick={close}><X size={18} aria-hidden="true" /></Button></div>
-      {event && <AuditEventDetails event={event} title={activityLabel(event, actions[event.action] ?? event.action)} users={users} details={details} />}
-      {change && <><AuditSubject context={change.context} fallback={change.target} /><dl><dt>Date / time (MYT)</dt><dd>{formatMyt(change.occurredAt)}</dd><dt>Staff</dt><dd>{actor(change.actorId)}</dd><dt>{recordedActions ? "Recorded actions" : "Recorded reason"}</dt><dd>{recordedActions ?? change.reason.replaceAll("_", " ").toLowerCase()}</dd></dl><h3>What changed</h3><div className="admin-table-scroll" role="region" aria-label="Before and after comparison" tabIndex={0}><table><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>{keys.filter(key => before[key] !== after[key]).map(key => <tr key={key}><td>{fields[key]}</td><td>{Object.hasOwn(before, key) ? changeValue(key, before[key]) : change.previousVersion === null ? "No previous record" : "Not recorded"}</td><td>{Object.hasOwn(after, key) ? changeValue(key, after[key]) : "Not recorded"}</td></tr>)}</tbody></table></div><details className="audit-identifiers"><summary>Internal identifiers</summary><p>{change.kind}:{change.target} · History {change.id}</p><p>Version {change.previousVersion ?? "New"} → {change.version}</p></details></>}
-    </section>}
-    </div><div className="admin-actions admin-list-pagination"><Button variant="secondary" disabled={page === 0 || data.busy} onClick={() => { close(); setPage(value => value - 1); }}>Previous</Button><Button variant="secondary" disabled={page >= 1000 || data.busy || !(tab === "events" ? data.data.moreEvents : data.data.moreHistory)} onClick={() => { close(); setPage(value => value + 1); }}>Next</Button><Button variant="secondary" disabled={data.busy} onClick={() => { close(); data.reload(); }}>Refresh</Button></div>
-  </>}</>;
+    <div className="admin-audit-layout admin-task-fill">
+      <section className="admin-card admin-audit-table">
+        <div ref={tableRegion} className="admin-table-scroll" role="region" aria-label={tab === "events" ? "Business events" : "Configuration changes"} tabIndex={0}>
+          <table>
+            <thead><tr><th>Time (MYT)</th><th>Staff</th><th>{tab === "events" ? "Action" : "Change"}</th><th>Record</th><th>Details</th></tr></thead>
+            <tbody>
+              {tab === "events" ? data.data.events.map(item => <tr key={item.id} className={selected === `event:${item.id}` ? "is-selected" : ""}>
+                <td>{formatMyt(item.occurredAt)}</td>
+                <td>{staffLabel(item.actorId, users, item.action)}</td>
+                <td>{activityLabel(item, actions[item.action] ?? item.action.replaceAll("_", " "))}</td>
+                <td><AuditSubject context={item.context} fallback={item.target} /></td>
+                <td><AuditDetailsButton record={item.context?.title ?? item.target} at={item.occurredAt} onOpen={button => {
+                  opener.current = button;
+                  setSelected(`event:${item.id}`);
+                  void details.open(item.id);
+                }} /></td>
+              </tr>) : data.data.changes.map(item => <tr key={item.id} className={selected === `change:${item.id}` ? "is-selected" : ""}>
+                <td>{formatMyt(item.occurredAt)}</td>
+                <td>{actor(item.actorId)}</td>
+                <td>{item.kind === "DESTINATION" && destinationHistoryActions(item.currentValue) || `${item.previousVersion === null ? "Created" : "Updated"} · ${item.kind.replaceAll("_", " ").toLowerCase()}`}</td>
+                <td><AuditSubject context={item.context} fallback={item.target} /></td>
+                <td><AuditDetailsButton record={item.context?.title ?? item.target} at={item.occurredAt} onOpen={button => {
+                  opener.current = button;
+                  details.clear();
+                  setSelected(`change:${item.id}`);
+                }} /></td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+        {!(tab === "events" ? data.data.events.length : data.data.changes.length) && <p className="admin-empty">No records match these filters.</p>}
+      </section>
+    </div>
+    <div className="admin-actions admin-list-pagination"><Button variant="secondary" disabled={page === 0 || data.busy} onClick={() => { close(); setPage(value => value - 1); }}>Previous</Button><Button variant="secondary" disabled={page >= 1000 || data.busy || !(tab === "events" ? data.data.moreEvents : data.data.moreHistory)} onClick={() => { close(); setPage(value => value + 1); }}>Next</Button><Button variant="secondary" disabled={data.busy} onClick={() => { close(); data.reload(); }}>Refresh</Button></div>
+  </>}
+    <Dialog.Root open={Boolean(event || change)} onOpenChange={open => { if (!open) close(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="dialog-overlay" />
+        <Dialog.Content className="dialog-content lc-card-dialog admin-audit-modal" onInteractOutside={preserveToastInteraction}
+          onOpenAutoFocus={focusEvent => {
+            focusEvent.preventDefault();
+            modalTitle.current?.focus();
+          }}
+          onCloseAutoFocus={focusEvent => {
+            // The portal has multiple row openers instead of a single Radix trigger.
+            focusEvent.preventDefault();
+            if (opener.current?.isConnected) opener.current.focus();
+            else tableRegion.current?.focus();
+          }}>
+          <div className="lc-header">
+            <Dialog.Title ref={modalTitle} tabIndex={-1}>{event ? "Event details" : "Change details"}</Dialog.Title>
+            <Dialog.Close asChild><Button className="lc-icon-button" variant="ghost" aria-label="Close audit details"><X size={20} aria-hidden="true" /></Button></Dialog.Close>
+          </div>
+          <Dialog.Description>{event ? "View the event, related records and any available proof." : "Compare the previous and saved values for this configuration change."}</Dialog.Description>
+          <div className="admin-audit-detail">
+            {event && <AuditEventDetails event={event} title={activityLabel(event, actions[event.action] ?? event.action)} users={users} details={details} />}
+            {change && <>
+              <AuditSubject context={change.context} fallback={change.target} />
+              <dl className="audit-facts">
+                <div><dt>Date / time (MYT)</dt><dd>{formatMyt(change.occurredAt)}</dd></div>
+                <div><dt>Staff</dt><dd>{actor(change.actorId)}</dd></div>
+                <div><dt>{recordedActions ? "Recorded actions" : "Recorded reason"}</dt><dd>{recordedActions ?? change.reason.replaceAll("_", " ").toLowerCase()}</dd></div>
+              </dl>
+              <h3>What changed</h3>
+              <div className="admin-table-scroll" role="region" aria-label="Before and after comparison" tabIndex={0}>
+                <table>
+                  <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
+                  <tbody>{keys.filter(key => before[key] !== after[key]).map(key => <tr key={key}>
+                    <td>{fields[key]}</td>
+                    <td>{Object.hasOwn(before, key) ? changeValue(key, before[key]) : change.previousVersion === null ? "No previous record" : "Not recorded"}</td>
+                    <td>{Object.hasOwn(after, key) ? changeValue(key, after[key]) : "Not recorded"}</td>
+                  </tr>)}</tbody>
+                </table>
+              </div>
+              <details className="audit-identifiers"><summary>Internal identifiers</summary><p>{change.kind}:{change.target} · History {change.id}</p><p>Version {change.previousVersion ?? "New"} → {change.version}</p></details>
+            </>}
+          </div>
+          <div className="dialog-actions"><Dialog.Close asChild><Button variant="secondary">Close</Button></Dialog.Close></div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  </>;
+}
+
+/** The same icon opens either audit feed and keeps the record identifiable to assistive technology. */
+function AuditDetailsButton({ record, at, onOpen }: {
+  record: string;
+  at: string;
+  onOpen: (button: HTMLButtonElement) => void;
+}) {
+  return <Button className="lc-icon-button" variant="secondary" aria-haspopup="dialog" title="View details"
+    aria-label={`View ${record} at ${formatMyt(at)}`} onClick={event => onOpen(event.currentTarget)}>
+    <Eye size={18} aria-hidden="true" />
+  </Button>;
 }
 
 /** Applied audit filters are immutable while the dialog is edited; date validation mirrors the report's MYT bounds. */

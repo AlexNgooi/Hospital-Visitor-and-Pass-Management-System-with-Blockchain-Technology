@@ -58,20 +58,21 @@
 .admin-local-notice > span { color: var(--muted); }
 .admin-audit-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .admin-audit-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
-.admin-audit-layout.has-selection { grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); }
 .admin-audit-table { padding: 0; overflow: hidden; }
 .admin-audit-table .admin-table-scroll { margin: 0; max-height: 620px; }
 .admin-audit-table table { min-width: 650px; }
 .admin-audit-table .is-selected td { background: var(--soft); }
 .admin-audit-table td { vertical-align: middle; }
 .admin-audit-table td:nth-child(4) { max-width: 220px; overflow-wrap: anywhere; }
-.admin-audit-detail { position: sticky; top: 20px; }
+.admin-audit-detail { overflow-wrap: anywhere; }
 .admin-audit-detail h3 { margin: 16px 0; }
 .admin-audit-detail dl { margin: 16px 0; }
 .admin-audit-detail dt { font-size: 12px; font-weight: 500; color: var(--muted); }
 .admin-audit-detail dd { margin: 4px 0 14px; overflow-wrap: anywhere; font-size: 14px; }
 .admin-audit-detail > p { font-size: 12px; overflow-wrap: anywhere; }
-.admin-audit-detail table td { overflow-wrap: anywhere; max-width: 150px; }
+.admin-audit-modal table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.admin-audit-modal :is(th, td) { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+.admin-audit-modal th { background: var(--canvas); color: var(--muted); font-size: 13px; }
 
 /* Human subjects and recorded changes stay readable before optional technical proof identifiers. */
 .audit-subject { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
@@ -82,6 +83,7 @@
 .audit-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .audit-facts > div { min-width: 0; }
 .audit-facts dd { overflow-wrap: anywhere; }
+.admin-audit-modal .audit-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
 .audit-changes { border-top: 1px solid var(--border); padding-top: 4px; margin-top: 12px; }
 .audit-changes table { min-width: 0; width: 100%; table-layout: fixed; }
 .audit-changes th, .audit-changes td { white-space: normal; overflow-wrap: anywhere; }
@@ -97,9 +99,9 @@
 .admin-pass-management .admin-filters input { min-height: 44px; border: 1px solid #b7bdc7; border-radius: 8px; padding: 9px 12px; width: 100%; }
 .admin-pass-management .admin-metrics .admin-card { border-top: 1px solid var(--border); }
 
-@media (max-width: 1179px) {
-  .admin-audit-layout.has-selection { grid-template-columns: minmax(0, 1fr); }
-  .admin-audit-detail { position: static; }
+@media (max-width: 480px) {
+  .admin-audit-modal .audit-facts { grid-template-columns: minmax(0, 1fr); }
+  .admin-audit-modal :is(th, td) { padding-inline: 6px; }
 }
 @media (max-width: 900px) {
   .admin-directory-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -113,7 +115,7 @@
 /* Keep navigation visible during document scrolling, below the existing modal/drawer overlay layers. */
 .workspace-admin-overview .topbar { position: sticky; top: 0; z-index: 10; }
 .admin-overview { gap: 20px; }
-.admin-overview-summary { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.admin-overview-summary { display: grid; align-content: start; gap: 24px; min-width: 0; }
 .admin-overview .admin-heading { align-items: center; gap: 12px; }
 .admin-overview .admin-heading p { margin: 4px 0 0; }
 .admin-overview .admin-details-button { flex-shrink: 0; white-space: nowrap; }
@@ -148,7 +150,7 @@
 .admin-report-toolbar .admin-actions { gap: 8px; margin: 0; }
 
 /* Stack period and current measures so their different scopes stay visually separate. */
-.admin-overview-metric-groups { display: grid; gap: 16px; min-width: 0; }
+.admin-overview-metric-groups { display: grid; gap: 20px; min-width: 0; }
 .admin-overview-metric-groups > section { min-width: 0; }
 .admin-overview-metric-groups h2 { font-size: 16px; margin: 0 0 8px; }
 .admin-overview-metric-groups .admin-metrics {
@@ -181,9 +183,9 @@
 .admin-overview .admin-chart-grid h2 { margin: 0; }
 .admin-overview .admin-chart-grid header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .admin-trend-chart svg, .admin-donut-figure svg { display: block; width: 100%; height: auto; }
-.admin-trend-chart { min-width: 0; }
 /* Reserve plot height before ResizeObserver supplies width, avoiding a first-frame layout jump. */
-.admin-trend-chart svg { height: 280px; }
+.admin-trend-chart { min-width: 0; block-size: var(--admin-overview-trend-height, 280px); }
+.admin-trend-chart svg { height: 100%; }
 .admin-donut-chart { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(0, 1.5fr); align-items: center; gap: 24px; min-width: 0; }
 .admin-donut-figure { width: 100%; max-width: 260px; justify-self: center; min-width: 0; }
 .admin-donut-figure .admin-chart-empty { text-align: center; color: var(--muted); font-size: 14px; margin: 0; }
@@ -235,6 +237,22 @@
   }
 
   .workspace-admin-overview .admin-overview-chart-page { align-content: center; }
+
+  /* Budget height for the chart title, card padding and footer while the plot uses the remaining space. */
+  .workspace-admin-overview .admin-overview-chart-page {
+    --admin-overview-trend-height: clamp(280px, calc(var(--admin-overview-page-height) - 156px), 620px);
+  }
+  .workspace-admin-overview .admin-donut-chart {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(24px, 4vw, 64px);
+  }
+  .workspace-admin-overview .admin-donut-figure {
+    max-width: clamp(260px, calc(var(--admin-overview-page-height) - 222px), 480px);
+  }
+  .workspace-admin-overview .admin-chart-legend :is(th, td) {
+    padding-block: clamp(12px, 2.2dvh, 20px);
+    font-size: clamp(14px, 1.2vw, 17px);
+  }
 
   /* Include the shell footer in the last screen instead of reserving a sixth snap point. */
   .workspace-admin-overview .admin-overview:has(.admin-overview-chart-page) .admin-overview-chart-page:last-child {
@@ -318,12 +336,7 @@
   .admin-inventory-panel > nav { gap: 10px; margin: 0; font-size: 12px; }
   .admin-system-audit .admin-local-notice { padding: 8px 12px; gap: 10px; font-size: 12px; }
   .admin-system-audit .admin-audit-layout { align-items: stretch; gap: 12px; }
-  .admin-system-audit .admin-audit-layout.has-selection { grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); }
   .admin-system-audit .admin-audit-table { display: flex; flex-direction: column; min-height: 0; }
   .admin-system-audit .admin-audit-table > .admin-table-scroll { flex: 1 1 0; min-height: 0; max-height: none; overflow: auto; scrollbar-gutter: stable; }
-  .admin-system-audit .admin-audit-detail { position: static; min-height: 0; overflow: auto; padding: 12px; }
-  .admin-system-audit .admin-audit-detail h2 { font-size: 16px; }
-  .admin-system-audit .admin-audit-detail h3 { margin: 10px 0; font-size: 14px; }
-  .admin-system-audit .admin-audit-detail dd { font-size: 13px; margin-bottom: 10px; }
   .admin-system-audit .admin-audit-tabs, .admin-system-audit .admin-list-pagination { gap: 6px; margin: 0; }
 }

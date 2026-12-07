@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Plus, RefreshCw, X } from "lucide-react";
+import { Plus, RefreshCw, Settings, X } from "lucide-react";
 import { Button } from "../../components/ui/primitives";
 import { ToastNotice } from "../../components/ui/toast";
 import { preserveToastInteraction } from "../../components/ui/dialog-feedback";
@@ -42,7 +42,7 @@ export function DestinationsPage() {
     {save.message && <ToastNotice tone={save.tone}>{save.message}</ToastNotice>}
     <section className="admin-card admin-directory-card admin-task-fill">
       <div className="admin-table-scroll" role="region" tabIndex={0} aria-label="Destinations"><table><thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Status</th><th>Action</th></tr></thead><tbody>
-        {rows.slice(currentPage * 25, currentPage * 25 + 25).map(row => <tr key={row.id}><td>{row.code}</td><td>{row.name}</td><td>{row.kind === "WARD" ? "Ward" : "Other destination"}</td><td>{row.active ? "Active" : "Inactive"}</td><td><Button variant="secondary" disabled={save.busy || remote.busy || Boolean(remote.error)} onClick={event => { opener.current = event.currentTarget; setEditing(row); }}>Edit</Button></td></tr>)}
+        {rows.slice(currentPage * 25, currentPage * 25 + 25).map(row => <tr key={row.id}><td>{row.code}</td><td>{row.name}</td><td>{row.kind === "WARD" ? "Ward" : "Other destination"}</td><td>{row.active ? "Active" : "Inactive"}</td><td><Button variant="secondary" disabled={save.busy || remote.busy || Boolean(remote.error)} onClick={event => { opener.current = event.currentTarget; setEditing(row); }}>Edit<Settings size={16} aria-hidden="true" /></Button></td></tr>)}
       </tbody></table>{remote.data && !rows.length && <p>No destinations match these filters.</p>}</div>
       <footer className="admin-table-footer"><span>{rows.length} matching destinations · Page {currentPage + 1}</span><div className="admin-actions"><Button variant="secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</Button><Button variant="secondary" disabled={(currentPage + 1) * 25 >= rows.length} onClick={() => setPage(currentPage + 1)}>Next</Button></div></footer>
     </section>
