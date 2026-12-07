@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 访客 Lokasi 下拉选择并启动
+
+用户要求 visitor 的 Lokasi 使用 dropdown。源码唯一对应的是 Vendor/Contractor 登记表 DESTINATIONS 字段，原为展开的复选框。隔离分支 `codex/visitor-lokasi-dropdown` / worktree `C:/Users/alexy/.codex/worktrees/visitor-lokasi-dropdown/FYP Dev`，基于 `a52e068`，实现 `4778193`。LocationSelect 使用原生下拉逐个添加地点，下面保留已选列表及44px带名称减号；已选项不重复、保留1..50限制和选择顺序，移除后焦点回dropdown。后端/API/array提交、上下文/类别清除、摘要和UNKNOWN恢复不变；Executive/Penjaga的单ward和MRN不变，无迁移。
+
+Frontend offline frozen build/lint/typecheck:test PASS（只编译测试类型），unchanged backend offline skip-tests package/classpath、worker build、planning/diff PASS；既有Vite大chunk和RegistrationStore deprecated提示保留。按持续授权备份 `2026-12-07T10-15-16-597Z-bffd63`、核对完整文件/标记，owned stop旧应用/worker/lock后，沿用原runtime-root/明确worker文件/--no-migrate启动新worktree；私密配置/密钥不改、不跨checkout复制。READY、backend/frontend HTTP200、一个owned worker连接、实际提供的native dropdown/已选列表且location checkbox移除的源码已观察；schema仍V14 success。未生成QR/grant或提交登记/业务记录，无迁移、初始化、MySQL重启、合约发布或手动proof命令。测试套件/SQL/浏览器/键盘/登记业务验收NOT_RUN；未merge main/push。运行命令与日志见MANUAL_NATIVE顶部，手测见MANUAL_DESTINATIONS的visitor Lokasi章节。
+
 ## 2026-12-07 两个密码框同步显示并启动
 
 用户进一步明确 Password/Confirm password 的 eye 必须同步：点任意一个都同时显示/隐藏两框及图标。分支 `codex/staff-password-sync`、worktree `C:/Users/alexy/.codex/worktrees/staff-password-sync/FYP Dev`，实现 `d773a86`，基于 `6ad2d10`。仅将两个独立 visibility state 合为一个，两个非提交按钮使用同一 toggle、pressed 值并关联两个 input；默认隐藏/submit清空重置/busy禁用及现有密码/账号逻辑保留。

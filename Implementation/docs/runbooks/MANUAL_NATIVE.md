@@ -1,5 +1,21 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 current visitor-lokasi-dropdown runtime
+
+Implementation `4778193` on `codex/visitor-lokasi-dropdown` is now running from `C:/Users/alexy/.codex/worktrees/visitor-lokasi-dropdown/FYP Dev`. Vendor/Contractor registration Lokasi uses a native dropdown with visible removable selections, preserving ordered multi-location submission. Frontend build/lint/test-source typing passed; unchanged backend package/classpath and worker build were prepared in the new worktree. Under standing startup authorization, complete native backup `2026-12-07T10-15-16-597Z-bffd63` was verified by SQL/keys/complete marker presence, and the previous owned app/worker/lock exited before the new start. Original runtime-root, private files and explicit worker binding remain in place with --no-migrate; no private file edit or cross-checkout copy.
+
+Observed: launcher READY, backend health/frontend login HTTP 200, one managed worker DB connection, served registration source using LocationSelect and its native select/selected-location list without location checkboxes. Schema remains hsaas_manual_native V14 success with Flyway disabled. No QR/grant generation, registration/business submission, manual proof command, migration, initialization, MySQL restart or contract publication was performed. Browser/keyboard/registration/business acceptance remains user-run / NOT_RUN; use a valid existing QR entry for manual registration checks.
+
+Logs under the original runtime-root: `tmp/manual-demo-native/visitor-lokasi-dropdown-launcher.stdout.log`, `.stderr.log`, and shared `blockchain-worker.log`. App/worker are already running; later stop/start commands are:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/visitor-lokasi-dropdown/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+Retain the explicit worker flag because the private native JSON path remains unchanged. Older runtime descriptions below are historical; documentation-only commits do not trigger another restart.
+
 ## 2026-12-07 current synchronized-password runtime
 
 Implementation `d773a86` on `codex/staff-password-sync` is running from `C:/Users/alexy/.codex/worktrees/staff-password-sync/FYP Dev`. Both account-form eye buttons now show/hide both password fields and icons together. Frontend build/lint/test-source typing and prepared backend/worker builds passed. Under the standing startup authorization, complete native backup `2026-12-07T10-09-38-332Z-988221` was verified by SQL/keys/complete marker presence, then the previous owned app/worker/lock exited before startup with the original runtime-root, explicit worker configuration and --no-migrate. Private configuration/keys were not edited or copied across checkouts.
