@@ -12,7 +12,7 @@ const user = {
   id: "9007199254740993",
   login: "staff_01",
   role: "COUNTER_STAFF",
-  staffAccessEnabled: true,
+  passwordChangeRequired: false, staffAccessEnabled: true,
 };
 const csrf = { headerName: "X-CSRF-TOKEN", token: "synthetic-test-csrf" };
 const json = (body: unknown, status = 200) =>

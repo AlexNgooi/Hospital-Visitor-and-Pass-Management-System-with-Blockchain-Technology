@@ -54,7 +54,7 @@ public class BlockchainCapture {
     }
     private static boolean allowed(String action,String kind) {
         return switch(kind) {
-            case "USER" -> Set.of("ADMIN_CHANGED","PASSWORD_CHANGED","ADMIN_BOOTSTRAPPED").contains(action);
+            case "USER" -> Set.of("ADMIN_CHANGED","PASSWORD_CHANGED","PASSWORD_RESET","ADMIN_BOOTSTRAPPED").contains(action);
             case "SETTING","CATEGORY","DESTINATION" -> action.equals("ADMIN_CHANGED");
             case "CARD" -> Set.of("CARD_REGISTERED","CARD_RENAMED","ISSUED","RETURNED","OVERDUE","MARKED_LOST","DISABLED","RESTORED").contains(action);
             default -> false;

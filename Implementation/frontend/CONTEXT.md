@@ -1,5 +1,7 @@
 # frontend 契约
 
+2026-12-07 current account security: Me includes passwordChangeRequired. Login and RoleGate render the shared PasswordSetupPage outside business shells for either pending role. Matching personal passwords clear pending setup through a CSRF POST and return to sign-in; either eye button toggles both fields. ADMIN account create/reset live in the administration AccountDialog. No email, persistent credential storage, migration or automatic business acceptance. Detailed manual: ../docs/runbooks/MANUAL_PASSWORDS.md.
+
 2026-12-07: main removes WhatsApp routes/navigation, opt-in UI/drafts/payload, settings/status display and sending-related copy. Overview topbar remains sticky at top:0 below modal/drawer layers, with natural document scrolling and the four existing charts. Historical capability fields are fixed to NOT_ENABLED/null for wire compatibility. Actual browser acceptance is user-run / NOT_RUN.
 
 ## 2026-12-06 Admin Overview chart redesign (supersedes its compact viewport rules below)

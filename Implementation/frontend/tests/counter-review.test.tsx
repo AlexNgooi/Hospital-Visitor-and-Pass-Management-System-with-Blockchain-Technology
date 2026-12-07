@@ -43,7 +43,7 @@ function fixture(items = [record()]) {
   return { port, items };
 }
 function auth(role: "COUNTER_STAFF" | "ADMIN" = "COUNTER_STAFF", id = "7"): AuthContextValue {
-  return { state: { kind: "authenticated", user: { id, login: "synthetic_staff", role, staffAccessEnabled: role === "COUNTER_STAFF" } },
+  return { state: { kind: "authenticated", user: { id, login: "synthetic_staff", role, passwordChangeRequired: false, staffAccessEnabled: role === "COUNTER_STAFF" } },
     logoutState: { kind: "idle" }, mutationPending: false, refresh: vi.fn(), login: vi.fn(), logout: vi.fn() };
 }
 function element(port: ReviewPort, value = auth()) {

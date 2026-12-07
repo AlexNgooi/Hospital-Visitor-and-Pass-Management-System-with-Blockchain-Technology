@@ -60,7 +60,7 @@ public class SessionCapabilities {
             if (old != null) { principals.add(old.actor()); }
             principals.stream().distinct().sorted().forEach(accounts::lock);
             Accounts.Account actor = accounts.lock(actorId);
-            if (!actor.active() || actor.passwordChangeRequired() || actor.epoch()!=authenticatedEpoch) { throw ApiFailure.unauthenticated(); }
+            if (!actor.canAuthenticate(clock.instant()) || actor.epoch()!=authenticatedEpoch) { throw ApiFailure.unauthenticated(); }
             Binding current = findBinding(bindingId, true);
             if (current.invalidated() || !Objects.equals(discovered.owner(), current.owner())) { throw ApiFailure.unauthenticated(); }
             if(current.generation()>=9007199254740991L) { throw new ApiFailure(409,"VERSION_CONFLICT","Start a new session."); }
@@ -88,7 +88,7 @@ public class SessionCapabilities {
                 if(context==null) {
                     if(binding.owner()!=null) { throw ApiFailure.unauthenticated(); }
                 } else if(context.state().equals("PENDING")) {
-                    if(!actor.active() || actor.epoch()!=context.epoch() || !context.id().equals(binding.owner())
+                    if(!actor.canAuthenticate(clock.instant()) || actor.epoch()!=context.epoch() || !context.id().equals(binding.owner())
                             || !Objects.equals(generation,context.generation()) || binding.generation()!=context.generation()
                             || !clock.instant().isBefore(context.activation()) || !clock.instant().isBefore(context.absolute())) {
                         throw ApiFailure.unauthenticated();
@@ -138,10 +138,12 @@ public class SessionCapabilities {
 
     /** Checks the current browser without trusting its cached role or permissions. */
     public Accounts.Account requireHuman(String bindingId, String contextId, Long generation, String login) {
-        return requireCredentialSession(bindingId,contextId,generation,login);
+        var actor=requireCredentialSession(bindingId,contextId,generation,login);
+        if(actor.passwordChangeRequired()) throw new ApiFailure(403,"PASSWORD_SETUP_REQUIRED","Set your own password before using this workspace.");
+        return actor;
     }
 
-    /** Revalidates normal credentials; legacy pending accounts require administrator recovery. */
+    /** Identity and password setup may use a live temporary credential; business operations use requireHuman. */
     public Accounts.Account requireCredentialSession(String bindingId,String contextId,Long generation,String login) {
         if (bindingId == null || contextId == null) { throw ApiFailure.unauthenticated(); }
         Context discovered=findContext(contextId, false);
@@ -151,8 +153,6 @@ public class SessionCapabilities {
             var actual=metadata.byPrimaryId(binding.primary());
             checkActive(binding, context, actor, actual, generation);
             if (!actor.login().equals(login)) { throw ApiFailure.unauthenticated(); }
-            if(actor.passwordChangeRequired())
-                throw new ApiFailure(401,"AUTHENTICATION_REQUIRED","Contact your administrator to set an account password.");
             return actor;
         });
     }
@@ -211,7 +211,7 @@ public class SessionCapabilities {
 
     /** Epoch and generation checks prevent stale principals and late saves from restoring authority. */
     private void checkMapping(Binding binding, Context context, Accounts.Account actor, SessionMetadata.Projection actual, Long generation) {
-        if (!actor.active() || actor.epoch()!=context.epoch() || !clock.instant().isBefore(context.absolute())
+        if (!actor.canAuthenticate(clock.instant()) || actor.epoch()!=context.epoch() || !clock.instant().isBefore(context.absolute())
                 || !context.bindingId().equals(binding.id()) || !context.id().equals(binding.owner())
                 || !Objects.equals(generation,context.generation()) || binding.generation()!=context.generation()
                 || !actor.login().equals(actual.principal()) || !context.id().equals(actual.attributes().get(CONTEXT))

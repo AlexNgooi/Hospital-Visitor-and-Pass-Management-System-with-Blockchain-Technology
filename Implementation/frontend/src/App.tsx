@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "./app/auth-provider";
 import { useAuth } from "./app/auth-context";
 import { LoginPage } from "./app/login-page";
+import { PasswordSetupPage } from "./app/password-setup-page";
 import { mergeFeatureSlots, type FeatureSlot } from "./app/features";
 import { VisitorFrame, WorkspaceOverview, WorkspaceShell } from "./app/shell";
 import { Button, StatusPanel } from "./components/ui/primitives";
@@ -79,6 +80,7 @@ function RoleGate({ role }: { role: Role }) {
       </main>
     );
   if (state.kind === "anonymous") return <Navigate to="/login" replace />;
+  if (state.user.passwordChangeRequired) return <PasswordSetupPage />;
   if (state.user.role !== role)
     return (
       <main className="bootstrap" id="main-content">

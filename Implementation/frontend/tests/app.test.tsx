@@ -29,7 +29,7 @@ function fixture(role: Role = "COUNTER_STAFF"): SessionUser {
     id: "1",
     login: "synthetic_staff",
     role,
-    staffAccessEnabled: role === "COUNTER_STAFF",
+    passwordChangeRequired: false, staffAccessEnabled: role === "COUNTER_STAFF",
   };
 }
 function anonymous(): ClientError {

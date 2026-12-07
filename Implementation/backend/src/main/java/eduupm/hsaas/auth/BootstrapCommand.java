@@ -1,6 +1,5 @@
 package eduupm.hsaas.auth;
 
-import java.util.Arrays;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -15,15 +14,16 @@ import org.springframework.web.context.WebApplicationContext;
 public class BootstrapCommand implements ApplicationRunner {
     private final BootstrapService service;
     private final ApplicationContext context;
-    public BootstrapCommand(BootstrapService service,ApplicationContext context) { this.service=service; this.context=context; }
-    /** Requires a real console, suppresses echo, and wipes the input buffer on all outcomes. */
+    private final TemporaryPasswords temporary;
+    public BootstrapCommand(BootstrapService service,ApplicationContext context,TemporaryPasswords temporary) { this.service=service; this.context=context; this.temporary=temporary; }
+    /** Requires a real console and displays a generated setup-only password once after commit. */
     @Override public void run(ApplicationArguments arguments) {
         var console=System.console();
         if(context instanceof WebApplicationContext || console==null) { throw new IllegalStateException("Bootstrap requires an offline interactive console"); }
-        String login=console.readLine("Staff account: "); char[] password=console.readPassword("Initial administrator password: ");
-        if(login==null || password==null) { throw new IllegalStateException("Bootstrap input cancelled"); }
-        try { service.initialize(login,password); console.printf("Initial administrator created.%n"); }
-        finally { Arrays.fill(password,'\0'); }
+        String login=console.readLine("Staff account: ");
+        if(login==null) { throw new IllegalStateException("Bootstrap input cancelled"); }
+        var issued=temporary.issue(); service.initializeTemporary(login,issued);
+        console.printf("Initial administrator created.%nTemporary password (shown once): %s%nExpires at: %s%n",issued.secret(),issued.expiresAt());
         // This one-shot command releases pools and scheduled maintenance instead of becoming a daemon.
         ((ConfigurableApplicationContext)context).close();
     }

@@ -6,17 +6,19 @@ import {
   ShieldCheck,
   LockKeyhole,
 } from "lucide-react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate, useLocation } from "react-router-dom";
 import { ToastNotice } from "../components/ui/toast";
 import { Button, InputField } from "../components/ui/primitives";
 import { canonicalLogin } from "../lib/contracts";
 import { ClientError, safeError } from "../lib/errors";
 import { useAuth } from "./auth-context";
+import { PasswordSetupPage } from "./password-setup-page";
 
 /** Staff-only login; role and staff access come exclusively from the server response. */
 export function LoginPage() {
   const auth = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [account, setAccount] = useState("");
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
@@ -29,6 +31,7 @@ export function LoginPage() {
   const logoutUnresolved =
     auth.logoutState.kind === "pending" || auth.logoutState.kind === "unknown";
   const disabled = busy || checking || auth.mutationPending || logoutUnresolved;
+  if (auth.state.kind === "authenticated" && auth.state.user.passwordChangeRequired) return <PasswordSetupPage />;
   if (auth.state.kind === "authenticated")
     return (
       <Navigate
@@ -116,6 +119,7 @@ export function LoginPage() {
           </span>
           <h2>Welcome back</h2>
           <p className="login-intro">Sign in to your HSAAS workspace.</p>
+          {location.state?.passwordSetupComplete === true && <ToastNotice tone="success">Password saved. Sign in using your personal password.</ToastNotice>}
           {/* Transient feedback is shared; invalid controls retain their accessible descriptions. */}
           {auth.state.kind === "anonymous" && auth.state.expired && <ToastNotice tone="info">Your session has ended. Sign in again.</ToastNotice>}
           {auth.state.kind === "error" && <ToastNotice>Unable to check your current session.</ToastNotice>}
@@ -194,7 +198,7 @@ export function LoginPage() {
             </div>
           </form>
           <p className="login-help">
-            Need an account? <strong>Contact your administrator.</strong>
+            Need an account or forgot your password?<br /><strong>Contact your administrator in person.</strong>
           </p>
           <div className="login-security">
             <ShieldCheck size={16} aria-hidden="true" /> Access is restricted to

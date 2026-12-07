@@ -73,7 +73,7 @@ function command(id: string, status: ReviewResult["status"], expectedVersion: nu
     return structuredClone(saved);
   } };
 }
-const identity = { id: "7", login: "synthetic_staff", role: "COUNTER_STAFF" as const, staffAccessEnabled: true };
+const identity = { id: "7", login: "synthetic_staff", role: "COUNTER_STAFF" as const, passwordChangeRequired: false, staffAccessEnabled: true };
 const auth: AuthPort = { me: async () => identity, login: async () => identity, logout: async () => {}, onExpired: () => () => {} };
 // Test HTML is a dedicated opt-in route; the real main.tsx never imports these explicit fixtures.
 createRoot(document.getElementById("root")!).render(<MemoryRouter initialEntries={["/staff/registrations"]}>

@@ -21,7 +21,7 @@ const png = qrRequire("pngjs") as { PNG: { sync: { read(value: Buffer): { data: 
 const DISPLAY = "a064038e-85cc-432f-af75-023fa487f476";
 const fixtureToken = "ZmFrZWhlYWRlcg.Zml4dHVyZXBheWxvYWQ.Zml4dHVyZXNpZ25hdHVyZQ";
 const staff: AuthContextValue = {
-  state: { kind: "authenticated", user: { id: "1", login: "test_staff", role: "COUNTER_STAFF", staffAccessEnabled: true } },
+  state: { kind: "authenticated", user: { id: "1", login: "test_staff", role: "COUNTER_STAFF", passwordChangeRequired: false, staffAccessEnabled: true } },
   logoutState: { kind: "idle" }, mutationPending: false, refresh: vi.fn(), login: vi.fn(), logout: vi.fn(),
 };
 const scope = { environment: "test", categoryScope: null };

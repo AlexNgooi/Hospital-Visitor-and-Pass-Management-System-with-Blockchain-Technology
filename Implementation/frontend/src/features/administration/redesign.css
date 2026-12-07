@@ -42,6 +42,24 @@
 .initial-password-page h1 { font-size: 28px; margin: 12px 0; }
 .initial-password-page p { margin-bottom: 20px; }
 .initial-password-page .field { margin: 16px 0; }
+/* Setup and temporary handover share existing tokens; secrets have no persistent storage or download control. */
+.password-setup-card { width: 100%; padding: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.password-setup-identity { padding: 16px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.password-setup-submit { width: 100%; margin: 14px 0; }
+.password-setup-security { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 12px; margin-top: 20px; }
+.password-setup-security svg { flex-shrink: 0; }
+.account-password-section { border: 1px solid #efc4cc; border-radius: 10px; background: var(--soft); padding: 18px; margin-top: 24px; }
+.account-password-section h3 { display: flex; align-items: center; gap: 8px; }
+.account-password-section p { color: var(--muted); font-size: 13px; margin: 10px 0; }
+.account-reset-button { color: var(--primary); border-color: #ca7180; width: 100%; }
+.account-summary { display: grid; gap: 4px; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 20px 0; }
+.account-summary span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.account-security-notice { padding: 14px 16px; border: 1px solid #ebd8b6; background: #fff7e8; color: #805517; border-radius: 9px; font-size: 13px; margin: 18px 0; }
+.temporary-password { background: #fffafb; border: 1px dashed #ca7180; border-radius: 9px; padding: 16px; margin: 20px 0; }
+.temporary-password label { display: block; font-size: 13px; font-weight: 600; }
+.temporary-password input { width: 100%; min-width: 0; font: 600 19px/1.5 ui-monospace, Consolas, monospace; color: var(--ink); border: 0; background: transparent; padding: 10px 0; }
+.temporary-password p { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.account-handover .dialog-actions { flex-wrap: wrap; }
 .admin-report-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
 .admin-report-toolbar > p { flex: 1 1 320px; font-size: 13px; }
 .admin-report-toolbar .admin-actions { margin: 0; }

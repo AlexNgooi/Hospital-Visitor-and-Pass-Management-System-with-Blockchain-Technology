@@ -9,6 +9,7 @@ export const sessionSchema = z.object({
   login: z.string().regex(/^[a-z0-9][a-z0-9._-]{2,63}$/),
   role: roleSchema,
   staffAccessEnabled: z.boolean(),
+  passwordChangeRequired: z.boolean(),
 });
 export type SessionUser = z.infer<typeof sessionSchema>;
 export const csrfSchema = z.object({

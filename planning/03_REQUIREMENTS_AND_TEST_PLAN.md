@@ -202,9 +202,9 @@ Physical passes no longer bind a destination; registration still requires intend
 
 Staff management uses one Active/Inactive status. Active COUNTER_STAFF can sign in and manage visitors/passes after completing initial-password setup. Inactive cannot sign in or continue using an existing session. No independent Enable/Disable staff access setting remains. ADMIN retains administration permissions only; last-ready-admin protection, version checks, confirmation and session revocation remain. All currently active staff, including those previously denied by the old staff-access flag, follow the new rule. No database status values are rewritten. User-run acceptance: deactivate while signed in, verify login and QR/review/issue/return denial, reactivate and verify a fresh sign-in can operate; verify onboarding and last-admin protection. SQL/browser/business acceptance NOT_RUN.
 
-## 2026-11-30 account password requirement
+## 2026-12-07 current account password requirement
 
-用户撤回额外 Email 验证/首次密码邮件需求：Admin 创建账号时手动设置并确认密码，Active staff 直接登录使用。编辑账号可由 Admin 重设密码；不输入则保留现有密码。无自动生成、邮件、强制首次改密或自助邮件重设。旧待邮件初始化账号须先由 Admin 设置新密码，不能直接放行临时凭据。验收步骤见 MANUAL_ADMIN；真实登录/业务/数据库验收 NOT_RUN。WhatsApp 与未来 Sui 范围保留，本轮不启动。
+用户确认 ADMIN 与 COUNTER_STAFF 共用无 Email 的临时密码流程：系统生成、Admin 当面核实并交付、首次登录强制设个人密码、之后使用个人密码。列表只保留 Edit，重设入口位于 Edit modal，独立确认后生成新的临时密码并撤销旧密码/会话。Admin 无法查看用户个人密码；Admin 忘记时由另一位 Admin 重设，唯一可用 Admin 走受控本机维护恢复。既有正常账号保持原密码。当前手测及恢复边界见 [MANUAL_PASSWORDS](../Implementation/docs/runbooks/MANUAL_PASSWORDS.md)；浏览器/业务/数据库验收 NOT_RUN。
 
 ## WhatsApp 用户手测增量 — 2026-11-30
 

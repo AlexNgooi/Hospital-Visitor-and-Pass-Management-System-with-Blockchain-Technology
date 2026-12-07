@@ -4,6 +4,12 @@ import type { RestartDetails } from "./restart-details";
 
 /** UI messages are allowlisted so proxy pages, backend input echoes and secrets stay hidden. */
 const messages: Record<string, string> = {
+  PASSWORD_SETUP_REQUIRED: "Set your own password before using your workspace.",
+  PASSWORD_SETUP_NOT_REQUIRED: "Password setup is already complete. Sign in with your personal password.",
+  PASSWORD_UNCHANGED: "Choose a password different from the temporary password.",
+  ADMIN_PASSWORD_INVALID: "Your administrator password is incorrect.",
+  SELF_RESET_DENIED: "Ask another administrator to reset your account. Sole administrator recovery requires authorised local maintenance.",
+  RATE_LIMITED: "Too many attempts. Please wait before trying again.",
   PASSWORD_INVALID: "Use matching passwords of at least 12 characters and at most 72 UTF-8 bytes.",
   VALIDATION_FAILED: "Please check the highlighted fields.",
   INVALID_CREDENTIALS: "The staff account or password is incorrect.",

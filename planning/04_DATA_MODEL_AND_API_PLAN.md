@@ -272,9 +272,9 @@ This branch removes the physical counter entity. V12 preserves registration, ass
 
 Current auth retains staffAccessEnabled as a derived capability: active AND COUNTER_STAFF AND completed password setup. Admin edits only active through versioned PATCH /api/admin/users/{id}; the separate /staff-access endpoint is removed. Inactive blocks authentication and existing-session use. Active staff can manage visitors and passes after setup, irrespective of the unused legacy flag. The staff directory and new history snapshots omit that flag; historical audit rows remain unchanged. No new migration is required. QR and staff review/pass DTOs and requests omit the counter selector. Existing issued/returned/closed staff IDs remain independent of the current shift. The generated foundation API remains a historical mirror. See the [V12 upgrade](../Implementation/docs/runbooks/MANUAL_COUNTER_REMOVAL.md) for migration order and user-run checks.
 
-## 2026-11-30 administrator-set credentials (supersedes onboarding)
+## 2026-12-07 temporary credentials and restricted setup
 
-CreateStaff 使用 login/fullName/role/password/confirmPassword；返回 Saved，不返回凭据。EditStaff 的 password/confirmPassword 同时省略即保留 hash，否则完整验证、替换 hash、清除旧 onboarding hold；沿既有账户锁/version/security_epoch 事务撤销旧会话并记录 PASSWORD_CHANGED。密码至少12字符且最多72 UTF-8字节，不trim/normalize。Staff 返回 passwordRequired 仅标识旧待初始化账号，Me 不再返回 passwordChangeRequired。移除邮件 readiness/resend、初次自助改密和 SMTP 依赖/配置；旧 V10/V12 列及历史邮件审计保留，旧待初始化账号在管理员重设前禁止认证，不自动数据迁移。当前来源与用户验收入口见 MANUAL_ADMIN 和 admin-management.openapi.json。
+CreateStaff 只接收 login/fullName/role；Create/独立 Reset 返回一次性 no-store 的 login/temporaryPassword/expiresAt，用于现场交付，不提供读取密码接口。EditStaff 只修改 profile/role/active。Me 包含 passwordChangeRequired；临时认证仅允许身份、登出和 POST /api/auth/password/setup，后端 business guard 同样拒绝未完成账号。使用已有 V10 flag/expiry（30分钟）和 hash，不新增/执行迁移；现有 ready 账号不变。Reset 必须为不同 ADMIN 操作，重新验证操作者密码、目标 version 和身份确认；更新 version/security_epoch 撤销旧会话。个人密码保存校验至少12字符/最多72 UTF-8字节且不同于临时密码，替换 hash/清 flag 与期限/撤销会话并记录无密码的 PASSWORD_CHANGED；重设记录 PASSWORD_RESET。旧邮件凭据不自动认领。增量契约：[admin-management.openapi.json](../Implementation/docs/api/admin-management.openapi.json)，维护和手测：[MANUAL_PASSWORDS](../Implementation/docs/runbooks/MANUAL_PASSWORDS.md)。
 
 ## 2026-11-30 Blockchain source increment
 

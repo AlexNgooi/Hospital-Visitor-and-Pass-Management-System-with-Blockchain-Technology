@@ -11,7 +11,6 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.TransactionDefinition;
@@ -27,13 +26,13 @@ public class AdministrationService {
     private final Accounts accounts;
     private final AccountChanges changes;
     private final AdminAccess access;
-    private final PasswordEncoder passwords;
+    private final TemporaryPasswords temporary;
     private final LocalAuditPort audit;
     private final Clock clock;
     private final JsonMapper json;
-    public AdministrationService(JdbcTemplate jdbc,TransactionTemplate tx,Accounts accounts,AccountChanges changes,AdminAccess access,PasswordEncoder passwords,LocalAuditPort audit,Clock clock,JsonMapper json) {
+    public AdministrationService(JdbcTemplate jdbc,TransactionTemplate tx,Accounts accounts,AccountChanges changes,AdminAccess access,LocalAuditPort audit,Clock clock,JsonMapper json,TemporaryPasswords temporary) {
         this.jdbc=jdbc;this.tx=new TransactionTemplate(tx.getTransactionManager());this.tx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
-        this.accounts=accounts;this.changes=changes;this.access=access;this.passwords=passwords;this.audit=audit;this.clock=clock;this.json=json;
+        this.accounts=accounts;this.changes=changes;this.access=access;this.audit=audit;this.clock=clock;this.json=json;this.temporary=temporary;
     }
 
     /** Credentials and security epochs are excluded from the staff directory. */
@@ -49,24 +48,24 @@ public class AdministrationService {
         });
     }
 
-    /** Administrators supply the initial password; only its hash enters the account transaction. */
-    public void create(Proof proof,CreateUser input) {
+    /** Generate a setup-only secret for either role; plaintext is returned once after the transaction commits. */
+    public TemporaryPasswords.Handover create(Proof proof,CreateUser input) {
         // Recheck authority under the identity gate after the expensive hash is computed outside locks.
         access.require(proof);
         if(input==null)throw AdminInputs.invalid();
         String login=LoginNames.canonical(input.login()),role=AdminInputs.role(input.role());
         String name=AdminInputs.name(input.fullName());
-        AdminInputs.password(input.password(),input.confirmPassword());
-        String hash=passwords.encode(input.password());
+        var issued=temporary.issue();
         try { tx.executeWithoutResult(status->{
             jdbc.queryForObject("SELECT id FROM identity_policy_gate WHERE id=1 FOR UPDATE",Integer.class);
             accounts.lock(accounts.find(proof.login()).id()); var actor=access.require(proof);
-            jdbc.update("INSERT INTO users(login,password_hash,role,active,created_at,updated_at,full_name,password_change_required,temporary_password_expires_at,onboarding_delivery) VALUES(?,?,?,TRUE,?,?,?,FALSE,NULL,'NOT_REQUIRED')",
-                    login,hash,role,DatabaseTime.sql(clock.instant()),DatabaseTime.sql(clock.instant()),name);
+            jdbc.update("INSERT INTO users(login,password_hash,role,active,created_at,updated_at,full_name,password_change_required,temporary_password_expires_at,onboarding_delivery) VALUES(?,?,?,TRUE,?,?,?,TRUE,?,'NOT_REQUIRED')",
+                    login,issued.hash(),role,DatabaseTime.sql(clock.instant()),DatabaseTime.sql(clock.instant()),name,DatabaseTime.sql(issued.expiresAt()));
             long created=jdbc.queryForObject("SELECT id FROM users WHERE login=?",Long.class,login);
             audit.append(LocalAuditPort.Action.ADMIN_CHANGED,"USER",Long.toString(created),actor.id(),new LocalAuditPort.Snapshot(null,"ACTIVE",null,0L,"LOCAL").withRoles(null,role));
             history("USER",Long.toString(created),null,0L,"STAFF_ONBOARDING",actor.id());
         }); } catch(DuplicateKeyException conflict) { throw new ApiFailure(409,"LOGIN_UNAVAILABLE","That login is already in use."); }
+        return new TemporaryPasswords.Handover(login,issued.secret(),issued.expiresAt());
     }
 
     /** An empty outer transaction lets the M00 port establish its own canonical lock prefix before history is appended. */
@@ -75,14 +74,8 @@ public class AdministrationService {
         if(input==null)throw AdminInputs.invalid();
         long target=AdminInputs.id(id),version=AdminInputs.version(input.version()); String reason="ACCESS_REVIEW";
         String role=AdminInputs.role(input.role()); boolean active=AdminInputs.active(input.active());
-        String hash=null;
-        // Omission preserves the existing hash; an explicit replacement must validate in full.
-        if(input.password()!=null || input.confirmPassword()!=null) {
-            AdminInputs.password(input.password(),input.confirmPassword());
-            hash=passwords.encode(input.password());
-        }
-        String replacementHash=hash;
-        tx.executeWithoutResult(status->{var previous=snapshot("USER",id);changes.update(proof,target,version,role,active,replacementHash);
+        // Account edits cannot change credentials; the separate reset command requires administrator reauthentication.
+        tx.executeWithoutResult(status->{var previous=snapshot("USER",id);changes.update(proof,target,version,role,active);
             if(input.fullName()!=null) jdbc.update("UPDATE users SET full_name=? WHERE id=?",AdminInputs.name(input.fullName()),target);
             history("USER",id,version,version+1,reason,accounts.find(proof.login()).id(),previous);});
     }
@@ -207,8 +200,8 @@ public class AdministrationService {
     /** Legacy pending accounts require a deliberate administrator password replacement before sign-in. */
     public record UserView(String id,String login,String role,boolean active,long version,String fullName,boolean passwordRequired){}
     /** Secret-bearing requests never expose credentials through diagnostic formatting. */
-    public record CreateUser(String login,String fullName,String role,String password,String confirmPassword){@Override public String toString(){return "CreateUser[REDACTED]";}}
-    public record UserChange(Long version,String role,Boolean active,String fullName,String password,String confirmPassword){@Override public String toString(){return "UserChange[REDACTED]";}}
+    public record CreateUser(String login,String fullName,String role){@Override public String toString(){return "CreateUser[REDACTED]";}}
+    public record UserChange(Long version,String role,Boolean active,String fullName){@Override public String toString(){return "UserChange[REDACTED]";}}
     /** Only wards are eligible for Executive/Penjaga; other visitor types may select either kind. */
     private static String destinationKind(String kind){if(!Set.of("WARD","OTHER").contains(kind==null?"":kind))throw AdminInputs.invalid();return kind;}
     public record Reference(String id,String code,String name,boolean active,long version,String kind){}

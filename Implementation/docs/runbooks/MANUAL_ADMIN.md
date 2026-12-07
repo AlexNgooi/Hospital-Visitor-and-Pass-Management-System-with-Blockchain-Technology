@@ -1,5 +1,9 @@
 # Administrator management — local handoff
 
+## Current account flow - 2026-12-07
+
+The temporary-password/personal-setup workflow now supersedes all administrator-set-password and email-onboarding instructions below. The account list exposes Edit; Reset password lives inside its modal. Current behavior, API, sole-admin maintenance and user-run acceptance are in [MANUAL_PASSWORDS](MANUAL_PASSWORDS.md). Earlier check/runtime sections remain historical.
+
 ## 2026-12-07 staff password eye controls
 
 Implementation `889d165` has been started under the standing authorization after a complete native backup. Application/managed worker readiness and the served two-toggle/checkbox-free source were verified; no account/password command or browser/business acceptance was executed. Current runtime commands, backup and logs are recorded at the top of MANUAL_NATIVE.

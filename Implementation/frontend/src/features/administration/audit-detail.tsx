@@ -32,6 +32,7 @@ export function AuditEventDetails({ event, title, users, details }: { event: Aud
     {loaded?.visitorName && <dl className="audit-facts"><div><dt>Registered visitor</dt><dd>{loaded.visitorName}</dd></div></dl>}
     {loaded && <section className="audit-changes" aria-label="Recorded changes"><h3>What changed</h3>
       {event.action === "PASSWORD_CHANGED" && <p>Password replacement recorded for this account. Password values are not displayed.</p>}
+      {event.action === "PASSWORD_RESET" && <p>A temporary password was generated and previous sessions were revoked. Password values are not recorded or displayed.</p>}
       {loaded.changes.length ? <div className="admin-table-scroll"><table><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>{loaded.changes.map((field, index) => <tr key={`${field.label}:${index}`}><td>{field.label}<small className="audit-field-basis">{field.basis === "HISTORY" ? "Saved change history" : "Event snapshot"}</small></td><td>{field.beforeKnown ? field.before === null ? field.format === "HOURS" ? "No return deadline" : "No previous value" : auditValue(field.before, field.format, users) : "Not recorded"}</td><td>{field.afterKnown ? auditValue(field.after, field.format, users) : "Not recorded"}</td></tr>)}</tbody></table></div> : <p>No additional before / after values were captured for this event.</p>}
     </section>}
     {recorded.length > 0 && <section><h3>Related event records</h3>{facts(recorded)}</section>}

@@ -22,11 +22,6 @@ public class AccountChanges {
 
     /** Serializes identity policy before principal/context locks and revokes old sessions with one epoch update. */
     public void update(Proof proof,long targetId,long expectedVersion,String role,boolean active) {
-        update(proof,targetId,expectedVersion,role,active,null);
-    }
-
-    /** A precomputed replacement hash joins the same versioned, audited account mutation and revocation. */
-    public void update(Proof proof,long targetId,long expectedVersion,String role,boolean active,String replacementHash) {
         if(!java.util.Set.of("ADMIN","COUNTER_STAFF").contains(role)) { throw new ApiFailure(400,"VALIDATION_FAILED","Invalid role."); }
         long actorId=accounts.find(proof.login()).id();
         tx.executeWithoutResult(status -> {
@@ -41,11 +36,6 @@ public class AccountChanges {
                 throw new ApiFailure(409,"LAST_ADMIN_REQUIRED","Keep at least one active administrator.");
             }
             jdbc.update("UPDATE users SET role=?,active=?,version=version+1,security_epoch=security_epoch+1,updated_at=? WHERE id=?",role,active,DatabaseTime.sql(clock.instant()),targetId);
-            if(replacementHash!=null) {
-                jdbc.update("UPDATE users SET password_hash=?,password_change_required=FALSE,temporary_password_expires_at=NULL,onboarding_delivery='NOT_REQUIRED' WHERE id=?",replacementHash,targetId);
-                audit.append(LocalAuditPort.Action.PASSWORD_CHANGED,"USER",Long.toString(targetId),actorId,
-                        new LocalAuditPort.Snapshot(null,active?"ACTIVE":"INACTIVE",expectedVersion,expectedVersion+1,"LOCAL"));
-            }
             audit.append(LocalAuditPort.Action.ADMIN_CHANGED,"USER",Long.toString(targetId),actorId,
                     new LocalAuditPort.Snapshot(target.active()?"ACTIVE":"INACTIVE",active?"ACTIVE":"INACTIVE",expectedVersion,expectedVersion+1,"LOCAL").withRoles(target.role(),role));
         });

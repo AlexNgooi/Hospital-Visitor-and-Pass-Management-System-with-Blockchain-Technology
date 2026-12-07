@@ -8,6 +8,9 @@ export const referencesSchema = z.array(referenceSchema);
 export type Reference = z.infer<typeof referenceSchema>;
 export const usersSchema = z.array(z.object({ id, login: z.string(), role: z.enum(["ADMIN", "COUNTER_STAFF"]), active: z.boolean(), version, fullName: z.string(), passwordRequired: z.boolean() }));
 export type User = z.infer<typeof usersSchema>[number];
+/** A secret is accepted only from the deliberate create/reset response and is never part of User. */
+export const handoverSchema = z.object({ login: z.string().regex(/^[a-z0-9][a-z0-9._-]{2,63}$/), temporaryPassword: z.string().regex(/^[A-Za-z0-9_-]{24}$/), expiresAt: z.iso.datetime() });
+export type Handover = z.infer<typeof handoverSchema>;
 /** Null is an explicit default without a deadline; zero and placeholder dates are never accepted. */
 export const settingsSchema = z.array(z.object({ id, key: z.string(), value: z.number().int().min(1).max(720).nullable(), version }));
 export const savedSchema = z.object({ saved: z.literal(true) });

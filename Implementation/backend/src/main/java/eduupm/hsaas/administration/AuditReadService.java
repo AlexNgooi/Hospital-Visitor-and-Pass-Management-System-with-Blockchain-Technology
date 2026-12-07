@@ -74,7 +74,7 @@ public class AuditReadService {
             }
             // Recheck the current session before releasing a personal projection after all owner reads.
             access.require(proof);
-            String changeSnapshot=Set.of("PASSWORD_CHANGED","CONTACT_REVEALED","FOLLOWUP_RECORDED","REGISTRATION_REVIEW_FIELDS_VIEWED","REPORT_VIEWED").contains(event.action())?null:event.snapshot();
+            String changeSnapshot=Set.of("PASSWORD_CHANGED","PASSWORD_RESET","CONTACT_REVEALED","FOLLOWUP_RECORDED","REGISTRATION_REVIEW_FIELDS_VIEWED","REPORT_VIEWED").contains(event.action())?null:event.snapshot();
             return new Detail(withContext(event,context),contexts.changes(changeSnapshot,before,after,snapshot.get("previousVersion")==null&&Long.valueOf(0).equals(snapshot.get("version") instanceof Number n?n.longValue():null),context.kind()),visitorName);
         });
     }
