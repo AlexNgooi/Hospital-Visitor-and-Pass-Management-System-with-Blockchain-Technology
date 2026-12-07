@@ -37,17 +37,6 @@
 .admin-account-access h3 { margin: 16px 0 8px; }
 .admin-account-access p { overflow-wrap: anywhere; margin-bottom: 12px; }
 .admin-inline-error { color: #9b1730; background: #fff1f3; border: 1px solid #efc4cc; padding: 12px; border-radius: 8px; }
-.initial-password-page { min-height: 100svh; display: grid; place-items: center; padding: 32px 16px; }
-.initial-password-page > section { max-width: 560px; width: 100%; }
-.initial-password-page h1 { font-size: 28px; margin: 12px 0; }
-.initial-password-page p { margin-bottom: 20px; }
-.initial-password-page .field { margin: 16px 0; }
-/* Setup and temporary handover share existing tokens; secrets have no persistent storage or download control. */
-.password-setup-card { width: 100%; padding: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
-.password-setup-identity { padding: 16px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-.password-setup-submit { width: 100%; margin: 14px 0; }
-.password-setup-security { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 12px; margin-top: 20px; }
-.password-setup-security svg { flex-shrink: 0; }
 .account-password-section { border: 1px solid #efc4cc; border-radius: 10px; background: var(--soft); padding: 18px; margin-top: 24px; }
 .account-password-section h3 { display: flex; align-items: center; gap: 8px; }
 .account-password-section p { color: var(--muted); font-size: 13px; margin: 10px 0; }

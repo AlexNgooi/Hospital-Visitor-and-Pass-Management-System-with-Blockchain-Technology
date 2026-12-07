@@ -275,225 +275,6 @@ h2[tabindex]:focus {
   border-radius: 6px;
   white-space: nowrap;
 }
-/* Login uses the approved red brand direction without fabricating an official crest. */
-.login-layout {
-  display: grid;
-  grid-template-columns: 46% 54%;
-  min-height: 100svh;
-  background: #fff;
-}
-.brand-panel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 32px 40px;
-  background: #a90021;
-  color: white;
-  overflow: hidden;
-}
-.brand-panel:after {
-  content: "";
-  position: absolute;
-  width: 620px;
-  height: 620px;
-  border: 1px solid #ffffff18;
-  border-radius: 50%;
-  bottom: -350px;
-  left: -120px;
-  box-shadow:
-    0 0 0 70px #ffffff06,
-    0 0 0 140px #ffffff05;
-  pointer-events: none;
-}
-.wordmark,
-.shell-brand {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 13px;
-  text-decoration: none;
-  font-size: 25px;
-  font-weight: 650;
-  letter-spacing: -1px;
-}
-.wordmark small,
-.shell-brand small {
-  display: block;
-  font-weight: 400;
-  font-size: 10px;
-  letter-spacing: 0.2px;
-  margin-top: 1px;
-}
-.brand-symbol {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border: 1px solid currentColor;
-  border-radius: 10px;
-  font-size: 24px;
-  font-weight: 650;
-  line-height: 1;
-}
-.brand-copy {
-  margin: auto 0;
-  padding: 40px 0;
-  position: relative;
-  z-index: 1;
-}
-.brand-copy .eyebrow {
-  color: #ffccd5;
-  font-size: 10px;
-}
-.brand-copy h1 {
-  font-size: clamp(32px, 3.3vw, 48px);
-  line-height: 1.18;
-  letter-spacing: -1.6px;
-}
-.brand-copy > p {
-  color: #ffe4e9;
-  font-size: 16px;
-  max-width: 370px;
-  margin-top: 24px;
-}
-.brand-rule {
-  width: 44px;
-  height: 2px;
-  background: #f36d88;
-  margin: 38px 0 27px;
-}
-.brand-detail {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  font-size: 14px;
-}
-.brand-detail small {
-  color: #ffccd5;
-}
-.brand-footer {
-  position: relative;
-  font-size: 11px;
-  color: #ffe4e9;
-  letter-spacing: 0.4px;
-  z-index: 1;
-}
-.login-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 32px;
-  position: relative;
-}
-.login-card {
-  width: 100%;
-  max-width: 440px;
-}
-.login-card h2 {
-  font-size: 32px;
-  letter-spacing: -1px;
-  margin-top: 12px;
-}
-.login-intro {
-  color: var(--muted);
-  font-size: 15px;
-  margin: 6px 0 16px;
-}
-.sign-in {
-  width: 100%;
-  margin-top: 0;
-  justify-content: space-between;
-  padding: 10px 14px;
-}
-.login-help {
-  font-size: 13px;
-  color: var(--muted);
-  text-align: center;
-  margin: 12px 0;
-}
-.login-help strong {
-  font-weight: 500;
-  color: var(--ink);
-}
-.login-security {
-  border-top: 1px solid var(--border);
-  padding-top: 10px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 12px;
-}
-.login-footer {
-  color: #707780;
-  font-size: 12px;
-  margin-top: 16px;
-}
-/* Density comes from spacing and duplicate-copy removal; errors, focus and 44px controls stay intact. */
-.login-feedback:empty {
-  display: none;
-}
-.login-feedback {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.login-feedback .notice,
-.login-feedback .error-summary {
-  margin: 0;
-  padding: 8px 12px;
-}
-.login-feedback .notice p {
-  margin: 0;
-}
-.login-feedback .error-summary:has(ul:not(:empty)):not(:has(p)) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-}
-.login-feedback ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.login-feedback li a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 4px;
-}
-.login-card .field {
-  gap: 6px;
-  margin-bottom: 12px;
-}
-.login-card .field input {
-  height: 44px;
-  padding-top: 9px;
-  padding-bottom: 9px;
-}
-.login-card .password-toggle {
-  top: 28px;
-}
-.login-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
-}
-.login-actions .button {
-  padding: 8px 10px;
-  line-height: 1.3;
-}
-.login-security svg {
-  flex-shrink: 0;
-}
 /* Role shell stays neutral so page content, selected navigation and alerts remain distinct. */
 .workspace {
   display: flex;
@@ -515,10 +296,6 @@ h2[tabindex]:focus {
   font-size: 23px;
   padding: 0 12px;
   margin-bottom: 48px;
-}
-.shell-brand .brand-symbol {
-  color: var(--primary);
-  border-color: #f0bdc7;
 }
 .shell-brand small {
   font-size: 9px;
@@ -912,12 +689,6 @@ h2[tabindex]:focus {
 }
 /* Mobile navigation is a focus-trapped drawer; layout never requires horizontal scrolling. */
 @media (max-width: 1100px) {
-  .brand-panel {
-    padding: 36px;
-  }
-  .brand-copy h1 {
-    font-size: 36px;
-  }
   .workspace-main {
     padding: 24px;
   }
@@ -938,26 +709,6 @@ h2[tabindex]:focus {
   }
 }
 @media (max-width: 800px) {
-  .login-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-  }
-  .brand-panel {
-    padding: 16px 24px;
-  }
-  .brand-copy,
-  .brand-footer {
-    display: none;
-  }
-  .login-main {
-    padding: 20px 24px;
-  }
-  .login-footer {
-    margin-top: 12px;
-  }
-  .wordmark {
-    font-size: 22px;
-  }
   .sidebar {
     display: none;
   }
@@ -1051,15 +802,6 @@ h2[tabindex]:focus {
   }
   .welcome-banner h2 {
     font-size: 21px;
-  }
-  .brand-panel {
-    padding: 14px 20px;
-  }
-  .login-card h2 {
-    font-size: 29px;
-  }
-  .login-main {
-    padding: 16px 20px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

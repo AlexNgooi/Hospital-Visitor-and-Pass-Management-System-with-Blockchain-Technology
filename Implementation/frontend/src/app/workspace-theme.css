@@ -46,9 +46,11 @@ textarea:focus-visible, summary:focus-visible {
   display: grid;
   justify-content: start;
   gap: 4px;
+  min-height: 44px;
   margin: 0 0 16px;
   padding: 0 44px 14px 10px;
   border-bottom: 1px solid var(--border);
+  text-decoration: none;
 }
 .shell-brand img { display: block; width: min(100%, 222px); height: auto; }
 .mobile-drawer .shell-brand small { font-size: 12px; color: var(--muted); }
