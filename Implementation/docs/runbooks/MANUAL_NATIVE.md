@@ -1,5 +1,11 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 Compact sign-in runtime
+
+The running app uses `75449ab` on `codex/hsaas-auth-fit`, from `C:/Users/alexy/.codex/worktrees/hsaas-auth-fit/FYP Dev`. Sign-in and first password setup size their shared glass card to the available viewport. Short windows use tighter spacing and the original asset's blank logo margins are cropped in CSS. Content can still reflow at high zoom or with the mobile keyboard open.
+
+Verified complete backup `2026-12-07T14-35-22-073Z-6fd1f9` before the owned stop. The new launcher reused the existing runtime root and worker configuration with `--no-migrate`. Observed READY (32620), backend health and login HTTP 200, both refreshed auth modules and their CSS, the original photo, and a connected worker. Schema V14 remains successful. Browser and business acceptance remain NOT_RUN. The entry remains [HSAAS login](http://127.0.0.1:15417/login). Reuse the start and stop commands in the previous entry with this new checkout path. Launcher logs are `tmp/manual-demo-native/hsaas-auth-fit-launcher.stdout.log` and `.stderr.log` under the existing runtime root.
+
 ## 2026-12-07 HSAAS UI refresh runtime
 
 The running app uses UI implementation `30587e4` on `codex/hsaas-ui-refresh`, from `C:/Users/alexy/.codex/worktrees/hsaas-ui-refresh/FYP Dev`. This integrates the login and visitor registration, counter staff, and administration UI branches. The frontend uses the original hospital photo and UPM logo. Sign-in errors appear at the top left, and visitor validation errors appear next to their fields.
