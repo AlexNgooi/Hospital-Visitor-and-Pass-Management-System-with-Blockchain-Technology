@@ -1,5 +1,7 @@
 # Native application scripts contract
 
+2026-12-07: WhatsApp config and webhook gateway scripts/options are removed from main. Native startup requires installed V13 for proof reads; retired V14 is not an active startup prerequisite. Applied migrations and the existing restore-only guard for old pending notification snapshots are preserved without executing restore. The launcher cannot read WhatsApp credentials or start a sending worker. Sui public capture selection remains separate.
+
 Input: reviewed application, current planning, and ignored infra/.env.native.json.
 Responsibility: user-run startup/backup/stop on a separately provisioned loopback schema/account hsaas_manual_native. child-environment.mjs owns the OS/runtime allowlist and rejects inherited Spring/JVM injection before resources exist.
 Output: ignored tmp/manual-demo-native/ logs, launch lock, control identity, persisted keys and complete private backup bundles.
@@ -20,7 +22,3 @@ The user later explicitly delegated deployment execution except secret/.env setu
 ## 2026-11-30 explicit Blockchain capture configuration
 
 manual-demo accepts --blockchain-config through blockchain-configuration.mjs, allowing only public mode/genesis/package/registry coordinates from an explicitly chosen JSON. Defaults remain disabled; inherited application settings remain rejected. No wallet read, worker process, provider call, WhatsApp option or runtime configuration copying is added. Node syntax only; launcher not executed.
-
-## 2026-11-30 explicit WhatsApp configuration
-
-whatsapp-configuration.mjs reads only the absolute path supplied by --whatsapp-config on start/resume. Blank public example contains no identifiers/secrets; private files stay ignored. Only backend child environment receives provider settings; inherited-env rejection stays intact. No option means disabled. Initialize/restore cannot enable sending; restored nonfinal snapshot jobs become UNKNOWN. No-migrate enablement requires installed V14. No database/runtime access was performed here; Sui options unchanged.

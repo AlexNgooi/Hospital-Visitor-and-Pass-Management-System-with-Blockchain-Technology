@@ -1,5 +1,7 @@
 # frontend 契约
 
+2026-12-07: main removes WhatsApp routes/navigation, opt-in UI/drafts/payload, settings/status display and sending-related copy. Overview topbar remains sticky at top:0 below modal/drawer layers, with natural document scrolling and the four existing charts. Historical capability fields are fixed to NOT_ENABLED/null for wire compatibility. Actual browser acceptance is user-run / NOT_RUN.
+
 ## 2026-12-06 Admin Overview chart redesign (supersedes its compact viewport rules below)
 
 Admin Overview now scrolls with the document at every size. Its equal-width cards are always one column: daily registration line, issue/actual-return lines, visitor-type donut, current inventory donut. Only a donut's ring and semantic count/share table may share a row; they stack at <=650px. Existing header, applied filters, date range, details, polling/stale handling, KPI semantics and export permissions remain. Other admin lists and staff queue viewport frames are unchanged. See the administration CONTEXT and MANUAL_ADMIN for source boundaries and user-run acceptance; source checks do not constitute browser/business acceptance.

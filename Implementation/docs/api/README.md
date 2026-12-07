@@ -1,5 +1,7 @@
 # Reviewed OpenAPI generation input
 
+2026-12-07: the WhatsApp increment is removed from current main and available only in [the saved branch](https://github.com/AlexNgooi/Hospital-Visitor-and-Pass-Management-System-with-Blockchain-Technology/tree/codex/whatsapp-notification-archive). Frozen historical foundation OpenAPI/generated types remain unchanged and do not establish current routes. Registration legacy replay fields are inert; no active messaging API is published.
+
 `openapi.json` is an exact input mirror of
 `../evidence/modules/M00/openapi.json`, source commit
 `42bc95c68df2bc392fbd2e3ad72096a53929975e`. It was synchronized on the M01
@@ -45,10 +47,6 @@ The incremental admin OpenAPI now describes password/confirmPassword creation, o
 ## 2026-11-30 Blockchain increment
 
 [blockchain.openapi.json](blockchain.openapi.json) owns the V13 ADMIN proof read/verify/retry contract and configured capability values. Frontend uses feature-local runtime schemas; frozen foundation/generated contracts remain unchanged. Writes enqueue database work only; native worker owns remote Testnet I/O. [MANUAL_BLOCKCHAIN](../runbooks/MANUAL_BLOCKCHAIN.md) records encoding, reconciliation, disabled defaults and NOT_RUN runtime checks.
-
-## 2026-11-30 WhatsApp increment
-
-[whatsapp.openapi.json](whatsapp.openapi.json) supplements current source with protected status/revoke/reconcile, exact signed callbacks, optional grant and capability values. It documents this increment; the frozen foundation mirror/generated declaration stays historical and untouched. No live acceptance. See [MANUAL_WHATSAPP](../runbooks/MANUAL_WHATSAPP.md).
 
 ## 2026-12-06 readable audit increment
 

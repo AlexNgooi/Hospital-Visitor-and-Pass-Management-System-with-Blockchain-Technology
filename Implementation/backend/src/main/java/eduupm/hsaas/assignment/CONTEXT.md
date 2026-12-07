@@ -1,5 +1,7 @@
 # 2026-11-16 atomic approval and issue
 
+2026-12-07: physical handover no longer injects or calls a notification service. Issue, review, inventory, audit INSERT fix, idempotency and Sui capture remain in their original transaction. No new external message work is created.
+
 2026-12-06 audit readability: LifecycleStore freezes only canonical pass codes/generated loan references/category for future manual/shared lifecycle events, including disable/lost/overdue. Arbitrary legacy labels remain outside evidence. AssignmentAuditRead is an ADMIN/transaction/environment/source guarded bounded facet; exact commitment_event_id links a loan to its event, and actual-return fields appear only on return events. Current labels/status and immutable loan/destination facts are distinct. It selects no registration form data and calls no mutation during reads.
 
 ## Inventory naming
@@ -49,7 +51,3 @@ V11/new manual enrollment removes required physical destination binding. New iss
 ## 2026-11-30 Blockchain linkage
 
 Manual and historical lifecycle owners pass assignment context into the single existing audit append without changing authority, transitions or idempotent replay. Enabled finite capture shares eventId/outer transaction; disabled mode queues nothing. Issue/return staff remain independent; LOST is not actual return. No WhatsApp change.
-
-## 2026-11-30 WhatsApp handover hook
-
-ManualLifecycle calls the optional notification service only while creating each new manual assignment. One combined job per assignment joins approval/issue/audit/idempotency and rolls back with batch conflict. No-pass, scans, returns, overdue and replay do not enqueue. Disabled/Tryout return before creating work. Root remains sole consent/contact owner; permissions/cardinality/destination/source/lock rules stay intact. V14/business/provider checks NOT_RUN. Sui belongs to its independent module.

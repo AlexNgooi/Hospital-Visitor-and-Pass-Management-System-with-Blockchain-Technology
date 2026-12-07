@@ -1,5 +1,7 @@
 # 当前目录与职责
 
+2026-12-07: notification backend/frontend folders, Twilio SDK, gateway/config scripts and incremental API are removed from main. Archived implementation: [WhatsApp branch](https://github.com/AlexNgooi/Hospital-Visitor-and-Pass-Management-System-with-Blockchain-Technology/tree/codex/whatsapp-notification-archive). V14 remains byte-identical migration history; main has no sending capability.
+
 | 路径 | 职责 |
 |---|---|
 | AGENTS.md / CONTEXT.md | 小型导航、授权和工作区契约 |
@@ -19,7 +21,3 @@
 | output/ | 既有导出原型/材料，非当前代码或运行指南 |
 
 修改影响见 [PROJECT_MAP](PROJECT_MAP.md)。已移除的旧planning图、Figma导入资产和生成脚本由Git历史保留，不另建archive副本。
-
-## WhatsApp source increment — 2026-11-30
-
-backend notification package owns durable jobs/lease/status, Twilio adapter/signature callbacks and protected operational APIs. RegistrationNotificationPort owns minimal consent/contact projection; ManualLifecycle calls enqueue only inside new physical issue. frontend features/notifications owns role-separated status/recovery; registration owns the optional checkbox. scripts/whatsapp-configuration.mjs reads only an explicit private path; infra/.env.whatsapp.example.json is blank/public. [MANUAL_WHATSAPP](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md) and [API increment](../Implementation/docs/api/whatsapp.openapi.json) define user-run enablement. V14 is unexecuted; independent blockchain V13 is not implemented here.

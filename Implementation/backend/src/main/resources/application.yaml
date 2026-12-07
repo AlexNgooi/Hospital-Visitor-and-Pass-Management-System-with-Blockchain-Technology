@@ -44,7 +44,7 @@ hsaas:
   environment: ${HSAAS_ENVIRONMENT:production}
   reader-mode: ${READER_MODE:disabled}
   mrn-mode: ${MRN_MODE:manual}
-  notification-mode: ${NOTIFICATION_MODE:disabled}
+  notification-mode: disabled
   blockchain-mode: ${BLOCKCHAIN_MODE:disabled}
   secure-cookie: true
   request-idle: 30m
@@ -56,15 +56,3 @@ hsaas:
   hash-key: ${IDEMPOTENCY_HMAC_KEY:}
   # Keep previous key versions until their result retention and bounded in-flight window have ended.
   hash-keys: {}
-
-  # New Tryout accounts cannot send custom HSAAS details. Explicit compatible API configuration is required.
-  whatsapp:
-    account-type: ${WHATSAPP_ACCOUNT_TYPE:tryout}
-    delivery-mode: ${WHATSAPP_DELIVERY_MODE:session}
-    account-sid: ${TWILIO_ACCOUNT_SID:}
-    auth-token: ${TWILIO_AUTH_TOKEN:}
-    from: ${TWILIO_WHATSAPP_FROM:}
-    content-sid: ${TWILIO_CONTENT_SID:}
-    callback-base-url: ${WHATSAPP_CALLBACK_BASE_URL:}
-    return-location: ${WHATSAPP_RETURN_LOCATION:}
-    worker-enabled: ${WHATSAPP_WORKER_ENABLED:false}

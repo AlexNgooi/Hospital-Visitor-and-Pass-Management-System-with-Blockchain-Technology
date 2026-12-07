@@ -16,8 +16,8 @@ const field = z.object({
 }).strict();
 export const schemaReply = z.object({
   formContext: formContextSchema, fieldSchemaVersion: z.literal("manual-registration-v3"), source: z.literal("SYNTHETIC"),
-  notificationStatus: z.enum(["NOT_ENABLED", "AVAILABLE", "TRYOUT_RESTRICTED"]),
-  whatsapp: z.object({ policyVersion: z.literal("whatsapp-pass-details-v1"), text: z.string().min(1).max(1000) }).strict().nullable().optional(),
+  notificationStatus: z.literal("NOT_ENABLED"),
+  whatsapp: z.null().optional(),
   privacy: z.object({ policyVersion: z.literal("synthetic-privacy-v1"), text: z.string().min(1).max(1000) }).strict(),
   terms: z.object({ policyVersion: z.literal("penjaga-pass-terms-v1"), text: z.string().min(1).max(1000) }).strict(),
   categories: z.array(z.object({ id: z.string().regex(/^[1-9][0-9]*$/), code: z.enum(["PENJAGA", "EXECUTIVE", "VENDOR", "CONTRACTOR"]),
@@ -51,7 +51,6 @@ export interface Submission {
   readonly formData: Readonly<Partial<Record<FieldName, string | readonly string[]>>>;
   readonly privacyAcknowledgement: { readonly acknowledged: true; readonly policyVersion: "synthetic-privacy-v1" };
   readonly termsAcknowledgement?: { readonly acknowledged: true; readonly policyVersion: "penjaga-pass-terms-v1" };
-  readonly whatsappOptIn?: { readonly granted: true; readonly policyVersion: "whatsapp-pass-details-v1" };
   readonly mrnValidationToken?: string;
 }
 /** Public CSRF transport never retries writes; one immutable command owns the original serialized body/key. */

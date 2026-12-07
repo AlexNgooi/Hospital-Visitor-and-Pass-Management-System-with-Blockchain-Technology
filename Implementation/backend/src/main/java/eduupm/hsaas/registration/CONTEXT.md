@@ -1,5 +1,7 @@
 # R01 current contract — 2026-10-27
 
+2026-12-07: notification contact/consent projections and fresh opt-in creation are removed. The retained v4 canonical codec is used only for successful historical replay; a new command carrying the retired opt-in property is rejected. Privacy/Penjaga terms and existing form/replay authority remain.
+
 2026-12-06 audit readability: RegistrationReportingPort.auditReferences is a bounded ADMIN/transaction/environment/SYNTHETIC-scoped facet returning reference/category/status/timestamps/reviewer/rejection and saved destinations, without selecting form JSON. Visitor names still use reportNames only on an explicit locally audited detail POST. Submission snapshots freeze generated public reference and finite category, not personal fields. Form/request/replay versions stay unchanged.
 
 2026-11-16 user name-display decision supersedes the masked-name presentation below: the authorized staff queue adds visitorDisplayName containing at most twelve Unicode characters plus an ellipsis. Existing maskedVisitorName and masked identifiers/detail, lifecycle and report projections retain their prior behavior. QueueItem diagnostics are redacted; no schema migration or public name endpoint is added.
@@ -25,7 +27,3 @@ Current staff pass-list/history exception: RegistrationLifecyclePort.passVisitor
 ## 2026-11-17 registration destinations (supersedes current v2-only statements)
 
 Fresh forms use v3: Executive requires Ward, patient name and bed. Penjaga retains trusted MRN/mock/manual-fallback behavior and Ward-only selection; Vendor/Contractor retain company/multiple destinations without added verification. V1/v2 history and successful canonical replay bytes remain compatible. V11 captures registration destination code/name; old backfill reflects migration-time labels. RegistrationReportingPort supplies current-ADMIN, environment-scoped, name-only batches for explicit audited personal reports, excluding identity/contact/patient fields. New source does not run without coordinated V11. SQL/browser/business acceptance NOT_RUN; see docs/runbooks/MANUAL_DESTINATIONS.md from Implementation.
-
-## 2026-11-30 WhatsApp root facet
-
-RegistrationNotificationPort keeps the sole raw form/contact owner. It locks root then consent, returns only approved fields, and discovers exact consent-bearing root IDs for signed STOP. Optional sending consent is off by default, unavailable in disabled/new Tryout, policy-versioned and captured in the original creation/replay transaction. Absent property retains historical canonical bytes; present uses v4 encoding for current v3 form. Privacy/Penjaga terms stay distinct; patient/identity data never enters messaging. No historical grants/jobs.

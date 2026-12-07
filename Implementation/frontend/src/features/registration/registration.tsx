@@ -14,7 +14,7 @@ import "./registration.css";
 
 interface Draft {
   readonly context: string; readonly category: string; readonly values: Partial<Record<FieldName, string>>;
-  readonly whatsappOptedIn?: boolean; readonly step: number; readonly acknowledged: boolean; readonly termsAcknowledged: boolean; readonly feedback: Feedback | null;
+  readonly step: number; readonly acknowledged: boolean; readonly termsAcknowledged: boolean; readonly feedback: Feedback | null;
 }
 interface Pending { readonly command: Command<Receipt>; readonly original: Draft }
 const common = new Set<FieldName>(["fullName", "identificationType", "identificationNumber", "phone"]);
@@ -75,7 +75,7 @@ export function RegistrationPage({ port = registrationPort, entryPort, vault }: 
       <h1 ref={heading} tabIndex={-1}>Pendaftaran diterima</h1>
       <p>Tunjukkan rujukan ini di kaunter untuk pengesahan.</p>
       <p className="registration-reference">{receipt.publicReference}</p>
-      <p className="muted">Pengesahan kakitangan masih diperlukan. Notifikasi WhatsApp bergantung pada persetujuan, konfigurasi dan status penghantaran.</p>
+      <p className="muted">Pengesahan kakitangan masih diperlukan sebelum pass dikeluarkan.</p>
       <p className="muted">Untuk pendaftaran seterusnya, imbas QR semasa di kaunter. Halaman kaunter tidak perlu dimuat semula.</p>
     </section> : pending ? <section className="registration-result" aria-live="polite">
       <span className="eyebrow">HSAAS · PENDAFTARAN</span>
@@ -101,7 +101,6 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [category, setCategory] = useState(initial?.category ?? ""), [values, setValues] = useState(initial?.values ?? {});
   const [step, setStep] = useState(initial?.step ?? 0), [acknowledged, setAcknowledged] = useState(initial?.acknowledged ?? false);
-  const [whatsappOptedIn, setWhatsappOptedIn] = useState(initial?.whatsappOptedIn ?? false);
   const [termsAcknowledged, setTermsAcknowledged] = useState(initial?.termsAcknowledged ?? false);
   const [feedback, setFeedback] = useState<Feedback | null>(initial?.feedback ?? null), [checking, setChecking] = useState(false), [feedbackError, setFeedbackError] = useState("");
   const [errors, setErrors] = useState<Partial<Record<FieldName | "privacyAcknowledgement" | "termsAcknowledgement", string>>>({});
@@ -122,8 +121,8 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
     return () => { alive = false;abort.abort();fence.current++;activeMrn.current?.controller.abort();activeMrn.current=null; };
   }, [entry, port, loadAttempt]);
   const current = schema?.categories.find(item => item.code === category);
-  useEffect(() => { onDraft({ context: contextKey(entry), category, values, step, acknowledged, termsAcknowledged, whatsappOptedIn, feedback }); },
-    [entry, category, values, step, acknowledged, termsAcknowledged, whatsappOptedIn, feedback, onDraft]);
+  useEffect(() => { onDraft({ context: contextKey(entry), category, values, step, acknowledged, termsAcknowledged, feedback }); },
+    [entry, category, values, step, acknowledged, termsAcknowledged, feedback, onDraft]);
   useEffect(() => { stage.current?.focus(); }, [step]);
   useEffect(() => {
     // Focus only after a validation gesture; clearing one field must not steal focus while other errors remain.
@@ -210,15 +209,14 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
       .map(field => [field.name, field.kind === "DESTINATIONS" ? (values[field.name] ?? "").split(",")
         : values[field.name] ?? (field.name === "identificationType" ? "IC" : "")]));
     const body: Submission = { formContext: entry.formContext, categoryCode: current.code, fieldSchemaVersion: schema.fieldSchemaVersion,
-      ...(schema.whatsapp && whatsappOptedIn ? { whatsappOptIn: { granted: true as const, policyVersion: schema.whatsapp.policyVersion } } : {}),
       formData, privacyAcknowledgement: { acknowledged: true, policyVersion: schema.privacy.policyVersion },
       ...(current.code === "PENJAGA" ? { termsAcknowledgement: { acknowledged: true as const, policyVersion: schema.terms.policyVersion } } : {}),
       ...(current.code === "PENJAGA" && feedback?.validationToken ? { mrnValidationToken: feedback.validationToken } : {}) };
-    onSubmit(body, { context: contextKey(entry), category, values, step, acknowledged, termsAcknowledged, whatsappOptedIn, feedback });
+    onSubmit(body, { context: contextKey(entry), category, values, step, acknowledged, termsAcknowledged, feedback });
   };
   const changeCategory = (value: string) => {
     mrnRequest.current?.controller.abort();mrnRequest.current=null;automaticMrnKey.current=null;
-    revision.current++;setCategory(value);setFeedback(null);setFeedbackError("");setAcknowledged(false);setTermsAcknowledged(false);setWhatsappOptedIn(false);setChecking(false);setErrors({});
+    revision.current++;setCategory(value);setFeedback(null);setFeedbackError("");setAcknowledged(false);setTermsAcknowledged(false);setChecking(false);setErrors({});
     // Retain common fields only: another category cannot inherit hidden MRN/company/purpose properties.
     setValues(previous => ({ ...Object.fromEntries(Object.entries(previous).filter(([name]) => common.has(name as FieldName))),
       identificationType: value === "EXECUTIVE" ? previous.identificationType ?? "IC" : "IC" }));
@@ -291,15 +289,6 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
         aria-invalid={Boolean(errors.privacyAcknowledgement)} aria-describedby={errors.privacyAcknowledgement ? "registration-privacy-error" : undefined}
         onChange={event => {setAcknowledged(event.target.checked);setErrors(previous => ({...previous,privacyAcknowledgement:undefined}));}} />
         <label htmlFor="registration-privacyAcknowledgement">Saya telah membaca dan mengakui notis demo ini.</label></div>
-      {/* Optional provider consent is never inferred from privacy or pass terms. */}
-      {schema.whatsapp && <section aria-label="WhatsApp pilihan">
-        <p className="registration-policy">{schema.whatsapp.text}</p>
-        <p className="muted">Satu mesej bagi setiap pass yang dikeluarkan. Berbilang pass menerima berbilang mesej.</p>
-        <div className="registration-ack"><input id="registration-whatsapp" type="checkbox" checked={whatsappOptedIn}
-          onChange={event => setWhatsappOptedIn(event.target.checked)} />
-          <label htmlFor="registration-whatsapp">Pilihan: Saya bersetuju menerima butiran pass melalui WhatsApp.</label></div>
-      </section>}
-      {schema.notificationStatus === "TRYOUT_RESTRICTED" && <p className="muted">WhatsApp HSAAS belum tersedia dalam akaun Tryout ini. Pendaftaran masih boleh diteruskan.</p>}
       {errors.privacyAcknowledgement && <p id="registration-privacy-error" className="feedback-sr-only">{errors.privacyAcknowledgement}</p>}</>}
     <div className="registration-actions">{step > 0 && <Button variant="secondary" onClick={() => {setErrors({});setStep(step - 1);}}>Kembali</Button>}
       <Button disabled={checking} onClick={step === 2 ? send : next}>{step === 2 ? "Hantar pendaftaran" : "Seterusnya"}</Button></div>

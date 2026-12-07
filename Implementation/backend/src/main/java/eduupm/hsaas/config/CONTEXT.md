@@ -1,5 +1,7 @@
 # config contract
 
+2026-12-07: the Twilio webhook matcher and CSRF exception are removed. All /api/integrations/** machine paths remain denied before adapter access. Browser session/role/CSRF and independent Sui behavior are unchanged.
+
 - **Inputs**: planning/02 security boundaries and M00 SESSION_SPIKE.md/README.md. Shared changes belong to M00/coordinator.
 - **Responsibility**: validate closed capabilities, configure one JPA/JDBC transaction manager, Spring Session/CSRF/security and safe API response persistence.
 - **Outputs**: secure host-only cookies by default; explicit loopback local profile; buffered API responses until session persistence completes.

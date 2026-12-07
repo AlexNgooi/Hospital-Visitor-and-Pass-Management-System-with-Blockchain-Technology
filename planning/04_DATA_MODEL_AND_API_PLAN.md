@@ -1,5 +1,7 @@
 # 数据、API 与事务契约
 
+2026-12-07: WhatsApp functionality is removed from main. Existing V14 migration bytes and database tables/history are retained without mutation. Registration keeps the retired v4 encoder solely for already-successful command replay and rejects new opt-in properties after replay lookup. Reserved capability fields return NOT_ENABLED/null. No active notification read/write/send API or CSRF exemption remains; the incremental WhatsApp OpenAPI is archived with its implementation.
+
 ## 2026-12-06 Overview 图表投影（无 wire 或数据变更）
 
 继续使用受 ADMIN 授权的现有 reports 聚合：day/category 来自日期范围内 submitted_at，dayIssued 来自 issued_at，dayReturned 仅 closure_reason=RETURNED 的 returned_at；库存 available/issuedCards/lostCards/disabledCards 是现有类别范围内当前快照、不使用日期/地点。前端只改变折线/环形图和纵向布局；零分母不产生百分比，零类别仍保留，LOST 不合并进实际归还。PNG 使用点击时同一已呈现快照的四张 SVG（含环形图图例）并保留 CSRF chart-exports 审计、过期/权限/重复点击限制。CSV、查询参数、后端、迁移、链/通知边界不变。
@@ -275,17 +277,3 @@ CreateStaff 使用 login/fullName/role/password/confirmPassword；返回 Saved�
 This branch owns forward-only V13 after verified V12; V14 is reserved for the independent WhatsApp chat. V13 is NOT_RUN. Earlier future-only descriptions above are superseded for Blockchain source; notification contracts remain unchanged. blockchain_identities, blockchain_outbox and blockchain_worker_evidence implement finite same-transaction capture, private nonce/canonical evidence, lease fencing, pre-submit signed bytes/digest, separate verification and known-failure recovery. No historical enqueue. System/pass views share the existing audit eventId. Password/hash/PII fields are never selected. Only random event/actor IDs and a deployment-bound commitment reach Testnet.
 
 Actual protocol, allowlist/encoding, state transitions and user-run rollout: [MANUAL_BLOCKCHAIN](../Implementation/docs/runbooks/MANUAL_BLOCKCHAIN.md). HTTP wire: [blockchain.openapi.json](../Implementation/docs/api/blockchain.openapi.json). Default disabled; no migration/publication/transaction/application/SQL/browser/business/concurrency acceptance executed. Applied migrations and historical evidence are unchanged.
-
-## 2026-11-30 WhatsApp V14 与接口增量（覆盖上文通知目标模型）
-
-基线最高 V12，独立 Blockchain 预留 V13，本分支只编写 V14，不建 V13 占位、不执行迁移。最终整合顺序由用户审阅，禁止先应用 V14 后再用 repair/out-of-order 掩盖低版本冲突。V1–V12 不修改。
-
-- registration_consents 复用 `(registration_id,purpose)` PK，加 revoked_at 与 WHATSAPP_PASS_DETAILS；不制造 consent_id。仅新登记显式 true 记录版本/服务端时间；缺同意无 job。新增可选请求字段参与 canonical v4，缺字段保留原 v1/v2/v3 字节/replay。
-- notification_jobs 的 assignment_id + kind UNIQUE，provider_message_id UNIQUE nullable；复合 FK 指向原同意 PK。受控 payload 仅批准消息字段，phone 在发送时通过根读取。记录 template_version、dispatch_profile、version、lease_token/expiry、submitted_at 和 safe_error；profile 绑定 environment/account/sender/mode/ContentSid，配置变化不套用到旧队列。
-- 45s SUBMITTING 短 lease，不在锁内发 HTTP；过期/不明 UNKNOWN，永不自动回 QUEUED。gate 同序锁及 attempt fencing 防止旧 worker 释放新 lease；明确响应后保留三秒间隔。原始交付、审计、幂等与 job 同事务；历史不补发。
-- Twilio 状态 webhook 没有保证的 event ID/time：notification_receipts.receipt_key 是 job/SID/归一化状态/error 的 SHA-256 去重键，时间只记本地 received_at，不假造 occurred_at。不存 raw callback/PII。DELIVERED 不被晚到 sent/queued/failed 降级；read 仅映射 DELIVERED，不宣称已读。
-- notification_inbound 按 provider SID 去重，只存 HMAC contact digest/接收时间；notification_sessions 保存 provider 核验的实际入站时间和 STOP 状态。hash 绑定环境/账号/sender，不按 webhook 到达时间延长窗口。provider GET 在事务外；STOP 撤销相应已有登记 grant，START 不恢复旧 grant。恢复后的非终结快照任务转 UNKNOWN，不重发。
-- `GET /api/{admin|staff}/notifications` 是当前权限下安全分页；`POST .../{id}/reconcile` 显式只读既有 SID，不接收任意 provider ID；请求 version 不得领先当前版本，同一只读请求可在回调推进版本后安全重复，更新仍锁当前行并 fencing。`POST .../consents/{registration}/revoke` 为幂等负向偏好，不能替人授权 opt-in；已提交不谎报撤回。读取可见历史状态，disabled/restricted 写操作拒绝。
-- 仅 `/api/integrations/whatsapp/inbound` 和 `/api/integrations/whatsapp/status/{job}/{attempt}` 的精确签名 POST 替代浏览器 CSRF；验证 URL 来自私有配置，不信任 Host/Forwarded。callback-before-response、重复与乱序通过行锁/SID 约束处理。其他 integration 路径继续 disabled。
-
-当前接口补充：[whatsapp.openapi.json](../Implementation/docs/api/whatsapp.openapi.json)。原 foundation OpenAPI/generated declarations 保留历史，不冒充全应用当前合同。运行/迁移/真实投递验收 NOT_RUN，见 [MANUAL_WHATSAPP](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md)。Sui 接口/迁移仍由另一模块维护，本次不改变其语义。

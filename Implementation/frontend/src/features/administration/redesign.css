@@ -118,6 +118,8 @@
 }
 
 /* Overview density keeps the existing visual hierarchy; details live on their own authorized route. */
+/* Keep navigation visible during document scrolling, below the existing modal/drawer overlay layers. */
+.workspace-admin-overview .topbar { position: sticky; top: 0; z-index: 10; }
 .admin-overview .admin-heading { align-items: center; }
 .admin-overview .admin-details-button { flex-shrink: 0; white-space: nowrap; }
 .admin-overview-metric-groups { display: grid; grid-template-columns: 4fr 3fr; gap: 12px; min-width: 0; }

@@ -1,5 +1,21 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 WhatsApp removal and sticky-header source
+
+The user discontinued WhatsApp notification, requested its complete implementation saved to a new GitHub branch, main cleaned locally/remotely, and the cleaned version opened. The archive is `codex/whatsapp-notification-archive` at `84c6c24`; current main cleanup is prepared in `C:/Users/alexy/.codex/worktrees/remove-whatsapp-from-main/FYP Dev`. It preserves the registration audit INSERT fix `7a4f318`, Overview charts and the sticky topbar. Messaging navigation, opt-in, enqueue/worker/provider/callback code and configuration entry points are removed; there is no sending mode to enable.
+
+Applied V14 SQL and existing tables/data are retained unchanged as migration/history compatibility. Retired v4 successful-command replay and inert NOT_ENABLED/null capability fields remain; new notification opt-ins are rejected. The native launcher keeps the existing restore-only guard for historical pending snapshots but does not query notification tables on normal startup. No database cleanup/migration, secret copy or worker lifecycle action is part of this removal. Sui capture uses the existing public coordinates.
+
+Prepared restart command for this user-authorized switch; actual READY/backup/source status is recorded in planning/10 after execution:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/remove-whatsapp-from-main/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-config 'C:/Users/alexy/.codex/worktrees/remove-whatsapp-from-main/FYP Dev/Implementation/infra/blockchain.testnet.json'
+```
+
+Entry remains `http://127.0.0.1:15417/admin`; the same runtime-root, database and keys are reused. Never start a second instance. The mixed Blockchain/WhatsApp deployment instructions below are historical; current main has no WhatsApp option. Browser/business acceptance stays user-run / NOT_RUN.
+
 ## 2026-12-07 user-authorized vendor registration fix startup
 
 The user's “启动新的” request authorized switching the owned application to `codex/vendor-registration-fix`, implementation `7a4f318`, at `C:/Users/alexy/.codex/worktrees/vendor-registration-fix/FYP Dev`. The shared audit INSERT now has seven placeholders for seven columns/bindings; the former mismatch rolled back audited registration submissions. Backend skip-tests packaging, frontend build and launcher preflight passed. The launcher reached READY at approximately 12:01 MYT, with backend health and frontend login both HTTP 200. Vendor submission, original-command recovery and staff queue acceptance remain user-run / NOT_RUN.

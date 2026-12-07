@@ -1,5 +1,7 @@
 # R01 manual form UI — 2026-10-27
 
+2026-12-07: WhatsApp checkbox, policy, draft state and submit property are removed. Registration receipt only describes counter verification. Deprecated response fields are accepted only as NOT_ENABLED/null; normal privacy, terms, grant binding and UNKNOWN recovery remain.
+
 2026-11-16: RegistrationPage subscribes to the existing ephemeral entry vault even while displaying its confirmed receipt. A newly captured scan clears only that completed receipt and mounts RegistrationEntry for the new exchange; it never reuses a consumed grant. Pending/UNKNOWN submissions keep their immutable original command until confirmed. This fixes same-document rescans without refreshing the staff QR or resetting another visitor's form.
 
 - Current manual-registration-v2 metadata renders IC-only Penjaga/Vendor/Contractor, IC-or-LESEN Executive, Penjaga address/MRN, Executive ward/patient and company/multiple locations for Vendor/Contractor. No legacy extra mandatory fields.
@@ -19,7 +21,3 @@ Verification: component/transport tests, disposable MySQL/servlet and browser ev
 ## 2026-11-17 v3 forms
 
 Current metadata requires Executive Ward/patient name/bed. Ward/Other kind filters apply only to Executive/Penjaga; vendor/company and multiple destinations are retained. The existing server-bound Penjaga lookup and explicit failure/manual fallback remain. V3 is required for new submissions; old history/replay remains server-readable. Build/lint are separate from user-run SQL/business acceptance (NOT_RUN).
-
-## 2026-11-30 independent WhatsApp consent
-
-Grant-bound metadata adds nullable WhatsApp policy and NOT_ENABLED/TRYOUT_RESTRICTED/AVAILABLE capability. Optional checkbox starts unchecked, separate from privacy/terms, explaining per-assignment multi-pass messages. Only explicit true adds whatsappOptIn to the immutable submission; draft/recovery memory retains it. Disabled/restricted show no consent control. Receipt never claims delivery; existing grant/MRN/category/UNKNOWN fences remain.

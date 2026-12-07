@@ -1,5 +1,7 @@
 # 当前需求与验收
 
+2026-12-07 用户取消 main 的 WhatsApp notification 范围。旧需求/验收描述仅为历史，完整实现及免费测试分支已保存到 [archive](https://github.com/AlexNgooi/Hospital-Visitor-and-Pass-Management-System-with-Blockchain-Technology/tree/codex/whatsapp-notification-archive)。当前不展示通知菜单、登记同意或 WhatsApp 能力，不创建/派发消息；保留登记/发还/审计、Overview 四图及固定顶栏。移除功能不删除已应用迁移或数据库历史。
+
 ## 2026-12-06 已确认的 Admin Overview 图表
 
 保留 Overview header、筛选与日期范围、View details、Refresh、CSV/图表导出和 KPI 口径。四张等宽卡片始终单列上下排列、左右对齐，顺序为 Daily registrations 折线图、Pass issues & actual returns 双折线图（Issued / Actually returned）、Registrations by visitor type 环形图、Pass inventory · All destinations 环形图。允许整页纵向滚动，不固定整页高度或裁切；窄屏只有环形图卡片内部由左右布局重排为上下布局。

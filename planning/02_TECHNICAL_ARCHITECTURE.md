@@ -1,5 +1,7 @@
 # 当前技术架构
 
+2026-12-07: main has no WhatsApp runtime package, Twilio dependency, notification worker, callback exemption or provider configuration. All machine integration paths remain closed; Sui capture/worker and existing browser authority are preserved. Applied V14 and old audit/replay compatibility are inert historical artifacts, not sending capability.
+
 更新：2026-11-10。当前部署形态为本机进程；具体数据/锁序/错误协议见 [04](04_DATA_MODEL_AND_API_PLAN.md)，业务与验收见 [03](03_REQUIREMENTS_AND_TEST_PLAN.md)。
 
 | 组件 | 当前职责与边界 |
@@ -45,9 +47,3 @@ SQL 测试以受限 test runner 创建随机测试库；故障场景仅断开测
 LocalAuditPort calls finite capture in the outer domain transaction only when explicitly configured for Testnet. Lifecycle supplies assignment context to the same audit event. Backend never reads a signer or calls RPC. Native worker owns one 45-second fenced lease and releases row locks before gRPC/signing/submission. Durable signed bytes/digest precede submission; UNKNOWN first reconciles receipt/digest and only deliberate original-transaction replay is available. Live genesis/package/registry/type/publisher and recomputed local evidence must match. V13's narrow worker evidence view requires no form/account-credential SELECT grant.
 
 Native --blockchain-config admits only explicitly selected public deployment coordinates, preserving child-environment isolation and disabled defaults. Worker configuration/key remain separate outside Git. WhatsApp is unchanged. [MANUAL_BLOCKCHAIN](../Implementation/docs/runbooks/MANUAL_BLOCKCHAIN.md) owns rollout and limitations.
-
-## 2026-11-30 WhatsApp 独立实施增量
-
-`codex/whatsapp-notifications` 基于账号简化 b336dfa，默认关闭。仅对新的手动 pass 交付，在原事务写每 assignment 唯一 COMBINED_PASS_DETAILS job；No pass、归还、逾期及历史不补发。RegistrationNotificationPort 保持根/同意/最少联系信息唯一归属。短事务锁根/consent → card → assignment → gate → job，提交 SUBMITTING 后释放锁再调 Twilio；45 秒 lease/fencing，过期或未知转 UNKNOWN，不自动重发。回调只开放精确 POST 路径，以官方 SDK 校验配置的公网 HTTPS URL、全部 form 参数和 AccountSid，其他 integration 路径保持关闭；浏览器仍受 session/epoch/角色/CSRF 限制。状态 UI 不含消息正文、姓名/电话/患者字段，ADMIN 不因此获得发还权限。
-
-新 Tryout 不支持真实 HSAAS 自定义内容，按 TRYOUT_RESTRICTED 阻止 opt-in/jobs/sends；兼容 legacy Sandbox API 仅在已验证真实入站 24h 窗口发送，正式自定义模板需注册 sender/审批。Console 演示消息不作为 HSAAS 投递或 Meta 解锁证据。配置、模板、HTTPS 回调、状态恢复和未执行项见 [MANUAL_WHATSAPP](../Implementation/docs/runbooks/MANUAL_WHATSAPP.md)。不实施或发送 Sui 交易。

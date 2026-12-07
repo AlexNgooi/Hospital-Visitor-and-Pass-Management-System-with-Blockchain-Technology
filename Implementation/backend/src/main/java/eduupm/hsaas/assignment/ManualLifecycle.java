@@ -176,9 +176,6 @@ final class ManualLifecycle {
                     root.categoryCode());
             for(var destination:root.destinations()) store.jdbc.update("INSERT INTO assignment_destinations(assignment_id,destination_id,destination_code,destination_name) VALUES(?,?,?,?)",
                     id,LifecycleInput.decimal(destination.id()),destination.code(),destination.label());
-            // Enqueue only this new physical handover; replay, old history and no-pass never backfill work.
-            if(service.notifications!=null) service.notifications.enqueue(registration,id,reference,card.code(),
-                    root.destinations().stream().map(RegistrationLifecyclePort.Destination::label).toList(),selection.due());
             service.changeCard(card,"ISSUED");
             event("ISSUED",card.id(),id,registration,actor,card.status(),"ISSUED",card.version(),card.version()+1,null,now);
         }

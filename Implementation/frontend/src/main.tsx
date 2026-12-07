@@ -11,7 +11,6 @@ import "./app/entry";
 import { registrationFeatures } from "./features/registration";
 import { counterReviewFeatures } from "./features/counter/review";
 import { counterLifecycleFeatures, adminInventoryFeatures } from "./features/counter/lifecycle";
-import { notificationFeatures } from "./features/notifications/slots";
 import { administrationFeatures } from "./features/administration";
 // Load the shared presentation layer after feature styles for consistent cross-module controls.
 import "./app/workspace-theme.css";
@@ -24,7 +23,6 @@ const applicationFeatures = [
   ...counterLifecycleFeatures,
   ...adminInventoryFeatures,
   ...administrationFeatures,
-  ...notificationFeatures,
 ];
 
 // Capture/clear the entry fragment before React bootstrap or any API request runs.

@@ -90,7 +90,7 @@ public final class RegistrationPayload {
                 fields.add(RequestEncoding.Field.object("termsAcknowledgement", List.of(acknowledged, stringField(terms, "policyVersion"))));
             }
         }
-        // Preserve every historical command byte sequence when the additive opt-in property is absent.
+        // Retain the retired v4 shape only for historical successful replay; new submissions reject its sending grant.
         if(input.has("whatsappOptIn")) {
             if(legacy || previous) throw RegistrationFields.invalid("whatsappOptIn");
             var opt=input.path("whatsappOptIn");

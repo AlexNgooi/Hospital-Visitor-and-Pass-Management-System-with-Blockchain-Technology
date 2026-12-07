@@ -35,8 +35,8 @@ export function WorkspaceShell({ slots }: { slots: readonly FeatureSlot[] }) {
   const adminOverview = !isStaff && /^\/admin\/?$/.test(location.pathname);
   const passes = isStaff && /^\/staff\/passes\/?$/.test(location.pathname);
   const base = isStaff ? "/staff" : "/admin";
-  const navigation = slots.filter((slot) => slot.role === user.role && (isStaff || ["/admin/users", "/admin/cards", "/admin/destinations", "/admin/audit", "/admin/notifications"].includes(slot.path)))
-    .sort((a, b) => isStaff ? 0 : ["/admin/users", "/admin/cards", "/admin/destinations", "/admin/audit", "/admin/notifications"].indexOf(a.path) - ["/admin/users", "/admin/cards", "/admin/destinations", "/admin/audit", "/admin/notifications"].indexOf(b.path));
+  const navigation = slots.filter((slot) => slot.role === user.role && (isStaff || ["/admin/users", "/admin/cards", "/admin/destinations", "/admin/audit"].includes(slot.path)))
+    .sort((a, b) => isStaff ? 0 : ["/admin/users", "/admin/cards", "/admin/destinations", "/admin/audit"].indexOf(a.path) - ["/admin/users", "/admin/cards", "/admin/destinations", "/admin/audit"].indexOf(b.path));
   // Resolve header labels from the same role-filtered routes, including the staff overview and trailing slashes.
   const currentPath = location.pathname.replace(/\/+$/, "");
   const current =

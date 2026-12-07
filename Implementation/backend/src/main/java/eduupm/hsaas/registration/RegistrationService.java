@@ -31,9 +31,6 @@ public final class RegistrationService {
     private final IdempotencyPort commands;
     private final FoundationProperties properties;
     private final HospitalVerificationPort hospital;
-    private eduupm.hsaas.notification.NotificationProperties notifications;
-    /** Installed by composition; legacy test constructors retain disabled behavior. */
-    public void notifications(eduupm.hsaas.notification.NotificationProperties value) { notifications=value; }
     private final SecureRandom random = new SecureRandom();
 
     public RegistrationService(JdbcTemplate jdbc, JsonMapper json, Clock clock, TransactionTemplate tx, QrEntryService entries,
@@ -57,10 +54,10 @@ public final class RegistrationService {
             if (categories.isEmpty()) { throw RegistrationFields.invalid("categoryCode"); }
             var destinations = store.destinations().stream()
                     .map(destination -> new DestinationOption(destination.code(), RegistrationMasking.destination(destination.label()), destination.kind())).toList();
-            return new SchemaReply(context, RegistrationFields.VERSION, "SYNTHETIC", notifications==null?"NOT_ENABLED":notifications.capability(properties),
+            return new SchemaReply(context, RegistrationFields.VERSION, "SYNTHETIC", "NOT_ENABLED",
                     new PrivacyPolicy(RegistrationFields.PRIVACY_VERSION, RegistrationFields.PRIVACY_TEXT), categories, destinations,
                     new PrivacyPolicy(RegistrationFields.TERMS_VERSION, RegistrationFields.TERMS_TEXT),
-                    notifications!=null && notifications.ready(properties)?new PrivacyPolicy(eduupm.hsaas.notification.NotificationProperties.POLICY,eduupm.hsaas.notification.NotificationProperties.POLICY_TEXT):null);
+                    null);
         });
     }
 
@@ -153,18 +150,11 @@ public final class RegistrationService {
                     if (!RegistrationFields.TERMS_VERSION.equals(terms.path("policyVersion").asString()))
                         throw new ApiFailure(409, "TERMS_POLICY_CHANGED", "Read the current pass terms.");
                 } else if (parsed.input().has("termsAcknowledgement")) throw RegistrationFields.invalid("termsAcknowledgement");
-                var opt=parsed.input().path("whatsappOptIn");
-                boolean opted=false;
-                if(!opt.isMissingNode()) {
-                    if(notifications==null || !notifications.ready(properties)) throw new ApiFailure(409,"INTEGRATION_DISABLED","WhatsApp pass details are unavailable.");
-                    if(!opt.path("granted").isBoolean() || !eduupm.hsaas.notification.NotificationProperties.POLICY.equals(opt.path("policyVersion").asString()))
-                        throw RegistrationFields.invalid("whatsappOptIn");
-                    opted=opt.path("granted").asBoolean();
-                }
+                // The retained v4 codec serves historical successful replay only; new sending grants are retired.
+                if(parsed.input().has("whatsappOptIn")) throw RegistrationFields.invalid("whatsappOptIn");
                 long registration = store.create(access, anonymous.scope(), category, destination, form, properties.mrnMode(), feedback);
                 store.recordDestinations(registration, destinations);
                 store.acknowledge(registration);
-                if(opted) store.optInWhatsApp(registration);
                 if (penjaga) store.acknowledgeTerms(registration);
                 entries.consume(access, registration);
                 String reference = store.reference(registration);

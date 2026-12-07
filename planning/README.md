@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-07 当前范围：WhatsApp notification 已从 main 撤下，完整实现与免费预设测试保存在 [独立分支](https://github.com/AlexNgooi/Hospital-Visitor-and-Pass-Management-System-with-Blockchain-Technology/tree/codex/whatsapp-notification-archive)；本机使用、Overview 单列图表及固定顶栏、账号/登记/发还/审计和 Sui Testnet 功能继续保留。V14 仅为已应用迁移历史，不提供发送能力。准确发布与运行状态见 [10](10_BASELINE_REVIEW.md)。
+
 更新：2026-11-17。这里只维护当前有效规范；已替代的模块聊天记录、旧图、原型资产和生成脚本已删除，历史版本可从 Git 查询。应用验收记录保存在 Implementation/docs/evidence/，不作为当前启动命令。
 
 | 需要做什么 | 入口 |
@@ -14,7 +16,7 @@
 | 后续连接 Sui Testnet | [Sui 本机接入计划](SUI_TESTNET.md) |
 | 直接运行最新版 | [本机运行指南](../Implementation/docs/runbooks/MANUAL_NATIVE.md) |
 
-Current native Java/Node/MySQL source includes both Sui Testnet proofs (V13) and Twilio WhatsApp notifications (V14), disabled by default. Source integration or Git publication does not switch a running application. Later explicitly authorized native deployment and audit startup supersede the original source-only NOT_RUN status for those specific operations; exact runtime, provider limits and remaining user acceptance are maintained in [10 current status](10_BASELINE_REVIEW.md) and the linked runbooks.
+Current main retains Sui Testnet proofs and removes the WhatsApp runtime integration. Git publication does not switch a running application; actual runtime readiness and remaining user acceptance belong to planning/10 and the current native runbook.
 
 M00–M07 与 R01–R03 已在本机 main 合并；2026-11-10用户明确要求合并并推送main，本轮最新UI、并行页面、Copy link、本机启动和planning清理一并纳入main。源码更新不会自动替换运行版。构建成功不等于已迁移数据库或通过用户手测。准确状态只在 [10](10_BASELINE_REVIEW.md) 维护。
 

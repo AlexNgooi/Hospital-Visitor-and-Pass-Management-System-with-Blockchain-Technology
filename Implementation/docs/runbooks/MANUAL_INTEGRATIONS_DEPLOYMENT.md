@@ -1,5 +1,7 @@
 # 本机接口部署交接：Sui Testnet 与 WhatsApp
 
+2026-12-07 current scope: WhatsApp runtime and callback gateway are removed from main. The mixed integration instructions below record the earlier V13/V14 deployment only; do not use them to enable messaging. Current restart commands belong to MANUAL_NATIVE. Sui deployment/worker records remain valid in their original scope; do not republish or restart the worker for this removal.
+
 2026-12-01。本次源码基于本机 main `f140dc4`，独立分支 `codex/integration-deployment-prep`，工作目录 `C:/Users/alexy/Documents/FYP Dev-deployment`。这份指南按阶段执行，每次只推进当前阶段。完整业务验收仍由用户执行，分别见 [Blockchain](MANUAL_BLOCKCHAIN.md) 和 [WhatsApp](MANUAL_WHATSAPP.md)。
 
 最新授权：用户随后明确要求助手执行后续部署，密钥和私密 `.env` 部分由用户处理。现已完成备份、V13/V14 迁移、新版启动，以及一次成功的 Testnet 合约发布和公开绑定核验。2026-12-06 用户完成凭据配置后，worker 已启动，原有两条待处理审计记录均 CONFIRMED / VERIFIED。下文逐步命令供复现/交接，不表示还需重新创建钱包、迁移、发布或再启动第二个 worker。历史失败与当前状态见 [baseline operator progress](../../../planning/10_BASELINE_REVIEW.md#same-day-operator-progress-after-preparation)。

@@ -1,5 +1,13 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 撤下 WhatsApp、保存独立分支并发布 main
+
+用户明确取消 WhatsApp notification，要求完整实现推送 GitHub 新分支，main（本机及远端）移除该功能，保留至 Overview 顶栏固定并打开清理后的版本。完整旧集成与免费试用 demo 已保存并核对至 `codex/whatsapp-notification-archive`，远端 head `84c6c24f785919a019b7fff5d40ef34044f1c2b1`；包括 trial 实现 `8c57c98`、固定顶栏 `e368679` 和后来 main 的登记审计 INSERT 修复 `7a4f318`。私密配置/密钥/备份/产物未上传。
+
+清理分支 `codex/remove-whatsapp-from-main` 从核对一致的本机/远端 main `db88194` 建立，worktree `C:/Users/alexy/.codex/worktrees/remove-whatsapp-from-main/FYP Dev`。删除 WhatsApp 菜单/页面、登记勾选/新同意、contact facet、发卡 enqueue、发送 worker/SDK、回调路由/CSRF 例外、配置 loader/gateway/公开模板及增量 API。Overview 四图、顶栏固定和其他 main 功能保留。已应用 V14 字节、数据库历史、旧审计枚举及成功 v4 请求重放保持兼容；保留的 capability 字段只能 NOT_ENABLED/null、notification mode 只允许 disabled，新发送 grant 被拒。没有新迁移或删除数据库资料。
+
+检查：backend skip-tests package/classpath PASS；frontend build/lint/typecheck:test PASS；Node syntax、planning 导航和 diff 检查 PASS；JAR 静态检查确认无 notification 类或 Twilio SDK，V14 历史文件仍在。保留既有 Vite >500 kB chunk 与 RegistrationStore deprecated API 提示。完整业务/浏览器/SQL/测试套件 NOT_RUN。已完成切换前 native 备份 `2026-12-07T07-14-35-557Z-bbe189`，只核对文件/标记，实际切换与发布 refs 在执行后补记；未读取/改写 WhatsApp 私密配置或启动/停止 Sui worker。
+
 ## 2026-12-06 Admin Overview 四图单列源码交接
 
 用户随后明确要求“local and github push main”，授权将本分支的 Overview 实现 `bae9987`、已授权运行切换记录 `6838fed` 及本次发布说明快进至本机 main 并推送 origin/main。发布前 fetch 核对本机/远端 main 同为 `872c84ec5c8b683d2b057afcc93caea54e7e26ea`，实现分支领先 2 个提交且无分叉；发布内容仅为上述 UI/图表导出、契约/手测及运行交接文档。Git 发布不再次启动/停止应用或 worker，不执行迁移或业务验收，不提交私有配置、密钥、备份、构建产物或原有两个 untracked output 目录。下方未合并/未推送的描述保留其当时阶段含义；本轮发布完成与精确 head 以最终本机 main、origin/main 和 git ls-remote 核对为准。
