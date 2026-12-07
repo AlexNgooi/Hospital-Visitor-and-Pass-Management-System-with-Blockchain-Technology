@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Minus } from "lucide-react";
 import { Button } from "../../components/ui/primitives";
 import type { FieldSpec, RegistrationSchema } from "./contracts";
+import { RegistrationField } from "./registration-field";
 
 /** A native dropdown adds locations without changing the existing ordered multi-location draft or request. */
 export function LocationSelect({ field, value, destinations, error, onChange }: {
@@ -9,11 +10,9 @@ export function LocationSelect({ field, value, destinations, error, onChange }: 
 }) {
   const picker = useRef<HTMLSelectElement>(null);
   const selected = value.split(",").filter(Boolean), id = `registration-${field.name}`;
-  const description = [field.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
-  return <div className="field registration-locations">
-    <label htmlFor={id}>{field.label}</label>
-    {field.hint && <p className="muted registration-location-hint" id={`${id}-hint`}>{field.hint}</p>}
-    <select ref={picker} id={id} value="" aria-invalid={Boolean(error)} aria-describedby={description || undefined}
+  return <div className="registration-locations">
+    <RegistrationField id={id} label={field.label} hint={field.hint} error={error}>
+      {control => <select {...control} ref={picker} value=""
       onChange={event => {
         const code = event.target.value;
         if (selected.length < 50 && !selected.includes(code) && destinations.some(destination => destination.code === code))
@@ -22,7 +21,8 @@ export function LocationSelect({ field, value, destinations, error, onChange }: 
       <option value="">{selected.length ? "Tambah lokasi" : "Pilih lokasi"}</option>
       {destinations.filter(destination => !selected.includes(destination.code)).map(destination =>
         <option key={destination.code} value={destination.code} disabled={selected.length >= 50}>{destination.label}</option>)}
-    </select>
+      </select>}
+    </RegistrationField>
     {selected.length > 0 && <ul className="registration-selected-locations" aria-label="Lokasi dipilih">{selected.map(code => {
       const label = destinations.find(destination => destination.code === code)?.label ?? code;
       return <li className="registration-selected-location" key={code}>
@@ -35,6 +35,5 @@ export function LocationSelect({ field, value, destinations, error, onChange }: 
     })}</ul>}
     {selected.length >= 50 && <p className="muted registration-location-hint">Maksimum 50 lokasi. Buang satu lokasi sebelum menambah yang lain.</p>}
     {destinations.length === 0 && <p role="status" className="muted registration-location-hint">Tiada lokasi tersedia. Sila dapatkan bantuan di kaunter.</p>}
-    {error && <span className="field-error" id={`${id}-error`}>{error}</span>}
   </div>;
 }

@@ -6,6 +6,7 @@ import { apiClient } from "../lib/api-client";
 import { ClientError, safeError } from "../lib/errors";
 import { ToastNotice } from "../components/ui/toast";
 import { useNavigate } from "react-router-dom";
+import { AuthScreen } from "./auth-screen";
 
 /** Pending ADMIN and COUNTER_STAFF accounts share a setup-only screen outside the business shell. */
 export function PasswordSetupPage() {
@@ -39,20 +40,20 @@ export function PasswordSetupPage() {
       setMessage(unknown ? "The result could not be confirmed. Return to sign in and try your personal password. If it was not saved, use your temporary password before it expires." : safeError(error));
     } finally { lock.current = false; setBusy(false); }
   }
-  return <main className="initial-password-page" id="main-content"><section className="admin-card password-setup-card">
-    <span className="label-chip"><LockKeyhole size={14} aria-hidden="true" /> COMPLETE YOUR ACCOUNT</span>
-    <h1>{outcome === "saved" ? "Your password is ready" : "Set your own password"}</h1>
-    <p className="muted">{outcome === "saved" ? "Your temporary password and previous sessions are no longer valid. Sign in again using your personal password." : "Choose a private password before accessing your workspace. Your administrator cannot view it."}</p>
-    <p className="password-setup-identity">Signed in as <strong>{user.login}</strong> · {user.role === "ADMIN" ? "Administrator" : "Counter staff"}</p>
-    {message && <ToastNotice title="Password setup">{message}</ToastNotice>}
+  return <AuthScreen>
+    <span className="label-chip"><LockKeyhole size={14} aria-hidden="true" /> FIRST SIGN-IN</span>
+    <h1 id="auth-heading">{outcome === "saved" ? "Your password is ready" : "Set your own password"}</h1>
+    <p className="auth-intro">{outcome === "saved" ? "Your temporary password and previous sessions are no longer valid. Sign in again using your personal password." : "Choose a personal password to access your workspace."}</p>
+    <p className="auth-identity">Signed in as <strong>{user.login}</strong> · {user.role === "ADMIN" ? "Administrator" : "Counter staff"}</p>
+    {message && <ToastNotice placement="top-left" title="Password setup">{message}</ToastNotice>}
     {outcome === "idle" && <form onSubmit={submit} aria-busy={busy}>
       {[{ id: "setup-password", label: "New password", value: password, change: setPassword }, { id: "setup-confirmation", label: "Confirm new password", value: confirmation, change: setConfirmation }].map(field => <div className="password-field" key={field.id}>
         <InputField id={field.id} label={field.label} type={visible ? "text" : "password"} required minLength={12} maxLength={72} autoComplete="new-password" value={field.value} disabled={busy} onChange={event => { field.change(event.target.value); setMessage(""); }} hint={field.id === "setup-password" ? "Use at least 12 characters and at most 72 UTF-8 bytes. Password managers and paste are supported." : undefined} />
         <button type="button" className="password-toggle" aria-label={visible ? "Hide passwords" : "Show passwords"} aria-controls="setup-password setup-confirmation" aria-pressed={visible} disabled={busy} onClick={() => setVisible(value => !value)}>{visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
       </div>)}
-      <Button type="submit" busy={busy} className="password-setup-submit">Save password & return to sign in</Button>
+      <Button type="submit" busy={busy}>Save password & return to sign in</Button>
     </form>}
-    <Button variant={outcome === "idle" ? "ghost" : "primary"} disabled={busy || auth.mutationPending} onClick={() => { void auth.logout().catch(() => {}); }}>{outcome === "idle" ? "Sign out" : "Return to sign in"}</Button>
-    <p className="password-setup-security"><ShieldCheck size={17} aria-hidden="true" />Your workspace is available only after password setup and a new sign-in.</p>
-  </section></main>;
+    <Button className="auth-exit" variant={outcome === "idle" ? "ghost" : "primary"} disabled={busy || auth.mutationPending} onClick={() => { void auth.logout().catch(() => {}); }}>{outcome === "idle" ? "Sign out" : "Return to sign in"}</Button>
+    <p className="auth-note"><ShieldCheck size={17} aria-hidden="true" />After saving, sign in again with your new password.</p>
+  </AuthScreen>;
 }
