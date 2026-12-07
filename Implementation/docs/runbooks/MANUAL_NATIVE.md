@@ -1,5 +1,21 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 user-authorized vendor registration fix startup
+
+The user's “启动新的” request authorized switching the owned application to `codex/vendor-registration-fix`, implementation `7a4f318`, at `C:/Users/alexy/.codex/worktrees/vendor-registration-fix/FYP Dev`. The shared audit INSERT now has seven placeholders for seven columns/bindings; the former mismatch rolled back audited registration submissions. Backend skip-tests packaging, frontend build and launcher preflight passed. The launcher reached READY at approximately 12:01 MYT, with backend health and frontend login both HTTP 200. Vendor submission, original-command recovery and staff queue acceptance remain user-run / NOT_RUN.
+
+Before stopping the previous owned application, a complete backup was saved at `C:/Users/alexy/Documents/FYP Dev/Implementation/tmp/manual-demo-native/backups/2026-12-07T04-00-51-271Z-1fdc6b`; database.sql, keys.json and complete.json presence was verified without displaying contents. The existing runtime-root, native data and keys were reused in place. The dedicated schema reported successful V14 before and after the switch; Flyway was disabled. No initialization, restore, seed, MySQL/worker restart, private configuration copy, business command, message or chain transaction was initiated.
+
+Current source/runtime command, only for an explicitly requested restart (already running):
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/vendor-registration-fix/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-config 'C:/Users/alexy/.codex/worktrees/vendor-registration-fix/FYP Dev/Implementation/infra/blockchain.testnet.json'
+```
+
+Entry remains `http://127.0.0.1:15417/login` (backend18407/control15418). Existing public Sui capture coordinates are retained; WhatsApp remains disabled and the independent worker is unmanaged by this switch. Launcher logs are `tmp/manual-demo-native/vendor-fix-launcher.stdout.log` and `.stderr.log` under the runtime-root. This startup supersedes the December 6 source selection while preserving the existing Overview UI. Startup readiness does not establish browser/business acceptance.
+
 2026-11-10。用户已明确要求将最新UI及 `codex/no-docker-multi-page` 的本机运行/多页面/规划清理成果合并并推送main。本指南使用主项目checkout；Git更新不会自动重启应用或迁移数据库。
 
 For an existing V11 native database, see the [shared staff workspace upgrade](MANUAL_COUNTER_REMOVAL.md) before starting this branch.
