@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-07 临时密码有效期已按用户要求改为24小时，`codex/temporary-password-24h` 已启动，未merge main/push。准确运行、备份及检查范围见 [10](10_BASELINE_REVIEW.md) 和当前 native runbook。
+
 2026-12-07 隔离分支 `codex/temporary-password-setup` 已实现并启动：无 Email 的临时密码、首次强制个人改密及 Edit modal 内重设；main 未合并/推送。当前运行和检查见 [10](10_BASELINE_REVIEW.md)，用户手测见 [密码流程](../Implementation/docs/runbooks/MANUAL_PASSWORDS.md)。
 
 2026-12-07 本轮 main 发布：配对 Sui worker 与 proof 自动刷新、Destination 自动审计、同次多 pass 共用期限及减号移除、同步密码眼睛图标、Visitor Lokasi 下拉选择。用户要求本机及 GitHub main 同步；已运行版本继续由现有 worktree 提供，不因 Git 发布重复重启。准确发布/运行与未验收范围见 [10](10_BASELINE_REVIEW.md)。

@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 临时密码改为24小时并启动
+
+用户要求临时密码保留一天。从当前功能分支创建隔离分支 `codex/temporary-password-24h` / worktree `C:/Users/alexy/.codex/worktrees/temporary-password-24h/FYP Dev`，实现 `0070996`。统一生成器改用 Duration.ofDays(1)，新建、重设、初始化及维护恢复共用；UI、当前 API/手册同步24小时。已发密码仍按保存的原到期时间，不改写既有数据；完成个人密码设定或再次重设仍立即失效。
+
+Frontend build/lint/typecheck:test、backend skip-tests package/classpath、unchanged worker build、planning/diff PASS；打包 class 与编译输出匹配并确认字节码使用一天。核对完整备份 `2026-12-07T11-33-14-733Z-a1d92e` 后 owned stop，复用原 runtime-root/明确worker/--no-migrate 启动。READY、backend/login HTTP200、实际提供24小时文案且旧30分钟文案消失、一个managed worker连接和 V14成功已观察。未执行账号/密码/到期业务、浏览器或SQL测试、迁移、MySQL重启、手动proof交易；未修改/跨checkout复制私密配置，未merge main/push。运行细节归属 MANUAL_NATIVE 顶部，业务验收 NOT_RUN。
+
 ## 2026-12-07 临时密码、个人改密及 Edit 内重设已启动
 
 用户确认无 Email 的系统临时密码流程，并指定先开新 branch、不直接修改 main。隔离分支 `codex/temporary-password-setup` / worktree `C:/Users/alexy/.codex/worktrees/temporary-password-setup/FYP Dev`，基于 main `79eceb0`，实现 `a7e1c9f`。新 ADMIN/COUNTER_STAFF 账号现场交付服务器生成的30分钟临时凭据；Edit modal 内独立 Reset 要求操作者密码、当面身份确认和目标 version。用户首次登录必须设个人密码，后端 filter/业务 guard 禁止跳过；保存后撤销旧会话并返回登录。既有 ready 账号不批量改密。唯一 Admin 的明确 non-web console 恢复 helper 已提供、未执行。使用 V10 既有列，不新增迁移；PASSWORD_RESET/个人改密审计与已有 Sui 捕获只含结构字段、不含凭据。

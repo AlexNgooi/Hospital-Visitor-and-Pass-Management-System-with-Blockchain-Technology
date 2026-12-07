@@ -1,5 +1,23 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 current 24-hour temporary-password runtime
+
+Implementation `0070996` on `codex/temporary-password-24h` is running from `C:/Users/alexy/.codex/worktrees/temporary-password-24h/FYP Dev`. Newly generated temporary passwords now expire 24 hours after issuance across creation, reset, offline recovery and initial bootstrap. The UI displays 24-hour validity. Existing stored expiry timestamps are not rewritten; personal-password completion and explicit replacement still invalidate prior credentials immediately. Current behavior/manual acceptance: [MANUAL_PASSWORDS](MANUAL_PASSWORDS.md).
+
+Frontend build/lint/test-source typing, backend skip-tests package/classpath, prepared unchanged worker build and planning/diff checks passed. The packaged TemporaryPasswords class matches the compiled output; bytecode uses Duration.ofDays(1). JAR SHA256: `d0719a96121211546c82ed1d4852c1cf2141bac6ecc11f2686cb8a7ac2b2d812`.
+
+Complete native backup `2026-12-07T11-33-14-733Z-a1d92e` was verified before owned stop. Old ports/lock released; replacement uses the original runtime-root/private files, explicit configured worker and --no-migrate. Launcher READY, backend health/login HTTP200, served 24-hour copy with old 30-minute copy absent, one connected managed watch worker and schema V1-V14 success were observed. Launcher 30764, backend 34944, worker 10660. No configuration/key copy or edit, migration, MySQL restart, account/password write or manual proof command was performed. Tests, expiry/login/reset/browser/business acceptance remain user-run / NOT_RUN. No main merge or push.
+
+Logs: original runtime-root `tmp/manual-demo-native/temporary-password-24h-launcher.stdout.log`, `.stderr.log`, shared backend/frontend and blockchain-worker logs. Already running; later stop/start:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/temporary-password-24h/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+Documentation-only recording does not restart the app; earlier runtime entries retain their historical scope.
+
 ## 2026-12-07 current temporary-password runtime
 
 Implementation `a7e1c9f` on `codex/temporary-password-setup` is running from `C:/Users/alexy/.codex/worktrees/temporary-password-setup/FYP Dev`. New ADMIN/COUNTER_STAFF accounts and explicit resets use generated 30-minute temporary credentials followed by required personal-password setup. Reset password is inside Edit. Existing ready accounts keep their credentials. Workflow, recovery and user-run checks: [MANUAL_PASSWORDS](MANUAL_PASSWORDS.md).
