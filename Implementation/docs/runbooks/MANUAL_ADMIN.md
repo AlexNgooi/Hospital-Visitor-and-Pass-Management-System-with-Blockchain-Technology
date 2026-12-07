@@ -2,6 +2,8 @@
 
 ## 2026-12-07 staff password eye controls
 
+Implementation `889d165` has been started under the standing authorization after a complete native backup. Application/managed worker readiness and the served two-toggle/checkbox-free source were verified; no account/password command or browser/business acceptance was executed. Current runtime commands, backup and logs are recorded at the top of MANUAL_NATIVE.
+
 Staff account create/edit now uses the same Eye/EyeOff icon style as login, placed inside Password/New password and Confirm password. Each field toggles independently and starts masked. The checkbox is removed; native non-submit buttons retain 44px targets, descriptive show/hide names, pressed state and input association, and are disabled while saving. The input reserves room for the icon. Submit clears both secrets and visibility; closing/reopening remounts an empty masked form. No password rules, API, backend, session revocation or login behavior change.
 
 User-run checks (NOT_RUN during implementation): create/edit dialog eye alignment at normal/narrow widths; keyboard toggle affects only its associated field and does not submit; long text does not run under the icon; cancel/reopen and save clear/reset fields; existing password validation and edit confirmation behave as before. Do not enter real credentials into screenshots or logs.

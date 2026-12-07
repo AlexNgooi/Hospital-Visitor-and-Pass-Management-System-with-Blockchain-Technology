@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 Staff 密码显示改为登录页同款图标并启动
+
+用户要求 Staff management 的 Show passwords 使用 login 同款 icon。独立分支 `codex/staff-password-eye` / worktree `C:/Users/alexy/.codex/worktrees/staff-password-eye/FYP Dev`，基于 `6f2b696`，实现 `889d165`。Create/Edit 的 Password/New password 和 Confirm password 各自有 Eye/EyeOff 控件，默认隐藏、独立切换，原 checkbox 移除；复用44px样式、type=button、show/hide名称、pressed/input关联，提交清空密码/可见状态，busy禁用。仅前端，验证规则/请求/后端/登录不变。
+
+实际检查：frontend build/lint/typecheck:test PASS（只编译测试类型），unchanged backend offline skip-tests package/classpath、worker offline frozen build、planning/diff PASS；保留既有 Vite >500 kB 与 RegistrationStore deprecated API 提示。按持续授权已备份 `2026-12-07T10-05-10-308Z-ea058c` 并核对完整文件/标记，owned stop 旧 shared-pass-deadline 应用/worker后从新worktree启动，原runtime-root/私密文件不改不跨checkout复制、--no-migrate/显式worker配置。READY、backend/frontend HTTP200、一个owned worker连接，以及实际提供的两个独立eye控件且旧checkbox缺失的源码已验证；schema仍V14 success。未操作账户/密码或制造业务记录，无迁移/初始化/MySQL重启/合约发布/手动proof命令。测试套件、SQL和浏览器/视觉/密码/业务/并发验收NOT_RUN；无merge main/push。当前命令与日志见MANUAL_NATIVE顶部。
+
 ## 2026-12-07 同批 pass 共用期限与减号移除源码
 
 用户随后持续授权“每次改好改动就启动”：功能/修复必要检查通过后直接按备份/owned stop/原 runtime-root/--no-migrate/配对 worker 流程切换，不再等启动提醒；文档交接提交不触发重启。此约定已写入本分支 AGENTS 与 planning/01，其他迁移、外部部署、merge/push 和业务验收边界保留。已立即从实现 `cf73613` 启动：先完成并核对 native bundle `2026-12-07T09-52-52-281Z-dc25d3`，旧 Destination 应用及其 worker/lock 全部退出后启动新版。launcher READY、backend health/frontend login HTTP 200、一个 owned worker DB connection、实际提供的一个 datetime-local 定义/共用期限及减号源码均已观察到；专用 schema 仍 V14 success、Flyway disabled。没有生成业务记录或执行手动 Verify/Retry/replay、迁移、MySQL 重启、合约发布或业务测试。当前运行版已为 shared-pass-deadline；下方尚未启动描述保留源码交付阶段含义，命令/日志见 MANUAL_NATIVE 顶部。
