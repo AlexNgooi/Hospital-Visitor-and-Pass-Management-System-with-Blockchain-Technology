@@ -129,7 +129,10 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
 
     <section className="lc-panel admin-inventory-panel admin-task-fill"><div className="lc-header"><h2>Pass inventory</h2></div>
       {data && <><p className="lc-caption">Updated {formatMyt(data.serverNow)} MYT · All matching inventory, 25 passes per page</p><div className="lc-table" role="region" aria-label="Pass inventory" tabIndex={0}><table><thead><tr><th>Pass ID</th><th>Visitor type</th><th>Status</th><th>Action</th></tr></thead><tbody>
-        {data.items.map(card => <tr key={card.id}><td>{card.cardCode}</td><td>{card.categoryCode}</td><td><span className={`lc-badge lc-${card.status.toLowerCase()}`}>{card.status}</span></td><td><Button variant="secondary" disabled={blocked} aria-label={`Open card ${card.cardCode}`} aria-haspopup="dialog" title="Open card" onClick={event => open(card, event.currentTarget)}><Eye size={18} aria-hidden="true" />View details</Button></td></tr>)}
+        {data.items.map(card => <tr key={card.id}><td>{card.cardCode}</td><td>{card.categoryCode}</td><td><span className={`lc-badge lc-${card.status.toLowerCase()}`}>{card.status}</span></td>
+          <td><Button className="lc-icon-button" variant="secondary" disabled={blocked} title="View details" aria-label={`View details for pass ${card.cardCode}`} aria-haspopup="dialog"
+            onClick={event => open(card, event.currentTarget)}><Eye size={18} aria-hidden="true" /></Button></td>
+        </tr>)}
       </tbody></table></div>{data.items.length === 0 && <p>No passes match these filters. Change the filters or add a pass.</p>}<Pager page={page} total={data.total} disabled={blocked} change={setPage} /></>}
     </section>
     <Dialog.Root open={enrolling} onOpenChange={next => { if (!next && !commands.locked) { setEnrolling(false); setPassNumber(""); setEnrollError(""); } }}>
