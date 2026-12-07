@@ -1,5 +1,11 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 Daylight sign-in background
+
+The live app uses `a3d7ba6` on `codex/hsaas-auth-daylight`, from `C:/Users/alexy/.codex/worktrees/hsaas-auth-daylight/FYP Dev`. The generated daylight image follows the user's reference and preserves the recognizable facade and red hospital sign. Both auth screens use it through the shared glass layout with the compact viewport sizing.
+
+Verified complete backup `2026-12-07T14-43-28-073Z-969433` before the owned stop. The launcher reused the existing runtime root and worker configuration with `--no-migrate`. Launcher 3772 reached READY, backend health and login returned HTTP 200, the served CSS and new JPEG were verified, and the worker connected. The dedicated schema remains V14 successful. Browser visual and business acceptance remain NOT_RUN. Use the start and stop commands below with the new checkout path. Logs are `tmp/manual-demo-native/hsaas-auth-daylight-launcher.stdout.log` and `.stderr.log` under the existing runtime root.
+
 ## 2026-12-07 Compact sign-in runtime
 
 The running app uses `75449ab` on `codex/hsaas-auth-fit`, from `C:/Users/alexy/.codex/worktrees/hsaas-auth-fit/FYP Dev`. Sign-in and first password setup size their shared glass card to the available viewport. Short windows use tighter spacing and the original asset's blank logo margins are cropped in CSS. Content can still reflow at high zoom or with the mobile keyboard open.

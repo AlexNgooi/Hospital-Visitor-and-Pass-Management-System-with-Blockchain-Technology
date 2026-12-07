@@ -1,5 +1,9 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 白天登录背景已启动
+
+`codex/hsaas-auth-daylight` 的 `a3d7ba6` 根据用户提供的概念图生成白天背景，用于普通登录和首次设密码。保留医院白色外墙、入口雨棚、红色招牌及短视窗玻璃布局。前端构建、lint、测试源码类型检查通过。已核对备份、启动、实际提供的背景和认证样式及 worker 连接。浏览器视觉和业务手测 NOT_RUN。实际运行记录见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。
+
 ## 2026-12-07 登录页面短视窗布局已启动
 
 `codex/hsaas-auth-fit` 的 `75449ab` 收紧普通登录与首次设密码的共用玻璃卡片，根据视窗高度调整留白与 Logo，并在宽而矮的窗口中并排显示新密码和确认密码。输入与操作保持至少 44px，极端缩放或键盘压缩时页面仍可自然滚动。沿用原始医院照片。前端 build、lint、测试源码类型检查及备份切换通过，已确认提供新 CSS 和两个认证模块，既有 worker 已连接。浏览器视觉与业务手测 NOT_RUN，运行记录见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。
