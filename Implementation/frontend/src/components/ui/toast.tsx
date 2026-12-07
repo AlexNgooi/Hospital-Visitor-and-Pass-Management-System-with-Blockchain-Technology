@@ -42,10 +42,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return <ToastContainer.Provider value={{ "top-left": left, "top-right": right }}>
     {children}
     {validation && <ToastNotice revision={validation.revision} placement={validation.placement}>{validation.message}</ToastNotice>}
-    {createPortal(<>
-      <div ref={setRight} className="toast-viewport" aria-label="Notifications" aria-live="polite" aria-relevant="additions text" />
+    {createPortal(<div className="toast-layer">
       <div ref={setLeft} className="toast-viewport toast-viewport-left" aria-label="Sign-in notifications" aria-live="polite" aria-relevant="additions text" />
-    </>, document.body)}
+      <div ref={setRight} className="toast-viewport" aria-label="Notifications" aria-live="polite" aria-relevant="additions text" />
+    </div>, document.body)}
   </ToastContainer.Provider>;
 }
 
