@@ -22,6 +22,7 @@ interface Pending { readonly command: Command<Receipt>; readonly original: Draft
 const common = new Set<FieldName>(["fullName", "identificationType", "identificationNumber", "phone"]);
 const contextKey = (entry: EntryGrant) => entry.formContext.grantReference + ":" + entry.formContext.bindingVersion;
 const stepTitles = ["Maklumat pelawat", "Butiran lawatan", "Semak pendaftaran"];
+const compactStepLabels = ["Pelawat", "Lawatan", "Semak"];
 
 /** Transport, parse and server failures may have committed; UNKNOWN requires an explicit same-command retry. */
 function uncertain(error: unknown) {
@@ -229,12 +230,13 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
     : feedback?.feedback === "NO_MATCH" ? "Tiada padanan demo. Semak input atau teruskan untuk pengesahan manual."
     : feedback ? "Semakan demo tidak tersedia. Teruskan untuk pengesahan manual." : feedbackError;
   return <div className="registration-form">
-    <ol className="registration-stepper" aria-label="Kemajuan pendaftaran">
+    <ol className="registration-stepper" role="list" aria-label="Kemajuan pendaftaran">
       {stepTitles.map((title, index) => <li key={title} aria-current={index === step ? "step" : undefined}
         data-complete={index < step}>
         <span className="registration-step-number" aria-hidden="true">{index < step ? <Check size={18} /> : index + 1}</span>
         {index < step && <span className="feedback-sr-only">Selesai: </span>}
         <span className="registration-step-name">{title}</span>
+        <span className="registration-step-compact" aria-hidden="true">{compactStepLabels[index]}</span>
       </li>)}
     </ol>
     <div className="registration-step">
@@ -269,10 +271,13 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
 
         const hint = field.rule === "DEMO_MRN" ? "Contoh sintetik: DEMO-MRN-4821"
           : field.rule === "PHONE" ? "Contoh sintetik: +999123456789" : field.hint;
+        // IC accepts digits without separators. Keep the full keyboard for MRN and driving licences.
+        const isIc = field.rule === "IDENTIFICATION" && (values.identificationType ?? "IC") === "IC";
         return <RegistrationField key={field.name} id={id} label={field.label}
           hint={errors[field.name] ? undefined : hint} error={errors[field.name]}>
           {control => <input {...control} value={values[field.name] ?? ""} type={field.kind === "PHONE" ? "tel" : "text"}
-            autoComplete="off" onChange={event => update(field.name, event.target.value)}
+            inputMode={isIc ? "numeric" : undefined} autoComplete="off"
+            onChange={event => update(field.name, event.target.value)}
             onBlur={field.name === "mrn" ? () => void checkMrn(true) : undefined} />}
         </RegistrationField>;
       })}
@@ -280,7 +285,8 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
     {step === 1 && category === "PENJAGA" && <div className="registration-mrn">
       <Button variant="secondary" busy={checking} onClick={() => void checkMrn()}>Semak MRN demo</Button>
       <p className="muted">MRN yang lengkap disemak automatik apabila anda meninggalkan medan. Gunakan butang untuk cuba semula atau teruskan untuk pengesahan manual.</p>
-      {checking && <p role="status">Semakan MRN demo sedang dijalankan…</p>}{feedbackText && <ToastNotice tone={feedbackError ? "error" : "info"}>{feedbackText}</ToastNotice>}
+      {checking && <p role="status">Semakan MRN demo sedang dijalankan…</p>}
+      {feedbackText && <p className="registration-mrn-feedback" role={feedbackError ? "alert" : "status"}>{feedbackText}</p>}
       {feedback?.patient && <section className="registration-mrn-result" aria-label="Pesakit MOCK / SYNTHETIC">
         <span className="registration-mrn-source">MOCK / SYNTHETIC</span>
         <h4><CheckCircle2 size={20} aria-hidden="true" />Rekod demo ditemui</h4>
@@ -291,7 +297,7 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
         <p>Maklumat ini akan disemak oleh petugas kaunter.</p>
       </section>}
     </div>}
-    {step === 2 && <><div className="registration-review-region" tabIndex={0} role="region" aria-label="Ringkasan pendaftaran, tatal untuk butiran">
+    {step === 2 && <><div className="registration-review-region" role="region" aria-label="Ringkasan pendaftaran">
       <dl className="registration-review">
       <div><dt>Kategori pelawat</dt><dd>{current.label}</dd></div>
       {definitions.map(field => <div key={field.name}>

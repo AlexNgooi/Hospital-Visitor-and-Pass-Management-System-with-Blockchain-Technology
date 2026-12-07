@@ -140,6 +140,10 @@
   font-weight: 650;
 }
 
+.registration-step-compact {
+  display: none;
+}
+
 .registration-step {
   margin-bottom: 14px;
   color: var(--muted);
@@ -202,7 +206,8 @@
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  scroll-margin-top: 16px;
+  font-size: max(1rem, 16px);
+  scroll-margin-block: 16px;
 }
 
 .registration-form .registration-control :is(input, select)[aria-invalid="true"] {
@@ -214,8 +219,7 @@
   padding-inline-end: 56px;
 }
 
-.registration-form .registration-control :is(input, select):focus-visible,
-.registration-review-region:focus-visible {
+.registration-form .registration-control :is(input, select):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -335,6 +339,14 @@
   justify-self: start;
 }
 
+.registration-mrn-feedback {
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--primary);
+  border-radius: 4px;
+  background: var(--soft);
+  color: var(--ink);
+}
+
 .registration-mrn-result {
   margin-top: 4px;
   padding: 14px;
@@ -377,12 +389,9 @@
   margin-top: 8px;
 }
 
-/* The labelled summary scrolls independently to keep review and consent controls easy to reach. */
+/* Let the summary, consent and submit action share the document's scroll. */
 .registration-review-region {
-  max-height: 300px;
-  overflow: auto;
   margin-bottom: 14px;
-  scrollbar-gutter: stable;
 }
 
 .registration-review {
@@ -438,6 +447,7 @@
 }
 
 .registration-ack label {
+  flex: 1;
   min-height: 44px;
   padding: 10px 0;
   font-size: 0.9375rem;
@@ -479,28 +489,125 @@
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .registration-fields,
   .registration-mrn-result dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 639px) {
+/* Phones, including landscape, keep one reading column and use all available form width. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .visitor-frame:has(> .registration-page) {
+    background: var(--surface);
+  }
+
+  .visitor-frame:has(> .registration-page) > .visitor-header {
+    min-height: 48px;
+    padding: max(4px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
+  }
+
+  .visitor-header .visitor-header-logo {
+    width: min(148px, 100%);
+    aspect-ratio: 4 / 1;
+    object-fit: cover;
+  }
+
+  /* The page heading below already names the visitor registration. */
+  .visitor-frame:has(> .registration-page) > .visitor-header span {
+    display: none;
+  }
+
+  .registration-page {
+    width: min(100%, 640px);
+    padding: 12px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+
+  .registration-page .qr-entry-top { gap: 8px 12px; }
+  .registration-page .qr-entry-top h1 {
+    flex: 1 1 0;
+    font-size: 1.25rem;
+  }
+
+  .registration-page .qr-entry-top .qr-entry-help:not([open]) { flex: 0 0 auto; }
+  .registration-page .qr-entry-top .qr-entry-help[open] { flex-basis: 100%; }
+  .registration-page .qr-entry-help summary { padding-inline: 10px; }
+
+  .registration-page .qr-entry-compact .qr-entry-card {
+    margin: 10px 0 0;
+    padding: 8px 0 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .registration-page .qr-entry-compact .qr-entry-card > .qr-live {
+    margin-inline-end: 8px;
+    font-size: 0.8125rem;
+  }
+
+  .registration-page .qr-entry-compact .qr-entry-card > h2 {
+    display: inline-block;
+    max-width: 100%;
+    margin: 4px 0;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  .registration-page .qr-bound-form { margin-top: 10px; }
+
   .registration-stepper {
     --step-size: 30px;
+    margin-bottom: 12px;
+    padding-block: 8px;
   }
 
   .registration-stepper li {
     font-size: 0.8125rem;
   }
 
+  .registration-step-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .registration-step-compact { display: block; }
+  .registration-stepper li[aria-current="step"] .registration-step-compact {
+    border-bottom: 2px solid var(--primary);
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .registration-step h3 { scroll-margin-block-start: 88px; }
+  .registration-fields, .registration-mrn-result dl { grid-template-columns: minmax(0, 1fr); }
+  .registration-form .registration-control :is(input, select) { height: 48px; }
+  .registration-control-error { inset-block-start: 15px; }
+
   .registration-mrn > .button {
     justify-self: stretch;
   }
 
+  /* Keep the actions in flow so browser chrome and the soft keyboard cannot pin them over inputs. */
+  .registration-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .registration-actions .button:only-child { grid-column: 1 / -1; }
   .registration-actions .button {
-    flex: 1;
-    padding-inline: 8px;
+    min-height: 48px;
+    padding-inline: 10px;
+  }
+
+  .registration-ack label { min-height: 48px; }
+  .registration-result { padding: 16px; }
+  .registration-result > .button, .registration-page .status-action > .button {
+    width: 100%;
+    min-height: 48px;
+    margin-block-start: 8px;
   }
 }
