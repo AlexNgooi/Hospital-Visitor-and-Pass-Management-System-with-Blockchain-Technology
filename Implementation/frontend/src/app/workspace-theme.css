@@ -1,7 +1,7 @@
 /* Shared workspace styling uses the bundled Geist font and hospital brand palette. */
 :root {
   --canvas: #f5f6f5;
-  --control-border: #929891;
+  --control-border: #8b918b;
   --surface-radius: 12px;
   --surface-shadow: 0 2px 6px #20232a04;
   --space-section: 24px;
@@ -61,6 +61,7 @@ textarea:focus-visible, summary:focus-visible {
 .mobile-drawer .sidebar-footer { align-items: center; padding: 12px 0 0; }
 .mobile-drawer nav { padding-bottom: 16px; }
 .sidebar-footer .account-name { display: block; flex: 1; min-width: 0; }
+.sidebar-footer .account-avatar { display: grid; }
 .sidebar-footer .button { padding-inline: 8px; font-size: 12px; white-space: nowrap; }
 .sidebar-footer .button, .topbar .account-tools .button { color: var(--primary); }
 .account-avatar { flex: 0 0 34px; background: var(--canvas); color: var(--ink); border: 1px solid var(--border); }
@@ -141,17 +142,6 @@ textarea:focus-visible, summary:focus-visible {
 .lc-history li { padding-bottom: 6px; }
 .review-reveal { background: #fafbfc; }
 
-/* Registration stays compact on phones; larger controls and prose never change QR/grant authority. */
-.visitor-frame:has(> .registration-page) { max-width: 680px; }
-.registration-fields { gap: 14px; }
-.registration-form .field label { font-size: 14px; }
-.registration-step { padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-.registration-form .registration-step h3 { font-size: 18px; }
-.registration-demo { border: 1px solid #efd2d9; background: #fff5f7; font-size: 13px; }
-.registration-locations label { padding: 6px 4px; border-bottom: 1px solid var(--border); }
-.registration-locations label:last-child { border-bottom: 0; }
-.registration-reference { background: #fafbfc; font-variant-numeric: tabular-nums; }
-
 /* Reflow to one reading column before labels and actions become cramped. No fixed bar covers form fields. */
 @media (max-width: 1200px) {
   .overview-heading { align-items: flex-start; flex-direction: column; gap: 16px; }
@@ -174,7 +164,6 @@ textarea:focus-visible, summary:focus-visible {
   .capability-grid { grid-template-columns: 1fr; gap: 12px; }
   .capability-grid > div { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .capability-grid .badge { flex-shrink: 0; }
-  .registration-fields { gap: 12px; }
   .admin-filters { grid-template-columns: minmax(0, 1fr); }
   .admin-heading > .button, .lc-header > .button { width: 100%; }
 }
