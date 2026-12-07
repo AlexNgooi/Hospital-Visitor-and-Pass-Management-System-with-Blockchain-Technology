@@ -2,6 +2,8 @@
 
 ## 2026-12-07 Audit 自动上链与本机 worker 配对启动源码
 
+用户随后明确要求“启动”：已先保存完整 native 备份 `2026-12-07T08-15-16-397Z-0275ef`，核对 SQL/keys/complete 标记存在，再通过私有 control 停止旧 owned 应用，从本 worktree 的实现 `95b137e` 启动。沿用原 runtime-root、显式 --no-migrate 和已有私密 worker 文件，不编辑或跨 checkout 复制私密配置/密钥。launcher READY、backend health/frontend login HTTP 200、owned worker DB connection、实际提供的 5 秒刷新源码均已观察到。启动前 8 条 PENDING 已正常提交/对账完成；当前共 11 条 captured proof 均 CONFIRMED / VERIFIED，独立公开 Testnet 交易读取 11/11 success。没有制造业务记录、手动 Verify/Retry/replay、迁移、MySQL 重启或合约发布。完整浏览器/业务/权限/并发/异常恢复验收仍 NOT_RUN。运行命令与日志见 MANUAL_NATIVE 顶部；使用 CLI worker 配置路径，没有改写用户 native JSON 可选字段。下方未启动描述保留源码交付阶段含义。
+
 用户明确要求自动异步上链，并解决 worker 没有随应用启动。隔离分支 `codex/audit-worker-autosync`，worktree `C:/Users/alexy/.codex/worktrees/audit-worker-autosync/FYP Dev`，基于 main `5e16749`；未合并或推送 main。
 
 本机 start/resume 支持 `--blockchain-worker-config`，也可在既有 native JSON 一次设置可选 `blockchainWorkerConfig` 绝对路径。仅从显式选定的私密 env 原地读取允许字段；专用 native 库/端口/独立账号、public deployment 一致性预检，backend 仅接收公开 capture 坐标，worker 凭据仅进入其子进程。默认仍 disabled，capture-only 本机启动在应用启动前拒绝；initialize/restore 和控制/只读命令不加载保存的 worker 选择。没有复制或改写任何现有私密配置/密钥。

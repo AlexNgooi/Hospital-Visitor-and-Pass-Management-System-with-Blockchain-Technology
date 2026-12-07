@@ -2,7 +2,11 @@
 
 ## 2026-12-07 automatic Blockchain worker source
 
-Implemented on `codex/audit-worker-autosync` in `C:/Users/alexy/.codex/worktrees/audit-worker-autosync/FYP Dev`. This section supersedes the separate-worker startup instructions below for this new source only. The running application has not been switched or restarted by this implementation.
+Implemented on `codex/audit-worker-autosync` in `C:/Users/alexy/.codex/worktrees/audit-worker-autosync/FYP Dev`. This section supersedes the separate-worker startup instructions below for this new source only. Initial source delivery did not switch the running application; the subsequent explicitly authorized startup is recorded next.
+
+The user's subsequent “启动” request authorized the switch to implementation `95b137e`. Complete native backup `2026-12-07T08-15-16-397Z-0275ef` was saved before the old owned app was stopped; database.sql/keys.json/complete.json presence was verified without displaying contents. The new launcher reuses the original runtime-root and private files in place with `--no-migrate` and the explicit worker-file flag shown below. No private configuration was edited or copied across checkouts. Launcher READY, backend health/frontend login HTTP 200, managed worker DB connection and served automatic-refresh source were observed. The eight existing pending records were normally submitted/reconciled: all eleven captured records are now CONFIRMED / VERIFIED, with independent public Testnet transaction reads reporting eleven successes. No synthetic business record, manual Verify/Retry/replay, migration, initialization, MySQL restart or contract publication was performed. Browser/business acceptance and crash/shutdown recovery tests remain NOT_RUN.
+
+Launcher stdout/stderr are `tmp/manual-demo-native/audit-worker-autosync-launcher.stdout.log` / `.stderr.log` under the original runtime-root; worker output appends to `blockchain-worker.log`. The managed worker is now owned by this application's stop control, replacing the earlier separately managed lifecycle. The launch used the CLI flag; the optional `blockchainWorkerConfig` property has not been added to the user's private JSON. Reuse the full command below on later restarts unless the user saves that optional path.
 
 Normal start/resume can now start one owned Sui worker alongside the application. Select the existing absolute private env-file path using `--blockchain-worker-config`, or set `blockchainWorkerConfig` once in the existing runtime's ignored `infra/.env.native.json`. Example property value: `"C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env"`. Omission/null keeps Blockchain disabled unless public capture was explicitly requested; capture without a paired worker is rejected before applications start. No private file is copied, discovered or rewritten.
 
@@ -16,7 +20,7 @@ pnpm.cmd install --frozen-lockfile --ignore-scripts
 pnpm.cmd run build
 ```
 
-For the existing migrated runtime, the following is a **user-run version switch**. Do not run it while another application or separately managed worker remains running. The implementation has not executed these commands; use the existing launcher's backup/stop controls before a deliberate switch.
+For the existing migrated runtime, the following is the **current start command**, already running after the authorized switch. Do not start a second application or standalone worker. Before a later deliberate restart, use this launcher's backup/stop controls.
 
 ```powershell
 Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/audit-worker-autosync/FYP Dev'
@@ -29,7 +33,7 @@ The launcher reports worker connection separately from application READY, append
 
 Audit proof details refresh using GET every five seconds while visible, pause in hidden tabs, refresh on return, and abort on closing/changing the selected record. Failed reads retain a stale result; lost authorization clears it and stops polling. Verify/Retry remain explicit actions. Business commands still finish after their local transaction, without waiting for Testnet.
 
-Checks and remaining user-run acceptance are recorded in planning/10. No live worker/application/DB/Testnet/browser acceptance or runtime switch is implied by this source delivery.
+Checks and remaining user-run acceptance are recorded in planning/10. The explicit startup/queue/public-transaction observations above do not imply full browser/business/crash-recovery acceptance.
 
 ## 2026-12-07 WhatsApp removal and sticky-header source
 
