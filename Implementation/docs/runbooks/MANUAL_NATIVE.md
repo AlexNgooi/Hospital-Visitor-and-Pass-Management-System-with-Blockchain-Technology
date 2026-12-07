@@ -1,5 +1,25 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 current temporary-password runtime
+
+Implementation `a7e1c9f` on `codex/temporary-password-setup` is running from `C:/Users/alexy/.codex/worktrees/temporary-password-setup/FYP Dev`. New ADMIN/COUNTER_STAFF accounts and explicit resets use generated 30-minute temporary credentials followed by required personal-password setup. Reset password is inside Edit. Existing ready accounts keep their credentials. Workflow, recovery and user-run checks: [MANUAL_PASSWORDS](MANUAL_PASSWORDS.md).
+
+Native backup `2026-12-07T11-21-19-979Z-8ed3a7` completed; nonempty database.sql/keys.json/complete.json and the completion owner were verified. Owned stop released the previous app/worker, ports and launcher lock. The replacement reused the original runtime-root, unchanged private files and explicit worker configuration with --no-migrate. No private file was edited or copied across checkouts.
+
+Observed: launcher READY; backend health/frontend login HTTP 200; served AccountDialog with Confirm reset/password-reset endpoint, forced PasswordSetupPage and directory Edit integration; one managed watch worker connected; backend explicitly has Flyway disabled. Schema diagnostics remain V1-V14 successful before/after startup. Launcher PID 33536, backend 29216, worker 24520. Packaged JAR SHA256: `A06C6B1E1AC74347E38CD04CB0EDE8CB8AEFF55C9B69E8A686931B6B7575DA55`.
+
+Frontend build/lint/test-source typing, backend skip-tests package/classpath, unchanged worker build, recovery-helper syntax and planning/diff checks passed. Tests were skipped; account creation/reset/login, recovery, browser/business/SQL/concurrency acceptance remain user-run / NOT_RUN. No migration, initialization, MySQL restart, manual proof transaction, merge main or push. Source/startup readiness is not business acceptance.
+
+Entry: `http://127.0.0.1:15417/admin/users`. Logs remain under the original runtime-root: `tmp/manual-demo-native/temporary-password-setup-launcher.stdout.log`, `.stderr.log`, `backend.log`, `frontend.log` and append-only `blockchain-worker.log`. Already running; later stop/start commands:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/temporary-password-setup/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+Documentation-only handoff commits do not trigger another restart. Earlier runtime entries below remain historical.
+
 ## 2026-12-07 current visitor-lokasi-dropdown runtime
 
 Implementation `4778193` on `codex/visitor-lokasi-dropdown` is now running from `C:/Users/alexy/.codex/worktrees/visitor-lokasi-dropdown/FYP Dev`. Vendor/Contractor registration Lokasi uses a native dropdown with visible removable selections, preserving ordered multi-location submission. Frontend build/lint/test-source typing passed; unchanged backend package/classpath and worker build were prepared in the new worktree. Under standing startup authorization, complete native backup `2026-12-07T10-15-16-597Z-bffd63` was verified by SQL/keys/complete marker presence, and the previous owned app/worker/lock exited before the new start. Original runtime-root, private files and explicit worker binding remain in place with --no-migrate; no private file edit or cross-checkout copy.

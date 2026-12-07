@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-07 隔离分支 `codex/temporary-password-setup` 已实现并启动：无 Email 的临时密码、首次强制个人改密及 Edit modal 内重设；main 未合并/推送。当前运行和检查见 [10](10_BASELINE_REVIEW.md)，用户手测见 [密码流程](../Implementation/docs/runbooks/MANUAL_PASSWORDS.md)。
+
 2026-12-07 本轮 main 发布：配对 Sui worker 与 proof 自动刷新、Destination 自动审计、同次多 pass 共用期限及减号移除、同步密码眼睛图标、Visitor Lokasi 下拉选择。用户要求本机及 GitHub main 同步；已运行版本继续由现有 worktree 提供，不因 Git 发布重复重启。准确发布/运行与未验收范围见 [10](10_BASELINE_REVIEW.md)。
 
 2026-12-07 当前范围：WhatsApp notification 已从 main 撤下，完整实现与免费预设测试保存在 [独立分支](https://github.com/AlexNgooi/Hospital-Visitor-and-Pass-Management-System-with-Blockchain-Technology/tree/codex/whatsapp-notification-archive)；本机使用、Overview 单列图表及固定顶栏、账号/登记/发还/审计和 Sui Testnet 功能继续保留。V14 仅为已应用迁移历史，不提供发送能力。准确发布与运行状态见 [10](10_BASELINE_REVIEW.md)。

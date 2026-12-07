@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 临时密码、个人改密及 Edit 内重设已启动
+
+用户确认无 Email 的系统临时密码流程，并指定先开新 branch、不直接修改 main。隔离分支 `codex/temporary-password-setup` / worktree `C:/Users/alexy/.codex/worktrees/temporary-password-setup/FYP Dev`，基于 main `79eceb0`，实现 `a7e1c9f`。新 ADMIN/COUNTER_STAFF 账号现场交付服务器生成的30分钟临时凭据；Edit modal 内独立 Reset 要求操作者密码、当面身份确认和目标 version。用户首次登录必须设个人密码，后端 filter/业务 guard 禁止跳过；保存后撤销旧会话并返回登录。既有 ready 账号不批量改密。唯一 Admin 的明确 non-web console 恢复 helper 已提供、未执行。使用 V10 既有列，不新增迁移；PASSWORD_RESET/个人改密审计与已有 Sui 捕获只含结构字段、不含凭据。
+
+Frontend build/lint/typecheck:test、backend skip-tests package/classpath、unchanged worker build、恢复 helper 的 node syntax、planning/diff 检查 PASS。测试源码已编译，不代表测试套件或业务通过；Vite大chunk及RegistrationStore deprecated为既有提示。完成并核对备份 `2026-12-07T11-21-19-979Z-8ed3a7` 后，owned stop旧应用/worker，确认端口与lock释放；复用原配置/keys/runtime-root和明确worker文件，以 --no-migrate启动。READY、backend/frontend HTTP200、实际提供的 Edit reset/forced setup 源码及一个managed worker连接已观察，schema仍V14成功。未执行账号/密码业务写入、恢复、SQL测试、浏览器/业务/并发验收、迁移、初始化、MySQL重启、合约发布或手动proof命令；未 merge main/push。运行细节归属 MANUAL_NATIVE 顶部；用户手测归属 [MANUAL_PASSWORDS](../Implementation/docs/runbooks/MANUAL_PASSWORDS.md)。
+
 ## 2026-12-07 本机与 GitHub main 同步发布
 
 用户明确要求“local & github push main”，授权将当前已启动的系列成果合入本机 main 并推送 origin/main。发布来源 `codex/visitor-lokasi-dropdown` 至 `d6b5f40`：本机配对 worker/后台异步上链与 proof 自动刷新、Destination 移除 reason/自动记录操作、同次多 pass 共用期限/编号旁减号、Staff 密码眼睛图标及同步显示、Visitor Lokasi 下拉多地点选择，以及当前启动交接/改好即启动约定。
