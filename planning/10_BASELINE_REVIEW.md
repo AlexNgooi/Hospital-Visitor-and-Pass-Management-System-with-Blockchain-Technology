@@ -1,5 +1,13 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 本机与 GitHub main 同步发布
+
+用户明确要求“local & github push main”，授权将当前已启动的系列成果合入本机 main 并推送 origin/main。发布来源 `codex/visitor-lokasi-dropdown` 至 `d6b5f40`：本机配对 worker/后台异步上链与 proof 自动刷新、Destination 移除 reason/自动记录操作、同次多 pass 共用期限/编号旁减号、Staff 密码眼睛图标及同步显示、Visitor Lokasi 下拉多地点选择，以及当前启动交接/改好即启动约定。
+
+发布前 fetch 核对本机 main 与 origin/main 同为 `5e1674928c54086fcd44c55d27d23de1f480178a`，来源领先12个提交、无分叉，拟快进包含本次发布说明。已核对发布范围，只有源码/公开模板/契约/文档；原主checkout两个untracked output目录保留，不提交私密配置、密钥、日志、数据库/备份、node_modules或构建产物。增量源码的 frontend build/lint/typecheck:test、backend skip-tests package/classpath、worker build及各次实际启动就绪结论保留原范围；本次planning/diff检查通过。浏览器/业务/SQL/并发验收仍NOT_RUN，不因Git发布改写。
+
+当前应用/worker继续运行 visitor-lokasi-dropdown 实现 `4778193`，本次只有Git与发布说明同步，不再重启服务、迁移或创建业务/链事件。下方各节未merge/push描述保留其当时阶段含义。最终发布精确head以本机main、origin/main和git ls-remote核对结果为准；当前运行命令仍见MANUAL_NATIVE顶部。
+
 ## 2026-12-07 访客 Lokasi 下拉选择并启动
 
 用户要求 visitor 的 Lokasi 使用 dropdown。源码唯一对应的是 Vendor/Contractor 登记表 DESTINATIONS 字段，原为展开的复选框。隔离分支 `codex/visitor-lokasi-dropdown` / worktree `C:/Users/alexy/.codex/worktrees/visitor-lokasi-dropdown/FYP Dev`，基于 `a52e068`，实现 `4778193`。LocationSelect 使用原生下拉逐个添加地点，下面保留已选列表及44px带名称减号；已选项不重复、保留1..50限制和选择顺序，移除后焦点回dropdown。后端/API/array提交、上下文/类别清除、摘要和UNKNOWN恢复不变；Executive/Penjaga的单ward和MRN不变，无迁移。

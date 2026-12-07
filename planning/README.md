@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-07 本轮 main 发布：配对 Sui worker 与 proof 自动刷新、Destination 自动审计、同次多 pass 共用期限及减号移除、同步密码眼睛图标、Visitor Lokasi 下拉选择。用户要求本机及 GitHub main 同步；已运行版本继续由现有 worktree 提供，不因 Git 发布重复重启。准确发布/运行与未验收范围见 [10](10_BASELINE_REVIEW.md)。
+
 2026-12-07 当前范围：WhatsApp notification 已从 main 撤下，完整实现与免费预设测试保存在 [独立分支](https://github.com/AlexNgooi/Hospital-Visitor-and-Pass-Management-System-with-Blockchain-Technology/tree/codex/whatsapp-notification-archive)；本机使用、Overview 单列图表及固定顶栏、账号/登记/发还/审计和 Sui Testnet 功能继续保留。V14 仅为已应用迁移历史，不提供发送能力。准确发布与运行状态见 [10](10_BASELINE_REVIEW.md)。
 
 更新：2026-11-17。这里只维护当前有效规范；已替代的模块聊天记录、旧图、原型资产和生成脚本已删除，历史版本可从 Git 查询。应用验收记录保存在 Implementation/docs/evidence/，不作为当前启动命令。
