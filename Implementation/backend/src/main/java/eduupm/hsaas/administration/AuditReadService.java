@@ -40,7 +40,8 @@ public class AuditReadService {
         return tx.execute(status->{access.require(proof);var args=new ArrayList<Object>(List.of(range.start(),range.end()));
             String scope=actor==null?"":" AND actor_id=?";if(actor!=null)args.add(actor);
             var auditArgs=new ArrayList<>(args);String actionScope=action==null?"":" AND action=?";if(action!=null)auditArgs.add(action);auditArgs.add(offset);
-            var events=jdbc.query("SELECT event_id,action,target_ref,actor_id,safe_snapshot,occurred_at FROM audit_events WHERE occurred_at>=? AND occurred_at<?"+scope+eventModule+actionScope+" ORDER BY occurred_at DESC,event_id DESC LIMIT 101 OFFSET ?",(rs,n)->new Event(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:Long.toString(rs.getLong(4)),rs.getString(5),DatabaseTime.instant(rs.getObject(6,LocalDateTime.class)),null),auditArgs.toArray());
+            var events=jdbc.query("SELECT event_id,action,target_ref,actor_id,safe_snapshot,occurred_at FROM audit_events WHERE occurred_at>=? AND occurred_at<?"+scope+eventModule+actionScope+" ORDER BY occurred_at DESC,event_id DESC LIMIT 101 OFFSET ?",(rs,n)->new Event(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:Long.toString(rs.getLong(4)),rs.getString(5),DatabaseTime.instant(rs.getObject(6,LocalDateTime.class)),null,null),auditArgs.toArray());
+            events=withDestinationActions(events);
             // History uses the same MYT/actor filters; action filters apply to the event stream only and are labelled in the UI.
             args.add(offset);
             var history=jdbc.query("SELECT id,entity_kind,entity_id,previous_version,version,previous_value,current_value,reason_code,actor_id,changed_at FROM administration_history WHERE changed_at>=? AND changed_at<?"+scope+historyModule+" ORDER BY changed_at DESC,id DESC LIMIT 101 OFFSET ?",(rs,n)->new Change(Long.toString(rs.getLong(1)),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:rs.getLong(4),rs.getLong(5),rs.getString(6),rs.getString(7),rs.getString(8),Long.toString(rs.getLong(9)),DatabaseTime.instant(rs.getObject(10,LocalDateTime.class)),null),args.toArray());
@@ -56,9 +57,9 @@ public class AuditReadService {
         if(id==null||!id.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"))throw AdminInputs.invalid();
         return tx.execute(status->{
             var actor=access.require(proof);
-            var rows=jdbc.query("SELECT event_id,action,target_ref,actor_id,safe_snapshot,occurred_at FROM audit_events WHERE event_id=?",(rs,n)->new Event(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:Long.toString(rs.getLong(4)),rs.getString(5),DatabaseTime.instant(rs.getObject(6,LocalDateTime.class)),null),id);
+            var rows=jdbc.query("SELECT event_id,action,target_ref,actor_id,safe_snapshot,occurred_at FROM audit_events WHERE event_id=?",(rs,n)->new Event(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:Long.toString(rs.getLong(4)),rs.getString(5),DatabaseTime.instant(rs.getObject(6,LocalDateTime.class)),null,null),id);
             if(rows.isEmpty())throw new ApiFailure(404,"NOT_FOUND","Audit event not found.");
-            var event=rows.getFirst();var context=contexts.describe(proof,List.of(new AuditContextService.Request(id,event.target(),event.snapshot()))).get(id);
+            var event=withDestinationActions(rows).getFirst();var context=contexts.describe(proof,List.of(new AuditContextService.Request(id,event.target(),event.snapshot()))).get(id);
             String before=null,after=null;var snapshot=contexts.values(event.snapshot());
             String[] target=event.target().split(":",2);
             if(target.length==2&&Set.of("USER","CATEGORY","DESTINATION","SETTING").contains(target[0])&&snapshot.get("version") instanceof Number version&&event.actorId()!=null) {
@@ -77,8 +78,21 @@ public class AuditReadService {
             return new Detail(withContext(event,context),contexts.changes(changeSnapshot,before,after,snapshot.get("previousVersion")==null&&Long.valueOf(0).equals(snapshot.get("version") instanceof Number n?n.longValue():null),context.kind()),visitorName);
         });
     }
-    private static Event withContext(Event event,AuditContextService.Context context) { return new Event(event.id(),event.action(),event.target(),event.actorId(),event.snapshot(),event.occurredAt(),context); }
-    public record Event(String id,String action,String target,String actorId,String snapshot,Instant occurredAt,AuditContextService.Context context){}
+    /** Batch exact event/entity/version/actor matches; history metadata never changes the frozen chain snapshot. */
+    private List<Event> withDestinationActions(List<Event> events) {
+        var ids=events.stream().filter(event->event.action().equals("ADMIN_CHANGED")&&event.target().startsWith("DESTINATION:")).map(Event::id).toList();
+        if(ids.isEmpty())return events;
+        var recorded=jdbc.query("SELECT e.event_id,JSON_UNQUOTE(JSON_EXTRACT(h.current_value,'$.destination_actions')) FROM audit_events e JOIN administration_history h ON h.entity_kind='DESTINATION' AND h.entity_id=SUBSTRING(e.target_ref,13) AND h.version=CAST(JSON_UNQUOTE(JSON_EXTRACT(e.safe_snapshot,'$.version')) AS UNSIGNED) AND h.actor_id=e.actor_id WHERE e.event_id IN ("+String.join(",",Collections.nCopies(ids.size(),"?"))+") AND JSON_TYPE(JSON_EXTRACT(h.current_value,'$.destination_actions'))='STRING'",
+                (rs,n)->new DestinationActions(rs.getString(1),rs.getString(2)),ids.toArray());
+        var byEvent=recorded.stream().collect(java.util.stream.Collectors.groupingBy(DestinationActions::eventId));
+        return events.stream().map(event->{
+            var matches=byEvent.get(event.id());String actions=matches!=null&&matches.size()==1?matches.getFirst().actions():null;
+            return new Event(event.id(),event.action(),event.target(),event.actorId(),event.snapshot(),event.occurredAt(),event.context(),actions);
+        }).toList();
+    }
+    private record DestinationActions(String eventId,String actions){}
+    private static Event withContext(Event event,AuditContextService.Context context) { return new Event(event.id(),event.action(),event.target(),event.actorId(),event.snapshot(),event.occurredAt(),context,event.recordedActions()); }
+    public record Event(String id,String action,String target,String actorId,String snapshot,Instant occurredAt,AuditContextService.Context context,String recordedActions){}
     public record Change(String id,String kind,String target,Long previousVersion,long version,String previousValue,String currentValue,String reason,String actorId,Instant occurredAt,AuditContextService.Context context){}
     public record Detail(Event event,List<AuditContextService.Delta> changes,String visitorName){
         /** Personal names must not leak if a diagnostic accidentally formats the response record. */

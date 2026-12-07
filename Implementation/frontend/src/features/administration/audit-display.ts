@@ -6,6 +6,21 @@ const states: Record<string, string> = { AVAILABLE: "Available", ISSUED: "Issued
 const categories: Record<string, string> = { EXECUTIVE: "Executive", PENJAGA: "Penjaga", VENDOR: "Vendor", CONTRACTOR: "Contractor" };
 export type Staff = { id: string; fullName: string; login: string };
 
+/** Only finite server-recorded destination actions become readable labels; historical reason text stays separate. */
+const destinationActions: Record<string, string> = {
+  ADD_DESTINATION: "Add destination", UPDATE_DESTINATION_TYPE: "Update destination type",
+  CHANGE_DESTINATION_NAME: "Change name", DESTINATION_ACTIVE: "Active destination", DESTINATION_INACTIVE: "Inactive destination",
+};
+export function destinationActionLabel(value: string) {
+  return value.split(",").map(code => Object.hasOwn(destinationActions, code) ? destinationActions[code] : "").filter(Boolean).join(" · ");
+}
+export function destinationHistoryActions(currentValue: string | null) {
+  try {
+    const snapshot: unknown = JSON.parse(currentValue ?? "null");
+    if (!snapshot || typeof snapshot !== "object" || !("destination_actions" in snapshot) || typeof snapshot.destination_actions !== "string") return null;
+    return destinationActionLabel(snapshot.destination_actions) || null;
+  } catch { return null; }
+}
 
 export function staffLabel(id: string | null, users: Staff[], action?: string) {
   if (id === null) return action === "REGISTRATION_SUBMITTED" ? "Visitor self-registration" : "System";
@@ -14,6 +29,7 @@ export function staffLabel(id: string | null, users: Staff[], action?: string) {
 }
 export function auditValue(value: string | null, format: string, users: Staff[] = []) {
   if (value === null) return format === "HOURS" || format === "TIME" ? "No deadline / not applicable" : "—";
+  if (format === "DESTINATION_ACTIONS") return destinationActionLabel(value) || "Not recorded";
   if (format === "TIME") return formatMyt(value);
   if (format === "STAFF") return staffLabel(value, users);
   if (format === "STATE") return states[value] ?? value;
@@ -27,6 +43,10 @@ export function auditValue(value: string | null, format: string, users: Staff[] 
 
 export function activityLabel(event: AuditEvent, fallback: string) {
   if (event.action !== "ADMIN_CHANGED") return event.action === "REPORT_VIEWED" && event.target.startsWith("REGISTRATION:") ? "Registration details viewed" : fallback;
+  if (event.target.startsWith("DESTINATION:") && event.recordedActions) {
+    const recorded = destinationActionLabel(event.recordedActions);
+    if (recorded) return recorded;
+  }
   let snapshot: Record<string, unknown> = {};
   try { snapshot = JSON.parse(event.snapshot) as Record<string, unknown>; } catch { /* The raw event still has a safe fallback label. */ }
   const kind = event.target.split(":")[0];

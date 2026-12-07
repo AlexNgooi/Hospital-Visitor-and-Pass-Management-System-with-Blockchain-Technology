@@ -11,7 +11,7 @@ export function SettingsPage() {
   const [kind, setKind] = useState("destinations");
   const settings = useRemote("/api/admin/settings", settingsSchema);
   const capabilities = useRemote("/api/admin/integrations", capabilitiesSchema);
-  return <div className="admin-page"><header className="admin-heading"><div><span className="eyebrow">GOVERNANCE</span><h1>Operational settings</h1><p>Versioned changes with a reason and local audit history.</p></div></header>
+  return <div className="admin-page"><header className="admin-heading"><div><span className="eyebrow">GOVERNANCE</span><h1>Operational settings</h1><p>Versioned changes with recorded audit history.</p></div></header>
     <section className="admin-card"><h2>Return deadline defaults</h2><p>Choose a suggested deadline in hours or no deadline for future passes. Staff can choose a specific deadline or no deadline per pass at issue. Passes without a deadline still require actual return. Existing assignments keep their recorded deadlines. These defaults are demonstration policy.</p><LoadNotice busy={settings.busy} error={settings.error} reload={settings.reload} />{settings.data?.map((setting) => <SettingRow key={setting.id} setting={setting} reload={settings.reload} disabled={Boolean(settings.error) || settings.busy} />)}</section>
     <section className="admin-card"><h2>Reference catalogue</h2><label className="admin-field">Catalogue<select value={kind} onChange={(event) => setKind(event.target.value)}><option value="destinations">Wards / destinations</option><option value="categories">Visitor categories</option></select></label><p>Codes are immutable. Deactivation preserves historical references. The four category form schemas are fixed.</p><ReferenceCatalogue key={kind} kind={kind} /></section>
     <section className="admin-card"><h2>Integration capabilities</h2><LoadNotice busy={capabilities.busy} error={capabilities.error} reload={capabilities.reload} />{capabilities.data && <dl className="admin-capabilities"><dt>Environment</dt><dd>{capabilities.data.environment}</dd><dt>Legacy reader</dt><dd>{capabilities.data.readerMode === "mock" ? "SIMULATED · historical scan capability" : "NOT_ENABLED"}</dd><dt>MRN</dt><dd>{capabilities.data.mrnMode} · live patient API NOT_ENABLED</dd><dt>Blockchain</dt><dd>{capabilities.data.blockchainStatus === "TESTNET_CONFIGURED" ? "Testnet capture configured; check individual proofs" : "Not enabled; no new proof capture"}</dd><dt>Audit</dt><dd>{capabilities.data.auditStatus === "LOCAL_ONLY" ? "Local records" : "Local records with selected Testnet proofs"}</dd></dl>}<p>Pass handling is MANUAL. Issuing and returning passes do not require a reader.</p><p className="muted">Session security, retention and live integrations remain controlled release configuration; this page cannot enable them.</p></section>
@@ -44,11 +44,27 @@ function ReferenceCatalogue({ kind }: { kind: string }) {
   </>;
 }
 
-/** Deactivation is explicit and confirmed; reference rows are never deleted from the browser. */
+/** Destination actions are derived by the server; category reasons and explicit deactivation confirmation remain. */
 export function ReferenceForm({ kind, reference, busy, onCancel, onSave }: { kind: string; reference: Reference | null; busy: boolean; onCancel: () => void; onSave: (value: unknown) => void }) {
   const [code, setCode] = useState(""), [name, setName] = useState(reference?.name ?? "");
   const [destinationKind, setDestinationKind] = useState(reference?.kind ?? "OTHER");
   const [active, setActive] = useState(reference?.active ?? true), [confirmed, setConfirmed] = useState(false);
   const [reason, setReason] = useState<Reason>("REFERENCE_CORRECTION");
-  return <form className="admin-edit-form" onSubmit={(event) => { event.preventDefault(); onSave(reference ? { version: reference.version, name, active, reason, ...(kind === "destinations" ? { kind: destinationKind } : {}) } : { code, name, reason, ...(kind === "destinations" ? { kind: destinationKind } : {}) }); }}><h3>{reference ? `Edit ${reference.code}` : "New reference"}</h3>{!reference && <InputField id="reference-code" label="Code" required maxLength={kind === "destinations" ? 32 : 64} pattern="[A-Z][A-Z0-9_-]{0,63}" value={code} onChange={(event) => setCode(event.target.value)} />}<InputField id="reference-name" label="Display name" required maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />{reference && <label className="admin-check"><input type="checkbox" checked={active} onChange={(event) => { setActive(event.target.checked); setConfirmed(false); }} />Active reference</label>}<>{kind === "destinations" && <label className="admin-field">Destination type<select value={destinationKind} onChange={event => setDestinationKind(event.target.value as "WARD" | "OTHER")}><option value="WARD">Ward</option><option value="OTHER">Other destination</option></select></label>}</><ReasonSelect value={reason} onChange={setReason} />{reference?.active && !active && <label className="admin-check"><input type="checkbox" required checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />Confirm deactivation for future operations.</label>}<div className="admin-actions"><Button variant="secondary" disabled={busy} onClick={onCancel}>Cancel</Button><Button type="submit" busy={busy}>Save reference</Button></div></form>;
+  const destination = kind === "destinations";
+  const unchanged = destination && reference !== null && name.trim() === reference.name && active === reference.active && destinationKind === reference.kind;
+  return <form className="admin-edit-form" onSubmit={(event) => {
+    event.preventDefault();
+    if (unchanged) return;
+    const policy = destination ? { kind: destinationKind } : { reason };
+    onSave(reference ? { version: reference.version, name, active, ...policy } : { code, name, ...policy });
+  }}>
+    <h3>{reference ? `Edit ${reference.code}` : "New reference"}</h3>
+    {!reference && <InputField id="reference-code" label="Code" required maxLength={destination ? 32 : 64} pattern="[A-Z][A-Z0-9_-]{0,63}" value={code} onChange={(event) => setCode(event.target.value)} />}
+    <InputField id="reference-name" label="Display name" required maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
+    {reference && <label className="admin-check"><input type="checkbox" checked={active} onChange={(event) => { setActive(event.target.checked); setConfirmed(false); }} />Active reference</label>}
+    {destination && <label className="admin-field">Destination type<select value={destinationKind} onChange={event => setDestinationKind(event.target.value as "WARD" | "OTHER")}><option value="WARD">Ward</option><option value="OTHER">Other destination</option></select></label>}
+    {!destination && <ReasonSelect value={reason} onChange={setReason} />}
+    {reference?.active && !active && <label className="admin-check"><input type="checkbox" required checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />Confirm deactivation for future operations.</label>}
+    <div className="admin-actions"><Button variant="secondary" disabled={busy} onClick={onCancel}>Cancel</Button><Button type="submit" busy={busy} disabled={Boolean(unchanged)}>Save reference</Button></div>
+  </form>;
 }

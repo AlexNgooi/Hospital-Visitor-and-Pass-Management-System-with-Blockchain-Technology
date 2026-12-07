@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.TreeMap;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -94,7 +96,7 @@ public class AdministrationService {
     /** Destinations can be added independently of the fixed visitor form categories. */
     public void createReference(Proof proof,ReferenceCreate input) {
         if(input==null)throw AdminInputs.invalid();
-        String code=AdminInputs.code(input.code()),name=AdminInputs.name(input.name()),reason=AdminInputs.reason(input.reason());
+        String code=AdminInputs.code(input.code()),name=AdminInputs.name(input.name());
         String destinationKind=destinationKind(input.kind());
         if(code.length()>32)throw AdminInputs.invalid();
         try {tx.executeWithoutResult(status->{
@@ -102,25 +104,45 @@ public class AdministrationService {
             jdbc.update("INSERT INTO destinations(code,name,active,destination_kind) VALUES(?,?,TRUE,?)",code,name,destinationKind);
             long id=jdbc.queryForObject("SELECT id FROM destinations WHERE code=?",Long.class,code);
             audit.append(LocalAuditPort.Action.ADMIN_CHANGED,"DESTINATION",Long.toString(id),actor.id(),new LocalAuditPort.Snapshot(null,"ACTIVE",null,0L,"LOCAL"));
-            history("DESTINATION",Long.toString(id),null,0L,reason,actor.id());
+            destinationHistory(Long.toString(id),null,0L,actor.id(),null,List.of("ADD_DESTINATION"));
         });}catch(DuplicateKeyException conflict){throw new ApiFailure(409,"CODE_UNAVAILABLE","This code is unavailable.");}
+    }
+
+    /** A dedicated DTO excludes user-authored reasons without changing category policy inputs. */
+    public void destination(Proof proof,String id,DestinationChange input) {
+        if(input==null)throw AdminInputs.invalid();
+        reference(proof,"destinations",id,new ReferenceChange(input.version(),input.name(),input.active(),null,input.kind()));
     }
 
     /** Single-row reference locks never call QR or registration roots; disabling preserves every historical FK and due time. */
     public void reference(Proof proof,String kind,String id,ReferenceChange input) {
         if(input==null)throw AdminInputs.invalid();
-        String table=table(kind),name=AdminInputs.name(input.name()),reason=AdminInputs.reason(input.reason());long targetId=AdminInputs.id(id),version=AdminInputs.version(input.version());boolean active=AdminInputs.active(input.active());
+        boolean destination=kind.equals("destinations");
+        String table=table(kind),name=AdminInputs.name(input.name()),reason=destination?null:AdminInputs.reason(input.reason());
+        String updatedKind=destination?destinationKind(input.kind()):null;
+        long targetId=AdminInputs.id(id),version=AdminInputs.version(input.version());boolean active=AdminInputs.active(input.active());
         tx.executeWithoutResult(status->{
             accounts.lock(accounts.find(proof.login()).id());
-            var previous=snapshot(target(kind),id);
             var actor=access.require(proof);
-            var rows=jdbc.query("SELECT active,version FROM "+table+" WHERE id=? FOR UPDATE",(rs,n)->new Object[]{rs.getBoolean(1),rs.getLong(2)},targetId);
+            var rows=jdbc.query("SELECT active,version,name,"+(destination?"destination_kind":"NULL")+" FROM "+table+" WHERE id=? FOR UPDATE",
+                    (rs,n)->new ReferenceState(rs.getBoolean(1),rs.getLong(2),rs.getString(3),rs.getString(4)),targetId);
             if(rows.isEmpty())throw new ApiFailure(404,"NOT_FOUND","Reference not found.");
-            if((long)rows.getFirst()[1]!=version)throw new ApiFailure(409,"VERSION_CONFLICT","Reload this reference.");
-            if(kind.equals("destinations")) jdbc.update("UPDATE destinations SET name=?,active=?,destination_kind=?,version=version+1 WHERE id=?",name,active,destinationKind(input.kind()),targetId);
+            var before=rows.getFirst();
+            if(before.version()!=version)throw new ApiFailure(409,"VERSION_CONFLICT","Reload this reference.");
+            var actions=new ArrayList<String>();
+            if(destination) {
+                // Compare the locked persisted row so concurrent edits and combined changes are described accurately.
+                if(!before.kind().equals(updatedKind))actions.add("UPDATE_DESTINATION_TYPE");
+                if(!before.name().equals(name))actions.add("CHANGE_DESTINATION_NAME");
+                if(before.active()!=active)actions.add(active?"DESTINATION_ACTIVE":"DESTINATION_INACTIVE");
+                if(actions.isEmpty())return;
+            }
+            var previous=snapshot(target(kind),id);
+            if(destination) jdbc.update("UPDATE destinations SET name=?,active=?,destination_kind=?,version=version+1 WHERE id=?",name,active,updatedKind,targetId);
             else jdbc.update("UPDATE "+table+" SET name=?,active=?,version=version+1 WHERE id=?",name,active,targetId);
-            audit.append(LocalAuditPort.Action.ADMIN_CHANGED,target(kind),id,actor.id(),new LocalAuditPort.Snapshot((boolean)rows.getFirst()[0]?"ACTIVE":"INACTIVE",active?"ACTIVE":"INACTIVE",version,version+1,"LOCAL"));
-            history(target(kind),id,version,version+1,reason,actor.id(),previous);
+            audit.append(LocalAuditPort.Action.ADMIN_CHANGED,target(kind),id,actor.id(),new LocalAuditPort.Snapshot(before.active()?"ACTIVE":"INACTIVE",active?"ACTIVE":"INACTIVE",version,version+1,"LOCAL"));
+            if(destination)destinationHistory(id,version,version+1,actor.id(),previous,actions);
+            else history(target(kind),id,version,version+1,reason,actor.id(),previous);
         });
     }
 
@@ -159,7 +181,18 @@ public class AdministrationService {
     }
     /** Only explicit reference/security policy fields enter immutable history; no generic entity or request serialization is used. */
     private void history(String kind,String id,Long previous,Long version,String reason,long actor,String previousValue) {
-        jdbc.update("INSERT INTO administration_history(entity_kind,entity_id,previous_version,version,previous_value,current_value,reason_code,actor_id,changed_at) VALUES(?,?,?,?,?,?,?,?,?)",kind,id,previous,version,previousValue,snapshot(kind,id),reason,actor,DatabaseTime.sql(clock.instant()));
+        recordHistory(kind,id,previous,version,reason,actor,previousValue,snapshot(kind,id));
+    }
+    /** One immutable history row retains all automatic actions and the existing entity/version/actor linkage. */
+    private void destinationHistory(String id,Long previous,Long version,long actor,String previousValue,List<String> actions) {
+        var current=new TreeMap<String,Object>(jdbc.queryForMap("SELECT code,name,active,destination_kind FROM destinations WHERE id=?",AdminInputs.id(id)));
+        current.put("destination_actions",String.join(",",actions));
+        // Existing reason categories remain schema-compatible; the specific actions are saved as safe JSON metadata.
+        String reason=actions.equals(List.of("CHANGE_DESTINATION_NAME"))?"REFERENCE_CORRECTION":"OPERATIONS_CHANGE";
+        recordHistory("DESTINATION",id,previous,version,reason,actor,previousValue,json.writeValueAsString(current));
+    }
+    private void recordHistory(String kind,String id,Long previous,Long version,String reason,long actor,String previousValue,String currentValue) {
+        jdbc.update("INSERT INTO administration_history(entity_kind,entity_id,previous_version,version,previous_value,current_value,reason_code,actor_id,changed_at) VALUES(?,?,?,?,?,?,?,?,?)",kind,id,previous,version,previousValue,currentValue,reason,actor,DatabaseTime.sql(clock.instant()));
     }
     /** Nonlocking discovery before a port mutation is validated by that port's expected version before any history can commit. */
     private String snapshot(String kind,String id) {
@@ -179,8 +212,10 @@ public class AdministrationService {
     /** Only wards are eligible for Executive/Penjaga; other visitor types may select either kind. */
     private static String destinationKind(String kind){if(!Set.of("WARD","OTHER").contains(kind==null?"":kind))throw AdminInputs.invalid();return kind;}
     public record Reference(String id,String code,String name,boolean active,long version,String kind){}
-    public record ReferenceCreate(String code,String name,String reason,String kind){}
+    public record ReferenceCreate(String code,String name,String kind){}
     public record ReferenceChange(Long version,String name,Boolean active,String reason,String kind){}
+    public record DestinationChange(Long version,String name,Boolean active,String kind){}
+    private record ReferenceState(boolean active,long version,String name,String kind){}
     private record SettingKey(String key,long version){}
     public record Setting(String id,String key,Integer value,long version){}
     /** Required JSON keys distinguish a deliberate no-deadline choice from an accidentally omitted value. */

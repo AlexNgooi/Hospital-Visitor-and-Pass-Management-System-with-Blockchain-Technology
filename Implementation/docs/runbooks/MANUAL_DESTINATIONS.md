@@ -1,5 +1,13 @@
 # Registration destinations and visitor records — 2026-11-17
 
+## 2026-12-07 automatic destination audit actions
+
+Destination add/edit no longer asks for a reason, including the same editor under Operational settings. The backend records `Add destination` on creation and every applicable `Update destination type`, `Change name`, `Active destination` or `Inactive destination` on edit. Combined edits retain all actions in one history row/version and one event/proof capture. An unchanged edit does not create a version/history/event/proof. Existing deactivation confirmation, code immutability, history, authority/CSRF and stale-version checks remain. Category and deadline editors still use their original reasons.
+
+The existing history JSON stores finite `destination_actions` metadata. Schema-compatible reason classification is selected internally; no migration is needed. Business-event and configuration-history audit lists/details show the recorded action labels and before/after values. Old records are not rewritten. The frozen event snapshot/chain evidence is separate and unchanged; no old proofs are re-enqueued.
+
+User-run acceptance (NOT_RUN during implementation): add one destination; edit type/name/status separately; combine type/name/status changes and confirm every action appears once; try saving unchanged values and stale versions; verify deactivation confirmation and historical registrations remain intact; compare Business events and Configuration changes with before/after values; check the alternate Operational settings destination editor omits reason while category/deadline reason inputs remain. Builds/type checks do not execute these business cases.
+
 This increment is implemented on `codex/admin-management-redesign`. The user explicitly authorized V11 and the latest-version switch on 2026-11-17. V11 is now applied successfully to the existing dedicated `hsaas_manual_native` schema, and the latest worktree is running at http://127.0.0.1:15417/login. Backend health and web readiness returned HTTP 200. Before/after counts remained 10 registrations, 9 cards and 7 loans; original runtime keys were verified unchanged. These startup/read-only checks are not browser, business or concurrency acceptance, which remain NOT_RUN.
 
 ## Business behavior

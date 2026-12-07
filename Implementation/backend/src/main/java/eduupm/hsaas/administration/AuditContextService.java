@@ -90,6 +90,8 @@ public class AuditContextService {
         labels.forEach((key,label)->{
             if(before.containsKey(key)||after.containsKey(key))compare(result,label,before,key,after,key,key.equals("role")?"ROLE":key.equals("active")?"ACTIVE":key.equals("value_int")?"HOURS":"TEXT",creation);
         });
+        if(kind.equals("DESTINATION")&&after.get("destination_actions") instanceof String actions)
+            result.add(new Delta("Recorded actions",null,actions,"DESTINATION_ACTIONS",true,true,"HISTORY"));
         return List.copyOf(result);
     }
     public Map<String,Object> values(String value) {

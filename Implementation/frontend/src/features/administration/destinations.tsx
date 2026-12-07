@@ -52,7 +52,7 @@ export function DestinationsPage() {
       else { heading.current?.focus(); restoreFocus.current = true; }
     }} onEscapeKeyDown={event => { if (save.busy) event.preventDefault(); }} onPointerDownOutside={event => { if (save.busy) event.preventDefault(); }}>
       <div className="admin-dialog-heading"><Dialog.Title>{editing === "new" ? "Add destination" : "Edit destination"}</Dialog.Title><Dialog.Close asChild><Button variant="ghost" disabled={save.busy} aria-label="Close destination form"><X size={20} aria-hidden="true" /></Button></Dialog.Close></div>
-      <Dialog.Description>Codes stay fixed. Inactive destinations remain in history and are excluded from new registrations.</Dialog.Description>
+      <Dialog.Description>Changes are recorded automatically. Codes stay fixed. Inactive destinations remain in history and are excluded from new registrations.</Dialog.Description>
       {editing && <ReferenceForm key={editing === "new" ? "new" : `${editing.id}:${editing.version}`} kind="destinations" reference={editing === "new" ? null : editing} busy={save.busy} onCancel={() => setEditing(null)} onSave={body => {
         const path = `/api/admin/destinations${editing === "new" ? "" : `/${editing.id}`}`;
         void save.run(() => apiClient.command(path, body, savedSchema, { method: editing === "new" ? "POST" : "PATCH", authRequired: true }).execute(), () => setEditing(null));

@@ -20,10 +20,11 @@ export function AuditSubject({ context, fallback }: { context?: AuditContext | n
 export function AuditEventDetails({ event, title, users, details }: { event: AuditEvent; title: string; users: Staff[]; details: ReturnType<typeof useAuditDetails> }) {
   const loaded = details.data?.event.id === event.id ? details.data : null;
   const selected = loaded?.event ?? event, context = selected.context;
+  const destinationActions = context?.kind === "DESTINATION" ? loaded?.changes.find(field => field.format === "DESTINATION_ACTIONS") : undefined;
   const recorded = context?.facts.filter(field => field.basis !== "CURRENT") ?? [], current = context?.facts.filter(field => field.basis === "CURRENT") ?? [];
   const facts = (items: NonNullable<AuditContext>["facts"]) => <dl className="audit-facts">{items.map(field => <div key={field.label}><dt>{field.label}{field.format === "TIME" ? " (MYT)" : ""}</dt><dd>{auditValue(field.value, field.format, users)}{field.format === "STAFF" && field.value && <small className="audit-field-basis">Name from current staff directory</small>}</dd></div>)}</dl>;
   return <>
-    <h3>{title}</h3><AuditSubject context={context} fallback={event.target} />
+    <h3>{destinationActions?.after ? auditValue(destinationActions.after, "DESTINATION_ACTIONS") : title}</h3><AuditSubject context={context} fallback={event.target} />
     {context?.basis === "CURRENT" && <p className="audit-context-note">This label comes from the current directory / inventory. The event did not capture that label.</p>}
     <dl className="audit-facts"><div><dt>When (MYT)</dt><dd>{formatMyt(event.occurredAt)}</dd></div><div><dt>Performed by</dt><dd>{staffLabel(event.actorId, users, event.action)}{event.actorId && <small className="audit-field-basis">Current staff directory name</small>}</dd></div></dl>
     {details.busy && <p role="status">Loading event details…</p>}

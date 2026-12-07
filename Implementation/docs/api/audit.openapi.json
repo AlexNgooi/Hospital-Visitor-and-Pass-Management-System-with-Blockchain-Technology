@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HSAAS readable system audit",
-    "version": "2026-12-06",
-    "description": "ADMIN local audit context and explicit audited name-only detail reads. No migration, historical rewrite, proof backfill or expanded blockchain allowlist."
+    "version": "2026-12-07",
+    "description": "ADMIN local audit context and explicit audited name-only detail reads. No migration, historical rewrite, proof backfill or expanded blockchain allowlist. New destination history currentValue JSON includes server-generated destination_actions (comma-separated finite codes). This metadata remains separate from the frozen blockchain snapshot. Older histories are not rewritten."
   },
   "servers": [
     {
@@ -304,6 +304,13 @@
           },
           "context": {
             "$ref": "#/components/schemas/AuditContext"
+          },
+          "recordedActions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Destination action codes from the unique matching entity/version/actor history row: ADD_DESTINATION, UPDATE_DESTINATION_TYPE, CHANGE_DESTINATION_NAME, DESTINATION_ACTIVE, DESTINATION_INACTIVE. Multiple actions use commas. Null for old records and other event kinds; snapshot is never modified."
           }
         }
       },
@@ -352,7 +359,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Saved safe fields as JSON text. New destination rows also carry destination_actions, a comma-separated list of server-generated action codes; reason retains its existing schema-compatible classification."
           },
           "reason": {
             "type": "string"
@@ -398,7 +406,8 @@
             ]
           },
           "format": {
-            "type": "string"
+            "type": "string",
+            "description": "Display format. DESTINATION_ACTIONS identifies the finite server-recorded destination action list; other existing formats are unchanged."
           },
           "beforeKnown": {
             "type": "boolean"

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HSAAS administration redesign increment",
-    "version": "2026-11-30",
-    "description": "Current authorized increment for codex/admin-management-redesign. Supplements the frozen foundation mirror; does not claim complete application OpenAPI coverage. ADMIN does not inherit counter staff authority. All writes use same-origin CSRF. Visitor management is excluded. V11 adds Ward/Other destinations, unbound manual stock, registration-scoped loans and explicitly audited visitor-name report views/exports. Dynamic visitor-type/field management remains excluded. V12 removes counter records. Account active status now controls both sign-in and role operations; there is no separate staff-access setting. Staff passwords are set by an administrator; email onboarding and self-service initial-password change are removed. Existing V10/V12 migrations and historical audit rows are retained."
+    "version": "2026-12-07",
+    "description": "Current authorized increment for codex/admin-management-redesign. Supplements the frozen foundation mirror; does not claim complete application OpenAPI coverage. ADMIN does not inherit counter staff authority. All writes use same-origin CSRF. Visitor management is excluded. V11 adds Ward/Other destinations, unbound manual stock, registration-scoped loans and explicitly audited visitor-name report views/exports. Dynamic visitor-type/field management remains excluded. V12 removes counter records. Account active status now controls both sign-in and role operations; there is no separate staff-access setting. Staff passwords are set by an administrator; email onboarding and self-service initial-password change are removed. Existing V10/V12 migrations and historical audit rows are retained. Destination create/edit omit client reason fields. The server records Add destination or every applicable type/name/active-state action using the locked persisted state; unchanged edits do not create a version, history row or proof."
   },
   "servers": [
     {
@@ -1228,24 +1228,14 @@
               "WARD",
               "OTHER"
             ]
-          },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "POLICY_UPDATE",
-              "STAFF_ONBOARDING",
-              "ACCESS_REVIEW",
-              "REFERENCE_CORRECTION",
-              "OPERATIONS_CHANGE"
-            ]
           }
         },
         "required": [
           "code",
           "name",
-          "kind",
-          "reason"
-        ]
+          "kind"
+        ],
+        "description": "No client reason or recorded action is accepted. Action descriptions are derived by the server and stored in the same transaction as the destination and audit event."
       },
       "DestinationChange": {
         "type": "object",
@@ -1263,16 +1253,6 @@
               "OTHER"
             ]
           },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "POLICY_UPDATE",
-              "STAFF_ONBOARDING",
-              "ACCESS_REVIEW",
-              "REFERENCE_CORRECTION",
-              "OPERATIONS_CHANGE"
-            ]
-          },
           "version": {
             "type": "integer",
             "minimum": 0
@@ -1284,10 +1264,10 @@
         "required": [
           "name",
           "kind",
-          "reason",
           "version",
           "active"
-        ]
+        ],
+        "description": "No client reason or recorded action is accepted. Action descriptions are derived by the server and stored in the same transaction as the destination and audit event."
       },
       "VisitorReportRequest": {
         "type": "object",

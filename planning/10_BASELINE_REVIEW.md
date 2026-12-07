@@ -1,5 +1,13 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 Destination 移除 reason 并自动记录实际操作
+
+用户要求新增/编辑 Destination 不再选择 reason，并明确编辑操作文字为 Update destination type、Change name、Active destination、Inactive destination；新增使用 Add destination。隔离分支 `codex/destination-auto-audit`，worktree `C:/Users/alexy/.codex/worktrees/destination-auto-audit/FYP Dev`，基于自动 worker 运行交接 `46d525b`。未修改当前运行中的 audit-worker-autosync worktree，未合并/推送 main。
+
+目的地两个前端入口均移除 reason 控件/请求字段；后端专用 DTO 不接收客户端 reason/action。以当前 ADMIN、原版本和锁定行判定实际类型/名称/启停变化，单次多项修改全部记录；无变化不生成新版本/历史/事件/上链任务。操作人、时间、前后值、停用确认、不可改 code 和分类/期限原有 reason 保留。同一事务的一条 administration_history.current_value JSON 新增 finite destination_actions；reason_code 由服务端选既有分类，兼容现有 CHECK，无新迁移。审计 business/configuration 列表和详情使用指定文字；新 recordedActions 投影按事件/实体/版本/actor精确关联本地历史，不改链快照/承诺/协议或旧行，不补发历史。
+
+实际检查：frontend offline frozen install、build/lint/typecheck:test PASS（仅测试源码类型编译）；backend offline skip-tests package/classpath PASS；增量 OpenAPI JSON/内部引用、planning 导航及 git diff --check PASS。保留既有 Vite >500 kB chunk 与 RegistrationStore deprecated API 提示。测试套件、SQL/数据库、应用/worker启动或停止、浏览器/业务/权限/并发、链上验收均 NOT_RUN；未重启当前应用、修改私密配置、迁移、签名/发送交易或发布合约。用户手测清单见 [MANUAL_DESTINATIONS](../Implementation/docs/runbooks/MANUAL_DESTINATIONS.md#2026-12-07-automatic-destination-audit-actions)。
+
 ## 2026-12-07 Audit 自动上链与本机 worker 配对启动源码
 
 用户随后明确要求“启动”：已先保存完整 native 备份 `2026-12-07T08-15-16-397Z-0275ef`，核对 SQL/keys/complete 标记存在，再通过私有 control 停止旧 owned 应用，从本 worktree 的实现 `95b137e` 启动。沿用原 runtime-root、显式 --no-migrate 和已有私密 worker 文件，不编辑或跨 checkout 复制私密配置/密钥。launcher READY、backend health/frontend login HTTP 200、owned worker DB connection、实际提供的 5 秒刷新源码均已观察到。启动前 8 条 PENDING 已正常提交/对账完成；当前共 11 条 captured proof 均 CONFIRMED / VERIFIED，独立公开 Testnet 交易读取 11/11 success。没有制造业务记录、手动 Verify/Retry/replay、迁移、MySQL 重启或合约发布。完整浏览器/业务/权限/并发/异常恢复验收仍 NOT_RUN。运行命令与日志见 MANUAL_NATIVE 顶部；使用 CLI worker 配置路径，没有改写用户 native JSON 可选字段。下方未启动描述保留源码交付阶段含义。
