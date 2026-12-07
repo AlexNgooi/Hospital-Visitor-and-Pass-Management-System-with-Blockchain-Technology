@@ -1,5 +1,11 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 Mobile visitor registration
+
+The live app uses `68eddab` on `codex/hsaas-mobile-registration` at `C:/Users/alexy/.codex/worktrees/hsaas-mobile-registration/FYP Dev`. The visitor form uses a compact branded header, single column on phones, 48px mobile fields and actions, short step labels, and a single page scroll through review and consent. MRN feedback stays by its controls, and IC accepts the device's numeric keyboard while licence and MRN use the full keyboard.
+
+The native control verified complete backup `2026-12-07T14-54-21-376Z-e4ec8a` before the owned stop. The replacement uses the original runtime root and worker configuration with `--no-migrate`. Launcher 19980 reached READY, with backend health, registration entry HTTP 200, served registration styles and modules verified, and worker connected. Schema V14 remains successful. Phone QR, soft keyboard, browser and business acceptance remain NOT_RUN. Use the start and stop commands below with the new checkout path. Logs are `tmp/manual-demo-native/hsaas-mobile-registration-launcher.stdout.log` and `.stderr.log`.
+
 ## 2026-12-07 Warm sign-in background with hospital sign
 
 The live app uses `270ac27` on `codex/hsaas-auth-warm-hsaas` at `C:/Users/alexy/.codex/worktrees/hsaas-auth-warm-hsaas/FYP Dev`. Both sign-in screens use the generated dusk image with the original composition, warm entrance lights, and the red HOSPITAL PENGAJAR UPM sign. Compact viewport sizing is retained.
