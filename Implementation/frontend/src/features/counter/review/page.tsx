@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowRight, RefreshCw, Search, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, CircleCheck, CircleMinus, CircleX, Clock3, RefreshCw, Search, X } from "lucide-react";
 import { useAuth } from "../../../app/auth-context";
 import { Button, StatusPanel } from "../../../components/ui/primitives";
 import { preserveToastInteraction } from "../../../components/ui/dialog-feedback";
@@ -132,18 +132,39 @@ function ReviewWorkspace({ authority, port, embedded, recheckSession }: {
     {!embedded && <header className="review-header"><div><h1>Registration review</h1><p className="muted">Select a registration to review and issue a pass.</p></div></header>}
     {commands.notice}
     <section className="review-queue" aria-labelledby="review-queue-title">
-      <div className="review-section-heading"><div className="review-queue-heading"><h2 id="review-queue-title" ref={queueHeading} tabIndex={-1}>Registration queue</h2>{queue && <span className="review-count">{queue.total} {status === "SUBMITTED" ? "awaiting review" : "registrations"}</span>}</div><Button variant="ghost" aria-label="Refresh queue" busy={queueBusy} onClick={() => void loadQueue()}><RefreshCw size={18} aria-hidden="true" />Refresh</Button></div>
+      <div className="review-section-heading">
+        <div className="review-queue-heading">
+          <h2 id="review-queue-title" ref={queueHeading} tabIndex={-1}>Registration queue</h2>
+          {queue && <span className="review-count">{queue.total} {status === "SUBMITTED" ? "awaiting review" : "registrations"}</span>}
+        </div>
+        <Button variant="secondary" aria-label="Refresh queue" busy={queueBusy} onClick={() => void loadQueue()}><RefreshCw size={16} aria-hidden="true" />Refresh</Button>
+      </div>
       <div className="review-filters"><label className="review-search"><span>Search this page</span><span className="review-search-input"><Search size={18} aria-hidden="true" /><input type="search" placeholder="Visitor or registration ID" value={search} disabled={locked} onChange={event => setSearch(event.target.value)} /></span></label>
         <label>Category<select value={category} disabled={locked} onChange={event => { clearSelection(); setCategory(event.target.value as Category | "ALL"); setPage(0); setSearch(""); }}><option value="ALL">All categories</option>{Object.entries(categoryLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
         <label>Status<select value={status} disabled={locked} onChange={event => { clearSelection(); setStatus(event.target.value as Status | "ALL"); setPage(0); setSearch(""); }}><option value="ALL">All statuses</option>{Object.entries(statusLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
       </div>
       {queueError && <p className="review-notice" role="alert">{queueError} Review actions are paused until a fresh read succeeds.</p>}
       {!queue ? <StatusPanel kind={queueBusy ? "loading" : "empty"} title={queueBusy ? "Loading registrations" : "Queue unavailable"}>Use Refresh to retry.</StatusPanel> : <>
-        <div className="review-table-wrap" role="region" aria-label="Scrollable registration queue" tabIndex={0}><table className="review-table"><thead><tr><th>Visitor / registration</th><th>Category</th><th>Destination</th><th>Status</th><th>Submitted (MYT)</th><th><span className="feedback-sr-only">Action</span></th></tr></thead><tbody>
-          {visible.map(item => <tr key={item.id}><td><strong className="review-visitor-name">{visitorName(item.visitorDisplayName ?? item.maskedVisitorName)}</strong><small>{item.publicReference}</small></td><td>{categoryLabels[item.categoryCode]}</td><td>{item.destinationLabel}</td><td><span className={`review-status review-status-${item.status.toLowerCase()}`}>{statusLabels[item.status]}</span></td><td>{formatMyt(item.submittedAt)}</td><td><Button variant="secondary" disabled={locked} aria-label={`${item.status === "SUBMITTED" ? "Review and issue" : "Open"} ${item.publicReference}`} onClick={() => select(item.id)}>{item.status === "SUBMITTED" ? "Review & issue" : "Open"}<ArrowRight size={16} aria-hidden="true" /></Button></td></tr>)}
+        <div className="review-table-wrap" role="region" aria-label="Scrollable registration queue" tabIndex={0}><table className="review-table"><thead><tr><th scope="col">Visitor / registration</th><th scope="col">Category</th><th scope="col">Destination</th><th scope="col">Status</th><th scope="col">Submitted (MYT)</th><th scope="col">Action</th></tr></thead><tbody>
+          {visible.map(item => <tr key={item.id}>
+            <td><strong className="review-visitor-name">{visitorName(item.visitorDisplayName ?? item.maskedVisitorName)}</strong><small>{item.publicReference}</small></td>
+            <td>{categoryLabels[item.categoryCode]}</td>
+            <td>{item.destinationLabel}</td>
+            <td><ReviewStatus status={item.status} /></td>
+            <td><time dateTime={item.submittedAt}>{formatMyt(item.submittedAt)}</time></td>
+            <td><Button className="review-row-action" variant="secondary" disabled={locked} aria-label={`${item.status === "SUBMITTED" ? "Review and issue" : "Open"} ${item.publicReference}`} onClick={() => select(item.id)}>{item.status === "SUBMITTED" ? "Review & issue" : "Open"}<ArrowRight size={16} aria-hidden="true" /></Button></td>
+          </tr>)}
           {visible.length === 0 && <tr><td colSpan={6} className="review-empty">{queue.items.length ? "No registrations match the search on this page." : "No registrations in this view."}</td></tr>}
         </tbody></table></div>
-        <footer className="review-pagination"><span>{queue.total} registrations</span><div className="review-actions"><Button variant="secondary" disabled={locked || queueBusy || page === 0} onClick={() => { clearSelection(); setPage(page - 1); }}>Previous</Button><span>Page {page + 1} of {Math.max(1, Math.ceil(queue.total / 10))}</span><Button variant="secondary" disabled={locked || queueBusy || (page + 1) * 10 >= queue.total} onClick={() => { clearSelection(); setPage(page + 1); }}>Next</Button></div><small className="muted">Updated {formatMyt(queue.serverNow)} MYT · Auto-refresh every 5s</small></footer>
+        <footer className="review-pagination">
+          <span>{queue.total} registrations</span>
+          <div className="review-actions" role="group" aria-label="Registration pages">
+            <Button variant="secondary" aria-label="Previous" title="Previous" disabled={locked || queueBusy || page === 0} onClick={() => { clearSelection(); setPage(page - 1); }}><ChevronLeft size={18} aria-hidden="true" /></Button>
+            <span>Page {page + 1} of {Math.max(1, Math.ceil(queue.total / 10))}</span>
+            <Button variant="secondary" aria-label="Next" title="Next" disabled={locked || queueBusy || (page + 1) * 10 >= queue.total} onClick={() => { clearSelection(); setPage(page + 1); }}><ChevronRight size={18} aria-hidden="true" /></Button>
+          </div>
+          <small className="muted">Updated {formatMyt(queue.serverNow)} MYT · Auto-refresh every 5s</small>
+        </footer>
       </>}
     </section>
     <Dialog.Root open={selected !== null} onOpenChange={open => { if (!open && !locked) clearSelection(); }}>
@@ -160,7 +181,7 @@ function ReviewWorkspace({ authority, port, embedded, recheckSession }: {
           {detail && <>
             <section className="registration-facts"><div className="review-section-heading"><h2>Registration details</h2><span className="badge">{detail.source === "SYNTHETIC" ? "Demo data" : "Real data"}</span></div>
               {comparisonReady && <dl className="review-facts">{fields.fields.map(field => <div key={field.name}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl>}
-              <dl className="review-facts"><div><dt>Submitted</dt><dd>{formatMyt(detail.submittedAt)} MYT</dd></div><div><dt>Destination</dt><dd>{detail.destinationLabel}</dd></div><div><dt>Status</dt><dd>{statusLabels[detail.status]}</dd></div></dl>
+              <dl className="review-facts"><div><dt>Submitted</dt><dd>{formatMyt(detail.submittedAt)} MYT</dd></div><div><dt>Destination</dt><dd>{detail.destinationLabel}</dd></div><div><dt>Status</dt><dd><ReviewStatus status={detail.status} /></dd></div></dl>
               {comparisonReady && fields.terms && <p className="muted">Pass terms accepted · {formatMyt(fields.terms.capturedAt)} MYT</p>}
               {detail.categoryCode === "PENJAGA" && <p className="muted">MRN lookup: {detail.mrnMode === "mock" ? "Mock" : "Manual"} · {feedbackLabel(detail.mrnFeedback)}. Compare the MRN, patient and ward details before approval.</p>}
               {detail.review && <p className="muted">Reviewed by staff {detail.review.actorId} · {formatMyt(detail.review.reviewedAt)} MYT{detail.review.reasonCode ? ` · ${reasonLabels[detail.review.reasonCode]}` : ""}</p>}
@@ -176,6 +197,15 @@ function ReviewWorkspace({ authority, port, embedded, recheckSession }: {
     </Dialog.Root>
   </section>;
 }
+
+/** Pair the existing status text with a distinct symbol so it can be recognized without color. */
+function ReviewStatus({ status }: { status: Status }) {
+  const Icon = { SUBMITTED: Clock3, VERIFIED: CircleCheck, REJECTED: CircleX, CANCELLED: CircleMinus }[status];
+  return <span className={`review-status review-status-${status.toLowerCase()}`}>
+    <Icon size={14} aria-hidden="true" />{statusLabels[status]}
+  </span>;
+}
+
 /** Count Unicode characters so the twelve-character preview never splits a surrogate pair. */
 function visitorName(value: string): string {
   const characters = Array.from(value);

@@ -3,23 +3,28 @@
 .pass-page-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
 .pass-page-heading h1 { font-size:28px; line-height:34px; margin-bottom:4px; }
 .pass-page-heading p { font-size:14px; line-height:20px; }
-.staff-pass-panel { display:flex; flex-direction:column; min-width:0; gap:16px; padding:20px; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+.staff-pass-panel { display:flex; flex-direction:column; min-width:0; gap:16px; padding:20px; background:var(--surface); border:1px solid var(--border); border-radius:var(--surface-radius,12px); box-shadow:var(--surface-shadow); }
 .pass-panel-heading { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
 .pass-panel-heading h2 { margin:0; font-size:20px; }
 .pass-panel-heading > .button { margin-left:auto; }
-.pass-count { border-radius:999px; padding:5px 10px; font-size:13px; color:var(--primary-hover); background:var(--soft); }
+.pass-count { border-inline-start:1px solid var(--border); padding-inline-start:12px; font-size:14px; color:var(--muted); }
 .pass-filters { display:flex; align-items:flex-end; flex-wrap:wrap; gap:12px; }
 .pass-filters label, .pass-custom-range label { display:grid; gap:5px; font-size:14px; }
 .pass-filters label { flex:1 1 160px; min-width:0; }
 .pass-filters .pass-search { flex:2 1 220px; }
 .staff-pass-page input, .staff-pass-page select, .pass-history-dialog input, .pass-history-dialog select { width:100%; min-width:0; min-height:44px; padding:8px 12px; border:1px solid var(--control-border,var(--border)); border-radius:8px; color:var(--ink); background:var(--surface); font:inherit; }
-.pass-table-scroll { overflow:auto; max-height:50dvh; min-height:160px; min-width:0; overscroll-behavior:contain; scrollbar-gutter:stable; scroll-padding-top:52px; }
+.pass-search-input { position:relative; display:flex; align-items:center; }
+.pass-search-input svg { position:absolute; left:12px; color:var(--muted); pointer-events:none; }
+.pass-search-input input { padding-inline-start:40px; }
+.pass-table-scroll { overflow:auto; max-height:50dvh; min-height:160px; min-width:0; overscroll-behavior:contain; scrollbar-gutter:stable; scroll-padding-top:48px; border:1px solid var(--border); border-radius:8px; }
 .pass-table-scroll:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
-.pass-table { border-collapse:collapse; width:100%; text-align:left; font-size:14px; }
-.pass-table th { position:sticky; top:0; z-index:1; background:var(--surface); color:var(--muted); padding:12px 10px; white-space:nowrap; font-weight:600; }
-.pass-table td { padding:16px 10px; border-top:1px solid var(--border); vertical-align:middle; max-width:240px; overflow-wrap:anywhere; }
-.pass-table .button { white-space:nowrap; font-size:14px; }
-.pass-table tbody tr:hover { background:var(--soft); }
+.pass-table { border-collapse:separate; border-spacing:0; width:100%; text-align:left; font-size:14px; font-variant-numeric:tabular-nums; }
+.pass-table th { position:sticky; top:0; z-index:1; background:var(--border); color:var(--ink); padding:10px; white-space:nowrap; font-size:13px; font-weight:600; }
+.pass-table td { padding:10px; border-top:1px solid var(--border); vertical-align:middle; max-width:240px; overflow-wrap:anywhere; }
+.pass-table .pass-return-action { white-space:nowrap; font-size:13px; border-color:var(--primary); color:var(--primary-hover); }
+.pass-table tbody tr:hover, .pass-table tbody tr:focus-within { background:var(--soft); }
+.pass-status { display:inline-flex; align-items:center; gap:5px; font-weight:600; white-space:nowrap; }
+.pass-status svg { flex-shrink:0; }
 .pass-visitor-name { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:16em; }
 .pass-reference { font-family:ui-monospace,monospace; font-size:13px; white-space:nowrap; }
 .pass-table td.pass-empty { text-align:center; padding:32px 12px; color:var(--muted); }
@@ -42,15 +47,19 @@
 .pass-custom-range { display:flex; align-items:flex-end; flex-wrap:wrap; gap:12px; }
 .pass-custom-range label { flex:0 1 230px; }
 .pass-custom-range .pass-range-note { flex-basis:100%; margin:0; color:var(--muted); font-size:13px; }
-.dialog-content.pass-return-dialog { width:min(780px,calc(100% - 32px)); padding:20px; display:grid; gap:12px; }
+.dialog-content.pass-return-dialog { width:min(740px,calc(100% - 32px)); padding:22px; display:grid; gap:16px; }
+.pass-return-dialog .pass-dialog-header, .pass-return-dialog .dialog-actions { padding-bottom:12px; border-bottom:1px solid var(--border); }
+.pass-return-dialog .dialog-actions { border-bottom:0; border-top:1px solid var(--border); padding:16px 0 0; margin-top:0; }
 .pass-return-dialog > .button { justify-self:start; }
 .pass-return-dialog h3 { font-size:18px; margin:0; }
-.pass-return-summary { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; background:var(--canvas); border-radius:8px; padding:12px; font-size:14px; }
+.pass-return-summary { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; background:var(--canvas); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:14px; }
+.pass-return-summary svg, .pass-receipt-note svg { flex-shrink:0; color:var(--primary-hover); }
 .pass-return-summary strong { overflow-wrap:anywhere; }
 .pass-return-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
 .pass-return-facts dt { color:var(--muted); font-size:13px; }
 .pass-return-facts dd { margin:3px 0 0; font-size:14px; overflow-wrap:anywhere; }
-.pass-receipt-note { padding:12px; background:var(--soft); border-radius:8px; }
+.pass-receipt-note { display:flex; align-items:flex-start; gap:8px; padding:12px; background:var(--soft); border-radius:8px; font-size:14px; }
+.pass-receipt-note svg { margin-top:2px; }
 @media (min-width:1024px) and (min-height:560px) {
   .workspace-passes .staff-pass-page { flex:1; min-height:0; grid-template-rows:auto minmax(0,1fr); gap:12px; }
   .workspace-passes .staff-pass-panel { min-height:0; padding:16px; gap:12px; }

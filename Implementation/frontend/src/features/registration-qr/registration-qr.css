@@ -40,7 +40,7 @@
 .qr-display-feature .qr-intro p { margin-top: 2px; font-size: 14px; }
 .qr-display-feature .qr-toolbar { margin: 4px 0 8px; gap: 8px; font-size: 14px; }
 .qr-display-feature .qr-display-layout { grid-template-columns: minmax(300px, 1fr) minmax(240px, .8fr); gap: 16px; }
-.qr-display-feature .qr-display-card { padding: 8px; }
+.qr-display-feature .qr-display-card { border-radius: var(--surface-radius, 12px); padding: 16px; }
 .qr-display-feature .qr-display-heading { margin-bottom: 4px; gap: 6px; }
 .qr-display-feature .qr-display-heading h2 { font-size: 18px; line-height: 24px; }
 .qr-display-feature .qr-scan-area { width: min(100%, 280px); margin-bottom: 8px; }
@@ -78,28 +78,37 @@
   .qr-display-feature .qr-display-layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .qr-display-feature .qr-scan-area { width: min(100%, 260px); }
 }
-/* Compact presentation preserves the rotating capability and expiry guards. */
-.qr-display-compact { margin:0; border:1px solid var(--border); border-radius:12px; padding:20px; background:var(--surface); }
-.qr-display-compact .qr-intro h2 { font-size:20px; margin:0 0 6px; }
-.qr-display-compact .qr-toolbar { margin:12px 0; }
-.qr-display-feature.qr-display-compact .qr-display-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
-.qr-display-compact .qr-display-card { border:0; border-radius:0; padding:0; }
+/* Keep the compact card aligned with the queue and give its two main actions equal space. */
+.qr-display-compact {
+  margin:0;
+  border:1px solid var(--border);
+  border-radius:var(--surface-radius,12px);
+  padding:16px;
+  background:var(--surface);
+  box-shadow:var(--surface-shadow);
+}
+.qr-display-compact .qr-intro { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.qr-display-compact .qr-intro h2 { font-size:20px; line-height:1.25; margin:0 0 4px; }
+.qr-display-compact .qr-intro p { font-size:14px; line-height:1.35; }
+.qr-display-compact .qr-help-trigger { flex:0 0 44px; min-height:44px; padding:0; color:var(--muted); }
+.qr-display-feature.qr-display-compact .qr-toolbar { margin:6px 0; line-height:20px; }
+.qr-display-feature.qr-display-compact .qr-display-layout { grid-template-columns:minmax(0,1fr); gap:8px; }
+.qr-display-feature.qr-display-compact .qr-display-card { border:0; border-radius:0; padding:0; }
 .qr-display-compact .qr-display-heading { display:none; }
 .qr-display-compact .qr-display-card:fullscreen .qr-display-heading { display:flex; }
-.qr-display-compact .qr-controls .button { padding:8px 10px; font-size:13px; }
-.qr-display-compact .qr-guidance > .qr-safety, .qr-display-compact .qr-guidance > .qr-limits { display:none; }
 .qr-display-compact .qr-hidden { min-height:220px; }
-.qr-display-compact .qr-scan-area { width:min(100%,280px); }
-/* Compact controls keep the live QR and its actions inside the desktop dashboard. */
-.qr-display-compact { padding:16px; }
-.qr-display-compact .qr-intro h2 { font-size:18px; line-height:24px; margin-bottom:4px; }
-.qr-display-compact .qr-intro p { font-size:13px; line-height:18px; }
-.qr-display-feature.qr-display-compact .qr-toolbar { margin:6px 0; line-height:20px; }
-.qr-display-compact .qr-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.qr-display-compact .qr-controls .button { min-width:0; padding:6px; font-size:12px; white-space:normal; }
-.qr-display-compact .qr-controls svg { display:none; }
-.qr-display-feature.qr-display-compact .qr-display-layout { gap:8px; }
-.qr-display-compact .qr-guidance > .button { width:100%; font-size:13px; }
+.qr-display-compact .qr-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 8px; }
+.qr-display-compact .qr-controls .button {
+  min-width:0;
+  padding:6px 8px;
+  font-size:13px;
+  line-height:1.25;
+  gap:6px;
+  white-space:normal;
+  overflow-wrap:normal;
+}
+.qr-display-compact .qr-controls svg { flex-shrink:0; }
+.qr-display-compact .qr-revoke-action { grid-column:2; color:var(--primary-hover); }
 .qr-help-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
 .qr-help-dialog .qr-guidance-body p { margin-top:12px; line-height:1.6; }
 @media (min-width:1024px) and (min-height:560px) {

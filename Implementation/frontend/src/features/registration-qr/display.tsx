@@ -1,8 +1,9 @@
 import { ToastNotice } from "../../components/ui/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { Copy, QrCode, ShieldCheck, WifiOff, X } from "lucide-react";
+import { ArrowUpRight, CircleHelp, Copy, QrCode, ShieldCheck, WifiOff, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../app/auth-context";
 import { Button, StatusPanel } from "../../components/ui/primitives";
 import { preserveToastInteraction } from "../../components/ui/dialog-feedback";
@@ -169,7 +170,20 @@ function QrWorkspace({ port, compact }: { port: QrPort; compact: boolean }) {
     <p className="muted">QR entry does not verify identity or physical presence. Staff verification remains required.</p>
   </div>;
   return <div className={`qr-feature qr-display-feature${compact ? " qr-display-compact" : ""}`}>
-    <header className="qr-intro">{compact ? <h2>Visitor registration QR</h2> : <h1>Visitor registration QR</h1>}<p className="muted">{compact ? "Multiple visitors · No account required" : "Scan to register · No account required"}</p></header>
+    <header className="qr-intro">
+      <div>
+        {compact ? <h2>Registration QR</h2> : <h1>Visitor registration QR</h1>}
+        <p className="muted">{compact ? "Scan to begin visitor registration." : "Scan to register · No account required"}</p>
+      </div>
+      {/* Keep help reachable in the compact header so the QR and both action rows fit. */}
+      {compact && enabled !== false && <Dialog.Root>
+        <Dialog.Trigger asChild><Button className="qr-help-trigger" variant="ghost" aria-label="Entry limits and help" title="Entry limits and help"><CircleHelp size={18} aria-hidden="true" /></Button></Dialog.Trigger>
+        <Dialog.Portal><Dialog.Overlay className="dialog-overlay" /><Dialog.Content className="dialog-content qr-help-dialog" onInteractOutside={preserveToastInteraction}>
+          <div className="qr-help-heading"><Dialog.Title>Registration entry help</Dialog.Title><Dialog.Close asChild><Button variant="ghost" aria-label="Close entry help"><X size={20} aria-hidden="true" /></Button></Dialog.Close></div>
+          <Dialog.Description>Entry limits and connection guidance for this display.</Dialog.Description>{guidance}
+        </Dialog.Content></Dialog.Portal>
+      </Dialog.Root>}
+    </header>
     {enabled === false ? <StatusPanel kind="empty" title="Registration QR is not enabled">Contact the administrator to enable the controlled registration entry.</StatusPanel> : <>
       <div className="qr-toolbar"><span className="qr-category">All categories</span>
         {!display && !revocation && message && enabled && <Button busy={busy} onClick={() => void create()}>Retry QR setup</Button>}
@@ -188,8 +202,10 @@ function QrWorkspace({ port, compact }: { port: QrPort; compact: boolean }) {
           {visible && <div className="qr-display-meta"><span className="qr-live">Live · changes in {remaining} seconds</span></div>}
           {display && <div className="qr-controls">
             <Button ref={copyButton} variant="secondary" disabled={!visible} onClick={() => void copyLink()}><Copy size={16} aria-hidden="true" />Copy link</Button>
+            {/* Open the protected staff display, while Copy link remains the visitor entry action. */}
+            {compact && <Link className="button button-secondary" to="/staff/registration-qr" target="_blank" rel="noopener noreferrer" aria-label="Open Registration QR in a new tab"><ArrowUpRight size={16} aria-hidden="true" />Open in new tab</Link>}
             {visible && <Button variant="ghost" onClick={() => void panel.current?.requestFullscreen?.()}>Full screen</Button>}
-            <Button variant="secondary" busy={busy} onClick={() => void revoke()}>{compact ? "Revoke" : "Revoke display"}</Button>
+            <Button variant={compact ? "ghost" : "secondary"} className={compact ? "qr-revoke-action" : undefined} busy={busy} onClick={() => void revoke()}>{compact ? "Revoke" : "Revoke display"}</Button>
           </div>}
           {visible && copyResult?.source === value && <ToastNotice tone="info">{copyResult.message}</ToastNotice>}
           {visible && manualLink === value && (compact ? <Dialog.Root open onOpenChange={open => { if (!open) setManualLink(null); }}>
@@ -208,17 +224,11 @@ function QrWorkspace({ port, compact }: { port: QrPort; compact: boolean }) {
             setMessage(""); setCapabilityAttempt(value => value + 1);
           }}>Check QR availability</Button>}
         </div>}
-        <aside className="qr-guidance" aria-label="Registration entry guidance">
+        {!compact && <aside className="qr-guidance" aria-label="Registration entry guidance">
           <p className="qr-limits">30s rotation · 45s expiry · 20min form</p>
           <p className="qr-safety">QR does not prove identity or presence. Staff checks still apply.</p>
-          {compact ? <Dialog.Root>
-            <Dialog.Trigger asChild><Button variant="ghost"><ShieldCheck size={18} aria-hidden="true" />Entry limits and help</Button></Dialog.Trigger>
-            <Dialog.Portal><Dialog.Overlay className="dialog-overlay" /><Dialog.Content className="dialog-content qr-help-dialog" onInteractOutside={preserveToastInteraction}>
-              <div className="qr-help-heading"><Dialog.Title>Registration entry help</Dialog.Title><Dialog.Close asChild><Button variant="ghost" aria-label="Close entry help"><X size={20} aria-hidden="true" /></Button></Dialog.Close></div>
-              <Dialog.Description>Entry limits and connection guidance for this display.</Dialog.Description>{guidance}
-            </Dialog.Content></Dialog.Portal>
-          </Dialog.Root> : <details><summary><ShieldCheck size={18} aria-hidden="true" />Entry limits and connection help</summary>{guidance}</details>}
-        </aside>
+          <details><summary><ShieldCheck size={18} aria-hidden="true" />Entry limits and connection help</summary>{guidance}</details>
+        </aside>}
       </div>
     </>}
   </div>;
