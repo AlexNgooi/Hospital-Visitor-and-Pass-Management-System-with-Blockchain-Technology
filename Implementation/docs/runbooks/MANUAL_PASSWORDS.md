@@ -44,6 +44,8 @@ The helper reads the existing dedicated native config/keys in place, passes cred
 
 ## User-run acceptance — NOT_RUN
 
+Account create/edit/reset command errors use the shared toast instead of a red inline error panel. An incorrect administrator password marks/labels its field and returns focus there after saving unlocks; the masked value still clears as before. Repeating the same error must show another toast. Dismissing or interacting with a toast must keep the account modal open; UNKNOWN outcomes still offer Close & refresh accounts after feedback expires. Check these keyboard/toast behaviors manually. Password, reset, expiry and backend rules are unchanged.
+
 1. Create synthetic ADMIN and COUNTER_STAFF accounts without email or password fields. Verify temporary handover, close/reopen clearing, copy/manual-copy, expired-secret denial, duplicate username and no password in directory/audit/logs.
 2. Log in with each temporary credential. Verify setup cannot be skipped via direct UI navigation or direct staff/admin API calls. Check password rules, confirmation mismatch, temporary-password reuse rejection, show/hide synchronization, paste and keyboard focus.
 3. Save a personal password. Verify return to sign-in, personal-password login and correct role access. Confirm the temporary password, old sessions and competing setup tabs fail. Repeat login after expiry and after concurrent reset.

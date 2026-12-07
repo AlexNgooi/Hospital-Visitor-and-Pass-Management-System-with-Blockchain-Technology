@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Copy, Eye, EyeOff, LockKeyhole, ShieldCheck, X } from "lucide-react";
 import { Button, InputField } from "../../components/ui/primitives";
 import { preserveToastInteraction } from "../../components/ui/dialog-feedback";
+import { ToastNotice } from "../../components/ui/toast";
 import { apiClient } from "../../lib/api-client";
 import { ClientError, safeError } from "../../lib/errors";
 import { formatMyt } from "../../lib/time";
@@ -16,15 +17,18 @@ export function AccountDialog({ user, self, lastAdmin, onClose, reload, onBusy, 
 }) {
   const [step, setStep] = useState<Step>("edit");
   const [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [inspect, setInspect] = useState(false);
+  const [feedbackRevision, setFeedbackRevision] = useState(0), [administratorError, setAdministratorError] = useState("");
   const [handover, setHandover] = useState<Handover | null>(null);
   const [administratorPassword, setAdministratorPassword] = useState(""), [visible, setVisible] = useState(false), [identityVerified, setIdentityVerified] = useState(false);
   const lock = useRef(false), alive = useRef(true), heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { heading.current?.focus(); }, [step]);
+  // Keep an invalid password associated with its field and restore input focus after the request unlocks.
+  useEffect(() => { if (!busy && administratorError) document.getElementById("reset-admin-password")?.focus(); }, [busy, administratorError]);
   /** Never retry create/reset writes: a lost response requires inspecting the account and deliberately generating a replacement. */
   async function run(action: () => Promise<Handover | null>) {
     if (lock.current || inspect) return;
-    lock.current = true; setBusy(true); onBusy(true); setMessage("");
+    lock.current = true; setBusy(true); onBusy(true); setMessage(""); setAdministratorError("");
     try {
       const result = await action();
       if (!alive.current) return;
@@ -35,6 +39,9 @@ export function AccountDialog({ user, self, lastAdmin, onClose, reload, onBusy, 
       const unknown = !(error instanceof ClientError) || error.kind !== "api" || error.status === 503;
       setInspect(unknown || error instanceof ClientError && error.code === "VERSION_CONFLICT");
       setMessage(unknown ? "The result could not be confirmed. Close and refresh accounts before another change. If this account was created or reset, open Edit and reset again to generate a replacement temporary password." : safeError(error));
+      // A repeated identical failure must produce a fresh, announced toast after dismissal.
+      setFeedbackRevision(value => value + 1);
+      if (error instanceof ClientError && error.code === "ADMIN_PASSWORD_INVALID") setAdministratorError(safeError(error));
       if (unknown || error instanceof ClientError && error.code === "VERSION_CONFLICT") reload();
     } finally {
       lock.current = false;
@@ -62,14 +69,14 @@ export function AccountDialog({ user, self, lastAdmin, onClose, reload, onBusy, 
       {step === "reset" && user && <form onSubmit={reset} aria-busy={busy}>
         <div className="account-summary"><strong>{user.fullName}</strong><span>{user.login} · {user.role === "ADMIN" ? "Administrator" : "Counter staff"}</span></div>
         <p className="account-security-notice">The current password will stop working and all sessions will end. A new temporary password will be generated. The user must then set a personal password.</p>
-        <div className="password-field"><InputField id="reset-admin-password" label="Your administrator password" type={visible ? "text" : "password"} required maxLength={72} autoComplete="current-password" value={administratorPassword} disabled={busy || inspect} onChange={event => setAdministratorPassword(event.target.value)} />
+        <div className="password-field"><InputField id="reset-admin-password" label="Your administrator password" type={visible ? "text" : "password"} required maxLength={72} autoComplete="current-password" value={administratorPassword} disabled={busy || inspect} error={administratorError || undefined} onChange={event => { setAdministratorPassword(event.target.value); setAdministratorError(""); setMessage(""); }} />
           <button type="button" className="password-toggle" aria-label={visible ? "Hide administrator password" : "Show administrator password"} aria-pressed={visible} disabled={busy || inspect} onClick={() => setVisible(value => !value)}>{visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
         </div>
         <label className="admin-check"><input type="checkbox" checked={identityVerified} required disabled={busy || inspect} onChange={event => setIdentityVerified(event.target.checked)} />I have verified this account owner’s identity in person.</label>
-        <div className="dialog-actions"><Button variant="secondary" disabled={busy} onClick={() => { setAdministratorPassword(""); setVisible(false); setIdentityVerified(false); setMessage(""); setStep("edit"); }}>Back to edit</Button><Button type="submit" busy={busy} disabled={inspect || !identityVerified || !administratorPassword}>Confirm reset</Button></div>
+        <div className="dialog-actions"><Button variant="secondary" disabled={busy} onClick={() => { setAdministratorPassword(""); setVisible(false); setIdentityVerified(false); setAdministratorError(""); setMessage(""); setStep("edit"); }}>Back to edit</Button><Button type="submit" busy={busy} disabled={inspect || !identityVerified || !administratorPassword}>Confirm reset</Button></div>
       </form>}
       {step === "handover" && handover && <HandoverDetails handover={handover} onClose={() => { setHandover(null); onClose(); }} />}
-      {message && <p className="admin-inline-error" role="alert">{message}</p>}
+      {message && <ToastNotice tone="error" revision={feedbackRevision} title={step === "reset" ? "Password reset failed" : user ? "Account update failed" : "Account creation failed"}>{message}</ToastNotice>}
       {inspect && <Button variant="secondary" onClick={() => { onClose(); reload(); }}>Close & refresh accounts</Button>}
     </Dialog.Content></Dialog.Portal></Dialog.Root>;
 }
