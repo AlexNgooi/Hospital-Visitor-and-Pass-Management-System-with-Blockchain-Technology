@@ -8,6 +8,7 @@ import { RegistrationEntry } from "../registration-qr/entry";
 import type { EntryGrant, QrPort } from "../registration-qr/contracts";
 import type { EntryVault } from "../../app/entry-token";
 import { entryVault } from "../../app/entry";
+import { LocationSelect } from "./location-select";
 import { registrationPort, type RegistrationPort, type RegistrationSchema, type FieldName, type FieldSpec,
   type Feedback, type Receipt, type Submission } from "./contracts";
 import "./registration.css";
@@ -235,15 +236,8 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
       <select id="registration-category" value={category} onChange={event => changeCategory(event.target.value)}>
         {schema.categories.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}</select></div>}
     <div className="registration-fields">{visible.filter(field => !(category === "PENJAGA" && feedback?.patient && field.name === "wardCode")).map(field =>
-      field.kind === "DESTINATIONS" ? <fieldset className="registration-locations" key={field.name} id={"registration-" + field.name} tabIndex={-1}
-        aria-describedby={errors[field.name] ? "registration-" + field.name + "-error" : undefined}>
-        <legend>{field.label}</legend><p className="muted">{field.hint}</p>
-        {selectableDestinations.map(location => {
-          const selected = (values.destinationCodes ?? "").split(",").filter(Boolean);
-          return <label key={location.code}><input type="checkbox" checked={selected.includes(location.code)}
-            onChange={event => update("destinationCodes", (event.target.checked ? [...selected, location.code] : selected.filter(code => code !== location.code)).join(","))} />{location.label}</label>;
-        })}
-        {errors[field.name] && <span className="feedback-sr-only" id={"registration-" + field.name + "-error"}>{errors[field.name]}</span>}</fieldset>
+      field.kind === "DESTINATIONS" ? <LocationSelect key={field.name} field={field} value={values[field.name] ?? ""}
+        destinations={selectableDestinations} error={errors[field.name]} onChange={value => update(field.name, value)} />
       : field.kind === "SELECT" || field.kind === "DESTINATION"
       ? <div className="field" key={field.name}><label htmlFor={"registration-" + field.name}>{field.label}</label>
         <select id={"registration-" + field.name} value={values[field.name] ?? (field.name === "identificationType" ? "IC" : "")}

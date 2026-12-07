@@ -18,12 +18,13 @@
 .registration-form .registration-step h3 { margin:0;font-size:18px;color:var(--ink); }
 .registration-form h3 { font-size:20px;margin:0 0 14px;scroll-margin-top:24px; }
 .registration-fields { display:grid;gap:12px; }
-/* Checkbox groups keep multi-location selection keyboard/touch reachable without platform multi-select gestures. */
-.registration-locations { min-width:0;grid-column:1 / -1;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:280px;overflow:auto; }
-.registration-locations legend { padding:0 4px;font-weight:600; }
-.registration-locations label { display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;overflow-wrap:anywhere; }
-.registration-locations input { width:20px;height:20px;min-height:20px;padding:0;flex-shrink:0;accent-color:var(--primary); }
-.registration-locations:focus-visible { outline:3px solid var(--focus);outline-offset:2px; }
+/* Native single-choice dropdown adds multiple locations without platform-specific multi-select gestures. */
+.registration-locations { min-width:0;grid-column:1 / -1; }
+.registration-location-hint { margin:0;font-size:14px;line-height:1.5; }
+.registration-selected-locations { display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:0; }
+.registration-selected-location { display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:8px;padding:4px 8px; }
+.registration-selected-location > span { min-width:0;overflow-wrap:anywhere; }
+.registration-selected-location .registration-remove-location { flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0; }
 .registration-fixed-field { font-size:14px;margin:0;align-self:center;line-height:1.5; }
 .registration-form .field { margin-bottom:0;min-width:0;gap:4px; }
 .registration-form > .field { margin-bottom:10px; }

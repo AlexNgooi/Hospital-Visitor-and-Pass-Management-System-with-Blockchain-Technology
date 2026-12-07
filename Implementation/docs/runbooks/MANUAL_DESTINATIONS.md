@@ -1,5 +1,11 @@
 # Registration destinations and visitor records — 2026-11-17
 
+## 2026-12-07 visitor Lokasi dropdown
+
+The visitor registration form's Vendor/Contractor Lokasi field now adds locations through a native dropdown rather than an expanded checkbox list. Choose one item, then use Tambah lokasi to add another. Selected locations stay visible below the dropdown, with a labelled minus to remove each one and return focus to the dropdown. Duplicate selected options are omitted; the existing 1..50 limit, active-location eligibility and ordered destinationCodes array remain unchanged. This is still multi-location registration. Executive/Penjaga ward and MRN controls are unaffected.
+
+User-run acceptance (NOT_RUN during implementation): use an existing valid QR/grant, select Vendor or Contractor, add one/multiple locations, verify no duplicate option, remove/re-add and navigate Back/Next without losing selections; check validation focuses the dropdown after removing all locations; review/submit the exact selected set; check category changes clear old location choices, inactive locations are rejected, narrow/keyboard use and UNKNOWN original-command recovery remain. No new grant/registration or business submission is created by build/startup checks.
+
 ## 2026-12-07 automatic destination audit actions
 
 Subsequent explicitly authorized startup is complete: implementation `884f20b` is now served from the destination-auto-audit worktree, with the original runtime-root, --no-migrate and one managed worker. Backend/frontend readiness and served reason-free form/action-label source were verified. No destination create/edit business acceptance was performed. Backup, current restart commands and logs belong to MANUAL_NATIVE's current destination runtime section.

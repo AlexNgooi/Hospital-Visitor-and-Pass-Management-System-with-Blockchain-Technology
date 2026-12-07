@@ -1,5 +1,7 @@
 # R01 manual form UI — 2026-10-27
 
+2026-12-07 Lokasi dropdown: the Vendor/Contractor DESTINATIONS field uses a labelled native dropdown to add one location at a time instead of an expanded checkbox list. Selected locations remain visible with labelled 44px minus controls; removal returns focus to the dropdown. Selected options cannot repeat, the existing maximum of 50 is respected and validation still requires at least one active permitted location. Ordered destinationCodes draft/string-to-array submission, category/context reset, review summary, grant/CSRF and immutable UNKNOWN recovery stay unchanged. Executive/Penjaga single-ward selection and MRN behavior are unaffected. No backend/schema/API change. Browser/business acceptance remains user-run / NOT_RUN.
+
 2026-12-07: WhatsApp checkbox, policy, draft state and submit property are removed. Registration receipt only describes counter verification. Deprecated response fields are accepted only as NOT_ENABLED/null; normal privacy, terms, grant binding and UNKNOWN recovery remain.
 
 2026-11-16: RegistrationPage subscribes to the existing ephemeral entry vault even while displaying its confirmed receipt. A newly captured scan clears only that completed receipt and mounts RegistrationEntry for the new exchange; it never reuses a consumed grant. Pending/UNKNOWN submissions keep their immutable original command until confirmed. This fixes same-document rescans without refreshing the staff QR or resetting another visitor's form.
