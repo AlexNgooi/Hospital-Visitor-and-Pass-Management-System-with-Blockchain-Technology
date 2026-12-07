@@ -16,9 +16,10 @@
   min-block-size: 100dvh;
   padding-block: max(var(--auth-gutter), env(safe-area-inset-top)) max(var(--auth-gutter), env(safe-area-inset-bottom));
   padding-inline: max(var(--auth-gutter), env(safe-area-inset-left)) max(var(--auth-gutter), env(safe-area-inset-right));
+  /* Keep the daylight facade visible and shade the forecourt beneath the white brand text. */
   background:
-    linear-gradient(0deg, rgb(45 4 10 / 88%), rgb(42 18 22 / 5%) 72%),
-    #4a292c url("/brand/hsaas-hospital.webp") center 42% / cover no-repeat;
+    linear-gradient(0deg, rgb(45 4 10 / 74%), rgb(42 18 22 / 4%) 58%),
+    #4a292c url("/brand/hsaas-auth-daylight.jpg") center 42% / cover no-repeat;
 }
 
 .auth-brand {
