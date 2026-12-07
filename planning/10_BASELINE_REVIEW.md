@@ -6,7 +6,9 @@
 
 清理分支 `codex/remove-whatsapp-from-main` 从核对一致的本机/远端 main `db88194` 建立，worktree `C:/Users/alexy/.codex/worktrees/remove-whatsapp-from-main/FYP Dev`。删除 WhatsApp 菜单/页面、登记勾选/新同意、contact facet、发卡 enqueue、发送 worker/SDK、回调路由/CSRF 例外、配置 loader/gateway/公开模板及增量 API。Overview 四图、顶栏固定和其他 main 功能保留。已应用 V14 字节、数据库历史、旧审计枚举及成功 v4 请求重放保持兼容；保留的 capability 字段只能 NOT_ENABLED/null、notification mode 只允许 disabled，新发送 grant 被拒。没有新迁移或删除数据库资料。
 
-检查：backend skip-tests package/classpath PASS；frontend build/lint/typecheck:test PASS；Node syntax、planning 导航和 diff 检查 PASS；JAR 静态检查确认无 notification 类或 Twilio SDK，V14 历史文件仍在。保留既有 Vite >500 kB chunk 与 RegistrationStore deprecated API 提示。完整业务/浏览器/SQL/测试套件 NOT_RUN。已完成切换前 native 备份 `2026-12-07T07-14-35-557Z-bbe189`，只核对文件/标记，实际切换与发布 refs 在执行后补记；未读取/改写 WhatsApp 私密配置或启动/停止 Sui worker。
+检查：backend skip-tests package/classpath PASS；frontend build/lint/typecheck:test PASS；Node syntax、planning 导航和 diff 检查 PASS；JAR 静态检查确认无 notification 类或 Twilio SDK，V14 历史文件仍在。保留既有 Vite >500 kB chunk 与 RegistrationStore deprecated API 提示。完整业务/浏览器/SQL/测试套件 NOT_RUN。已完成切换前 native 备份 `2026-12-07T07-14-35-557Z-bbe189`，只核对文件/标记；未读取/改写 WhatsApp 私密配置或启动/停止 Sui worker。
+
+用户授权的运行切换已完成：从本 worktree 的实现 `fee2663` 启动，原 runtime-root 不变，显式 `--no-migrate` 并保留公开 Sui capture 坐标；launcher READY、backend health/frontend login HTTP 200。已提供的源码不含 notification feature/登记勾选，顶栏 sticky 规则存在；公开 capability 的 notificationStatus=NOT_ENABLED、blockchainStatus=TESTNET_CONFIGURED。没有创建登记、发还卡、消息或主动链交易。当前命令见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。本轮发布按用户请求快进本机 main 并推送 origin/main，精确完成 head 以最后本机/跟踪引用和 git ls-remote 核对为准；原项目两个 untracked output 目录继续保留、不提交。
 
 ## 2026-12-06 Admin Overview 四图单列源码交接
 

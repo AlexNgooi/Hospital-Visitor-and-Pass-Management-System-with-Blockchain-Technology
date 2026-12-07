@@ -6,7 +6,9 @@ The user discontinued WhatsApp notification, requested its complete implementati
 
 Applied V14 SQL and existing tables/data are retained unchanged as migration/history compatibility. Retired v4 successful-command replay and inert NOT_ENABLED/null capability fields remain; new notification opt-ins are rejected. The native launcher keeps the existing restore-only guard for historical pending snapshots but does not query notification tables on normal startup. No database cleanup/migration, secret copy or worker lifecycle action is part of this removal. Sui capture uses the existing public coordinates.
 
-Prepared restart command for this user-authorized switch; actual READY/backup/source status is recorded in planning/10 after execution:
+The authorized switch is complete: implementation `fee2663` reached launcher READY; backend health and frontend login returned HTTP 200. Served source confirms the notification feature and form checkbox are absent and the sticky topbar is present. Capabilities report NOT_ENABLED for retired notifications and TESTNET_CONFIGURED for the retained Sui capture. This is startup/source readiness, not browser/business acceptance. A complete backup preceded stopping the old owned vendor-fix application: `C:/Users/alexy/Documents/FYP Dev/Implementation/tmp/manual-demo-native/backups/2026-12-07T07-14-35-557Z-bbe189`; file/marker presence was verified without displaying contents. Launcher output is `without-whatsapp-launcher.stdout.log` / `.stderr.log` under the existing runtime log directory. The independent Sui worker was neither started nor stopped.
+
+Current restart command, only when explicitly requested; the application is already running:
 
 ```powershell
 Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/remove-whatsapp-from-main/FYP Dev'
