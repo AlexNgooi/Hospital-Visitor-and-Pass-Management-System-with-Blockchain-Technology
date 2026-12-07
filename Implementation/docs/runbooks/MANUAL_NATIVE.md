@@ -1,5 +1,21 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-07 current synchronized-password runtime
+
+Implementation `d773a86` on `codex/staff-password-sync` is running from `C:/Users/alexy/.codex/worktrees/staff-password-sync/FYP Dev`. Both account-form eye buttons now show/hide both password fields and icons together. Frontend build/lint/test-source typing and prepared backend/worker builds passed. Under the standing startup authorization, complete native backup `2026-12-07T10-09-38-332Z-988221` was verified by SQL/keys/complete marker presence, then the previous owned app/worker/lock exited before startup with the original runtime-root, explicit worker configuration and --no-migrate. Private configuration/keys were not edited or copied across checkouts.
+
+Observed: launcher READY, backend health/frontend login HTTP 200, one managed worker DB connection, and served source using one visibility state for both input types and both eye controls. Schema remains hsaas_manual_native V14 success with Flyway disabled. No account/password command, synthetic business event, manual Verify/Retry/replay, migration, initialization, MySQL restart or contract publication was performed. Browser/visual/keyboard/password/business acceptance remains user-run / NOT_RUN.
+
+Current entry: `http://127.0.0.1:15417/admin/users`; logs under the original runtime-root are `tmp/manual-demo-native/staff-password-sync-launcher.stdout.log`, `.stderr.log` and shared `blockchain-worker.log`. Already running; later stop/start commands are:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/staff-password-sync/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+The native JSON worker path remains untouched; retain the explicit worker-file flag. Earlier independent-toggle runtime descriptions below are historical and superseded by this synchronized behavior. Documentation-only commits do not restart applications.
+
 ## 2026-12-07 current staff-password-eye runtime
 
 Under the user's standing change-and-start authorization, implementation `889d165` is now running from `C:/Users/alexy/.codex/worktrees/staff-password-eye/FYP Dev` (`codex/staff-password-eye`). Frontend build/lint/test-source typing passed; unchanged backend package/classpath and worker build were prepared in this worktree. Complete native backup `2026-12-07T10-05-10-308Z-ea058c` was verified by SQL/keys/complete marker presence before stopping the previous owned app/worker and waiting for all old processes/lock to exit. Original runtime-root/private files remain in place without edits or cross-checkout copies.

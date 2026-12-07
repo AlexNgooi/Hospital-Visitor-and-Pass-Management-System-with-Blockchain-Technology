@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-07 两个密码框同步显示并启动
+
+用户进一步明确 Password/Confirm password 的 eye 必须同步：点任意一个都同时显示/隐藏两框及图标。分支 `codex/staff-password-sync`、worktree `C:/Users/alexy/.codex/worktrees/staff-password-sync/FYP Dev`，实现 `d773a86`，基于 `6ad2d10`。仅将两个独立 visibility state 合为一个，两个非提交按钮使用同一 toggle、pressed 值并关联两个 input；默认隐藏/submit清空重置/busy禁用及现有密码/账号逻辑保留。
+
+Frontend build/lint/typecheck:test、unchanged backend offline skip-tests package/classpath、worker build、planning/diff 检查PASS。按持续授权已完成备份 `2026-12-07T10-09-38-332Z-988221`、核对完整标记，owned stop旧应用/worker/lock后沿用原runtime-root和worker文件以--no-migrate启动新worktree。READY、backend/frontend HTTP200、一个owned worker连接、实际源码单state/两个同步input与control已观察；schema仍V14 success。没有账号/密码写入、构造业务记录、手动proof命令、迁移/初始化/MySQL重启或合约发布；未改写/跨checkout复制私密配置/密钥。测试套件及浏览器/视觉/键盘/密码/业务验收NOT_RUN；无merge main/push。当前命令与日志见MANUAL_NATIVE顶部，前一节独立切换描述保留历史阶段含义。
+
 ## 2026-12-07 Staff 密码显示改为登录页同款图标并启动
 
 用户要求 Staff management 的 Show passwords 使用 login 同款 icon。独立分支 `codex/staff-password-eye` / worktree `C:/Users/alexy/.codex/worktrees/staff-password-eye/FYP Dev`，基于 `6f2b696`，实现 `889d165`。Create/Edit 的 Password/New password 和 Confirm password 各自有 Eye/EyeOff 控件，默认隐藏、独立切换，原 checkbox 移除；复用44px样式、type=button、show/hide名称、pressed/input关联，提交清空密码/可见状态，busy禁用。仅前端，验证规则/请求/后端/登录不变。
