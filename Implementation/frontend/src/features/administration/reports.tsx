@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ImageDown, RefreshCw, SlidersHorizontal, X } from "lucide-react";
+import {
+  ArrowLeftRight, ArrowUpRight, CalendarDays, CircleAlert, CircleCheck,
+  ClipboardList, CreditCard, ImageDown, Info, Layers3, Minus, RefreshCw,
+  SlidersHorizontal, TrendingUp, TriangleAlert, Users, X, type LucideIcon,
+} from "lucide-react";
 import { z } from "zod";
 import * as Dialog from "@radix-ui/react-dialog";
 import { preserveToastInteraction } from "../../components/ui/dialog-feedback";
@@ -21,6 +25,19 @@ import { chartImage, downloadBlob } from "./chart-export";
 const chartReceipt = z.object({ id: z.uuid(), recordedAt: z.iso.datetime() });
 function todayMyt() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
 
+// Keep the selected period and current snapshot visually distinct because they use different report scopes.
+const periodMetrics = [
+  { key: "visits", label: "Registrations", icon: ClipboardList },
+  { key: "issued", label: "Passes issued", icon: CreditCard },
+  { key: "returned", label: "Passes returned", icon: CircleCheck },
+  { key: "lost", label: "Passes closed lost", icon: TriangleAlert },
+];
+const currentMetrics = [
+  { key: "inUse", label: "Unreturned passes", icon: Layers3 },
+  { key: "overdue", label: "Overdue", icon: CircleAlert },
+  { key: "noDeadline", label: "No deadline", icon: Minus },
+];
+
 /** Filtering is an explicit modal action; only applied values reach reports, exports, links and the URL. */
 export function ReportsPage() {
   const [params, setParams] = useSearchParams();
@@ -28,7 +45,8 @@ export function ReportsPage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const categories = useRemote("/api/admin/categories", referencesSchema), destinations = useRemote("/api/admin/destinations", referencesSchema);
   const applied = new URLSearchParams(query), category = applied.get("categoryId"), destination = applied.get("destinationId");
-  const scope = `${category ? categories.data?.find(item => item.id === category)?.name ?? `Visitor type ID ${category}` : "All visitor types"} · ${destination ? destinations.data?.find(item => item.id === destination)?.name ?? `Destination ID ${destination}` : "All destinations"}`;
+  const visitorType = category ? categories.data?.find(item => item.id === category)?.name ?? `Visitor type ID ${category}` : "All visitor types";
+  const destinationName = destination ? destinations.data?.find(item => item.id === destination)?.name ?? `Destination ID ${destination}` : "All destinations";
   const referencesReady = Boolean(categories.data && destinations.data && !categories.busy && !destinations.busy && !categories.error && !destinations.error);
   return <div className="admin-page admin-overview">
     <Dialog.Root open={filterOpen} onOpenChange={setFilterOpen}>
@@ -44,7 +62,7 @@ export function ReportsPage() {
       </Dialog.Content></Dialog.Portal>
     </Dialog.Root>
     <LoadNotice busy={categories.busy || destinations.busy} error={categories.error || destinations.error} reload={() => { categories.reload(); destinations.reload(); }} />
-    <ReportResults key={query} query={query} scope={scope} referencesReady={referencesReady} />
+    <ReportResults key={query} query={query} visitorType={visitorType} destination={destinationName} referencesReady={referencesReady} />
   </div>;
 }
 
@@ -83,7 +101,7 @@ function ReportFilterForm({ query, categories, destinations, disabled, onApply }
 }
 
 /** Failed polling retains a labelled snapshot; exports require fresh authorized data and never retry themselves. */
-function ReportResults({ query, scope, referencesReady }: { query: string; scope: string; referencesReady: boolean }) {
+function ReportResults({ query, visitorType, destination, referencesReady }: { query: string; visitorType: string; destination: string; referencesReady: boolean }) {
   const remote = useRemote(`/api/admin/reports?${query}`, reportSchema, 5000);
   const [exporting, setExporting] = useState(false), [message, setMessage] = useState(""), [tone, setTone] = useState<"success" | "error">("success");
   const lock = useRef(false), alive = useRef(true), charts = useRef<HTMLDivElement>(null);
@@ -102,7 +120,7 @@ function ReportResults({ query, scope, referencesReady }: { query: string; scope
     lock.current = true; setExporting(true); setMessage("");
     try {
       if (image) {
-        const blob = await chartImage(snapshot, scope, svgs); if (!alive.current) return;
+        const blob = await chartImage(snapshot, `${visitorType} · ${destination}`, svgs); if (!alive.current) return;
         await apiClient.post(`/api/admin/reports/chart-exports?${query}`, { snapshotUpdatedAt: snapshot.serverUpdatedAt }, chartReceipt, { authRequired: true });
         if (alive.current) downloadBlob(blob, `hsaas-charts-${snapshot.from}-${snapshot.to}.png`);
       }
@@ -112,20 +130,56 @@ function ReportResults({ query, scope, referencesReady }: { query: string; scope
   }
   return <><LoadNotice busy={remote.busy && !remote.data} error={remote.error} reload={remote.reload} />
     {remote.data && <>
-      <div className="admin-report-toolbar"><p role="status" className={remote.stale ? "admin-inline-error" : "muted"}><span className="admin-filter-summary">{remote.data.from} — {remote.data.to} · {scope}</span>{remote.stale ? "Stale · last successful data" : "Updated"} {formatMyt(remote.data.serverUpdatedAt)} MYT</p><div className="admin-actions"><Button variant="secondary" disabled={remote.busy || exporting} onClick={remote.reload}><RefreshCw size={17} aria-hidden="true" />Refresh</Button><CsvExport query={query} disabled={remote.stale || exporting || !referencesReady} /><Button disabled={remote.stale || exporting || !referencesReady} busy={exporting} onClick={() => { void download(true); }}><ImageDown size={17} aria-hidden="true" />Export charts</Button></div></div>
+      <div className="admin-report-toolbar">
+        <div className="admin-report-context">
+          <ul className="admin-report-scope" aria-label="Applied report filters">
+            <li><CalendarDays size={15} aria-hidden="true" />{remote.data.from} — {remote.data.to} · MYT</li>
+            <li>{visitorType}</li>
+            <li>{destination}</li>
+          </ul>
+          <p role="status" className={remote.stale ? "admin-report-updated is-stale" : "admin-report-updated"}>
+            {remote.stale ? "Stale · last successful data" : "Updated"} {formatMyt(remote.data.serverUpdatedAt)} MYT
+          </p>
+        </div>
+        <div className="admin-actions">
+          <Button variant="secondary" disabled={remote.busy || exporting} onClick={remote.reload}><RefreshCw size={17} aria-hidden="true" />Refresh</Button>
+          <CsvExport query={query} disabled={remote.stale || exporting || !referencesReady} />
+          <Button variant="secondary" disabled={remote.stale || exporting || !referencesReady} busy={exporting} onClick={() => { void download(true); }}><ImageDown size={17} aria-hidden="true" />Export PNG</Button>
+        </div>
+      </div>
       {message && <ToastNotice tone={tone}>{message}</ToastNotice>}
-      <div className="admin-overview-metric-groups"><section><h2>Selected period</h2><div className="admin-metrics">{[["visits", "Registrations"], ["issued", "Passes issued"], ["returned", "Passes returned"], ["lost", "Passes closed lost"]].map(([key, label]) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} />)}</div></section>
-      <section><h2>Current snapshot</h2><div className="admin-metrics admin-current-metrics">{[["inUse", "Unreturned passes"], ["overdue", "Overdue"], ["noDeadline", "No deadline"]].map(([key, label]) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} />)}</div></section>
+      <div className="admin-overview-metric-groups">
+        <section aria-labelledby="admin-overview-period">
+          <h2 id="admin-overview-period">Selected period</h2>
+          <dl className="admin-metrics">{periodMetrics.map(({ key, label, icon }) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} icon={icon} />)}</dl>
+        </section>
+        <section aria-labelledby="admin-overview-snapshot">
+          <h2 id="admin-overview-snapshot">Current snapshot</h2>
+          <dl className="admin-metrics admin-current-metrics">{currentMetrics.map(({ key, label, icon }) => <MetricCard key={key} report={remote.data!} metricKey={key} label={label} icon={icon} />)}</dl>
+        </section>
       </div>
       {/* Keep every chart in one document-flow column; only donut content may sit side by side. */}
       <div ref={charts} className="admin-chart-grid" role="region" aria-label="Overview charts">
-        <section className="admin-card"><header><h2>Daily registrations</h2><p>Registrations by day · Selected period</p></header><TrendChart report={remote.data} /></section>
-        <section className="admin-card"><header><h2>Pass issues & actual returns</h2><p>Operation counts · Selected period</p></header><TrendChart report={remote.data} movement /></section>
-        <section className="admin-card"><header><h2>Registrations by visitor type</h2><p>Selected period</p></header><CategoryChart report={remote.data} /></section>
-        <section className="admin-card"><header><h2>Pass inventory · All destinations</h2><p>Current snapshot · Visitor type filter only</p></header><InventoryChart report={remote.data} /></section>
+        <section className="admin-card"><ChartHeading icon={TrendingUp} title="Daily registrations" subtitle="Registrations by day · Selected period" /><TrendChart report={remote.data} /></section>
+        <section className="admin-card"><ChartHeading icon={ArrowLeftRight} title="Pass issues & actual returns" subtitle="Operation counts · Selected period" /><TrendChart report={remote.data} movement /></section>
+        <section className="admin-card"><ChartHeading icon={Users} title="Registrations by visitor type" subtitle="Selected period" /><CategoryChart report={remote.data} /></section>
+        <section className="admin-card"><ChartHeading icon={Layers3} title="Pass inventory · All destinations" subtitle="Current snapshot · Visitor type filter only" /><InventoryChart report={remote.data} /></section>
       </div>
-      <p className="admin-report-note">{remote.data.origin} · Registrations ≠ passes. Overdue / no deadline are included in unreturned. Current counts ignore dates; inventory ignores destination. Issue / return = staff handover / receipt; lost ≠ returned.</p>
+      <p className="admin-report-note"><Info size={17} aria-hidden="true" /><span>{remote.data.origin} · Registrations ≠ passes. Overdue / no deadline are included in unreturned. Current counts ignore dates; inventory ignores destination. Issue / return = staff handover / receipt; lost ≠ returned.</span></p>
     </>}
   </>;
 }
-function MetricCard({ report, metricKey, label }: { report: Report; metricKey: string; label: string }) { return <div className="admin-card"><span>{label}</span><strong>{metric(report, metricKey)?.toLocaleString() ?? "Unavailable"}</strong></div>; }
+function MetricCard({ report, metricKey, label, icon: Icon }: { report: Report; metricKey: string; label: string; icon: LucideIcon }) {
+  const amount = metric(report, metricKey);
+  return <div className="admin-card admin-overview-metric">
+    <dt><Icon className="admin-overview-metric-icon" size={22} aria-hidden="true" />{label}</dt>
+    <dd className={amount === undefined ? "admin-overview-metric-empty" : undefined}>{amount?.toLocaleString() ?? "Unavailable"}</dd>
+  </div>;
+}
+
+function ChartHeading({ icon: Icon, title, subtitle }: { icon: LucideIcon; title: string; subtitle: string }) {
+  return <header className="admin-chart-heading">
+    <Icon size={22} aria-hidden="true" />
+    <div><h2>{title}</h2><p>{subtitle}</p></div>
+  </header>;
+}

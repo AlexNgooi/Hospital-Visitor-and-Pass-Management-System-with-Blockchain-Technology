@@ -1,4 +1,4 @@
-/* Four-task administration uses the existing bundled font, crimson actions and responsive shell. */
+/* Administration uses the shared Geist typography, maroon actions and responsive shell. */
 .admin-page { gap: 24px; }
 .admin-page h1, .admin-pass-management h1 { letter-spacing: -.035em; }
 .admin-page h2 { font-size: 18px; letter-spacing: -.02em; }
@@ -16,10 +16,10 @@
 .admin-person small, .admin-page td small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .admin-directory td { vertical-align: middle; }
 .admin-person { display: flex; align-items: center; gap: 14px; }
-.admin-initials { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--soft); color: #b30022; font-weight: 600; }
+.admin-initials { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--soft); color: var(--primary); font-weight: 600; }
 .admin-table-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 18px 20px; color: var(--muted); font-size: 13px; }
 .admin-table-footer > span { display: flex; align-items: center; gap: 8px; }
-.admin-status { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border-radius: 6px; font-size: 13px; }
+.admin-status { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 550; }
 .status-active { color: #17612d; background: #e6f5e8; }
 .status-inactive { color: #4a515c; background: #eef0f3; }
 .admin-empty { padding: 24px; color: var(--muted); }
@@ -60,17 +60,6 @@
 .temporary-password input { width: 100%; min-width: 0; font: 600 19px/1.5 ui-monospace, Consolas, monospace; color: var(--ink); border: 0; background: transparent; padding: 10px 0; }
 .temporary-password p { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .account-handover .dialog-actions { flex-wrap: wrap; }
-.admin-report-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
-.admin-report-toolbar > p { flex: 1 1 320px; font-size: 13px; }
-.admin-report-toolbar .admin-actions { margin: 0; }
-.admin-overview .admin-metrics { margin-bottom: 0; }
-.admin-overview .admin-metrics .admin-card { padding: 20px; border-top: 1px solid var(--border); }
-.admin-current-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.admin-current-metrics strong { font-size: 28px; }
-.admin-chart-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.admin-chart-grid .admin-card { padding: 20px; }
-.admin-chart-grid svg { display: block; width: 100%; height: auto; margin-top: 16px; }
-.admin-report-note { font-size: 13px; line-height: 1.65; color: var(--muted); }
 .admin-report-data summary { display: flex; align-items: center; font-weight: 600; }
 .admin-report-data h2 { margin-top: 24px; }
 .admin-report-data table { min-width: 650px; }
@@ -128,40 +117,98 @@
   .admin-search { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
-  .admin-current-metrics { grid-template-columns: minmax(0, 1fr); }
   .admin-directory-filters { grid-template-columns: minmax(0, 1fr); padding: 16px; }
-  .admin-chart-grid .admin-card { padding: 14px; }
-  .admin-report-toolbar .admin-actions { width: 100%; }
   .admin-account-dialog { padding: 20px; }
 }
 
-/* Overview density keeps the existing visual hierarchy; details live on their own authorized route. */
 /* Keep navigation visible during document scrolling, below the existing modal/drawer overlay layers. */
 .workspace-admin-overview .topbar { position: sticky; top: 0; z-index: 10; }
-.admin-overview .admin-heading { align-items: center; }
+.admin-overview { gap: 20px; }
+.admin-overview .admin-heading { align-items: center; gap: 12px; }
+.admin-overview .admin-heading p { margin: 4px 0 0; }
 .admin-overview .admin-details-button { flex-shrink: 0; white-space: nowrap; }
-.admin-overview-metric-groups { display: grid; grid-template-columns: 4fr 3fr; gap: 12px; min-width: 0; }
+.admin-overview .admin-overview-heading-actions { margin: 0; gap: 8px; }
+.admin-report-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 12px 0;
+  border-block: 1px solid var(--border);
+}
+.admin-report-context { display: grid; gap: 8px; flex: 1 1 360px; min-width: 0; }
+.admin-report-scope { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.admin-report-scope li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.admin-report-scope svg { flex: none; color: var(--primary); }
+.admin-report-updated { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.admin-report-updated.is-stale { color: #79510a; font-weight: 600; }
+.admin-report-toolbar .admin-actions { gap: 8px; margin: 0; }
+
+/* Stack period and current measures so their different scopes stay visually separate. */
+.admin-overview-metric-groups { display: grid; gap: 16px; min-width: 0; }
 .admin-overview-metric-groups > section { min-width: 0; }
+.admin-overview-metric-groups h2 { font-size: 16px; margin: 0 0 8px; }
+.admin-overview-metric-groups .admin-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.admin-overview-metric-groups .admin-current-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.admin-overview-metric-groups .admin-overview-metric {
+  --metric-padding: clamp(10px, 1.5vw, 18px);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: var(--metric-padding);
+  padding-inline-start: calc(var(--metric-padding) + 34px);
+  border: 1px solid var(--border);
+}
+.admin-overview-metric-icon { position: absolute; inset-inline-start: var(--metric-padding); top: calc(var(--metric-padding) + 3px); color: var(--primary); }
+.admin-overview-metric dt { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.admin-overview-metric dd { margin: 0; font-size: clamp(21px, 2.4vw, 30px); line-height: 1.2; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.admin-overview-metric dd.admin-overview-metric-empty { color: var(--muted); font-size: 14px; }
+
 /* Overview has one equal-width card per row and uses natural page scrolling at every viewport size. */
-.admin-overview .admin-chart-grid > .admin-card { display: flex; flex-direction: column; gap: 12px; }
+.admin-chart-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.admin-overview .admin-chart-grid > .admin-card { display: flex; flex-direction: column; gap: 12px; padding: clamp(12px, 2vw, 24px); }
+.admin-chart-heading { display: flex; align-items: flex-start; gap: 12px; }
+.admin-chart-heading > svg { flex: none; color: var(--primary); margin-top: 2px; }
 .admin-overview .admin-chart-grid h2 { margin: 0; }
 .admin-overview .admin-chart-grid header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-.admin-overview .admin-chart-grid svg { margin: 0; }
+.admin-trend-chart svg, .admin-donut-figure svg { display: block; width: 100%; height: auto; }
 .admin-trend-chart { min-width: 0; }
 /* Reserve plot height before ResizeObserver supplies width, avoiding a first-frame layout jump. */
 .admin-trend-chart svg { height: 280px; }
 .admin-donut-chart { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(0, 1.5fr); align-items: center; gap: 24px; min-width: 0; }
-.admin-donut-figure { width: 100%; max-width: 320px; justify-self: center; min-width: 0; }
+.admin-donut-figure { width: 100%; max-width: 260px; justify-self: center; min-width: 0; }
 .admin-donut-figure .admin-chart-empty { text-align: center; color: var(--muted); font-size: 14px; margin: 0; }
 .admin-chart-legend { table-layout: fixed; font-variant-numeric: tabular-nums; }
 .admin-overview .admin-chart-legend th { position: static; font-weight: 500; font-size: 14px; }
-.admin-overview .admin-chart-legend thead th { font-weight: 600; }
+.admin-overview .admin-chart-legend thead th { font-weight: 600; background: #f0f1f0; }
+.admin-overview .admin-chart-legend thead th:first-child { border-top-left-radius: 8px; }
+.admin-overview .admin-chart-legend thead th:last-child { border-top-right-radius: 8px; }
 .admin-overview .admin-chart-legend :is(th, td) { padding: 12px 10px; vertical-align: middle; overflow-wrap: anywhere; }
 .admin-chart-legend :is(th, td):first-child { width: 54%; }
 .admin-chart-legend :is(th, td):not(:first-child) { text-align: right; }
 .admin-chart-legend tbody th { background: transparent; }
 .admin-chart-legend-label { display: flex; align-items: center; gap: 10px; }
 .admin-chart-swatch { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+.admin-report-note { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.admin-report-note svg { flex: none; margin-top: 2px; }
 .admin-report-details-page .admin-heading .admin-actions { margin: 0; }
 .admin-report-details-page .admin-report-data > h2:first-child { margin-top: 0; }
 .admin-report-details-page .admin-notice p { margin: 6px 0 0; }
@@ -173,38 +220,26 @@
   :is(.workspace-admin-overview, .workspace-admin-tasks) .topbar { min-height: 56px; flex: 0 0 auto; padding: 6px 20px; }
   :is(.workspace-admin-overview, .workspace-admin-tasks) .workspace-footer { flex: 0 0 26px; padding: 3px 16px; line-height: 19px; }
   :is(.workspace-admin-overview, .workspace-admin-tasks) .workspace-main { min-height: 0; display: flex; flex-direction: column; padding: 10px 14px; }
-  .workspace-admin-overview .admin-overview { gap: 20px; }
-  .admin-overview .admin-heading { gap: 12px; }
-  .admin-overview .admin-heading h1 { font-size: 26px; line-height: 28px; margin: 0; }
-  .admin-overview .admin-heading p { font-size: 12px; line-height: 16px; margin: 0; }
-  .admin-overview .button { min-height: 44px; font-size: 12px; padding: 8px 10px; }
-  .admin-overview .admin-report-toolbar { gap: 12px; }
-  .admin-overview .admin-report-toolbar > p { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; }
-  .admin-overview .admin-report-toolbar .admin-actions { gap: 8px; }
-  .admin-overview .admin-overview-metric-groups { gap: 12px; }
-  .admin-overview-metric-groups h2 { font-size: 13px; line-height: 16px; margin: 0 0 4px; }
-  .admin-overview-metric-groups .admin-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
-  .admin-overview-metric-groups .admin-current-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .admin-overview-metric-groups .admin-metrics .admin-card { padding: 6px 8px; border-radius: 9px; }
-  .admin-overview-metric-groups .admin-metrics span { font-size: 12px; line-height: 14px; display: block; }
-  .admin-overview-metric-groups .admin-metrics strong { font-size: 24px; line-height: 26px; margin: 2px 0 0; }
-  .admin-overview .admin-report-note { font-size: 12px; line-height: 18px; margin: 0; }
-}
-
-/* Narrow or heavily zoomed windows reflow naturally rather than clipping filters or shrinking controls. */
-@media (max-width: 799px) {
-  .admin-overview-metric-groups { grid-template-columns: minmax(0, 1fr); }
+  .workspace-admin-overview .workspace-main { padding: 20px clamp(20px, 2.5vw, 40px); }
 }
 
 /* Only a donut's illustration and value table reflow from columns to rows; chart cards never share a row. */
 @media (max-width: 650px) {
+  .admin-overview-metric-groups .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-overview-metric-groups .admin-current-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-overview-metric-groups .admin-overview-metric { gap: 6px; padding-inline-start: calc(var(--metric-padding) + 24px); }
+  .admin-overview-metric-icon { width: 18px; height: 18px; }
   .admin-donut-chart { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .admin-donut-figure { max-width: 280px; }
+  .admin-donut-figure { max-width: 230px; }
   .admin-overview .admin-chart-legend :is(th, td) { padding: 10px 6px; }
 }
 
+@media (max-width: 440px) {
+  .admin-overview-metric-groups .admin-current-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-report-context { flex-basis: 100%; }
+}
+
 /* Portal filters stay outside the compact viewport flow; dismissing the dialog preserves the applied scope. */
-.admin-overview .admin-overview-heading-actions { margin: 0; gap: 8px; flex-wrap: nowrap; }
 .admin-filter-dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow-y: auto; }
 .admin-filter-form { display: grid; gap: 16px; margin-top: 18px; }
 .admin-filter-form .admin-field { margin: 0; }
@@ -213,7 +248,6 @@
 .admin-filter-form .dialog-actions { margin-top: 6px; }
 .admin-filter-period { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0; }
 .admin-filter-period small { display: block; font-size: 12px; }
-.admin-filter-summary { display: block; overflow-wrap: anywhere; }
 /* Wide personal reports scroll inside their card instead of widening the workspace. */
 .admin-visitor-data { min-width: 0; }
 .admin-visitor-data .admin-table-scroll { max-height: min(54vh, 520px); overflow: auto; scrollbar-gutter: stable; }
