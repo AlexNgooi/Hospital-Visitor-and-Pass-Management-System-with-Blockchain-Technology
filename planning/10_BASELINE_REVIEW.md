@@ -1,5 +1,9 @@
 # 当前状态与外部未决项
 
+## 2026-12-09 Pass 详情隐藏内部来源字段已启动
+
+`codex/pass-details-cleanup` 的实现 `07e8211` 已运行，基于 Recent events 最新分支。Pass details 隐藏 Enrollment method 和 Data source，信息区保留 Pass code、Status、Category；数据库字段/数据、API 校验、来源/环境边界及发还流程不变，Recent events/Open Audit 保留。前端构建/lint/测试源码类型及新 worktree 的后端/worker 准备通过；核对完整备份后沿用原 runtime-root 和患者/Sui 配置无迁移启动，新源码/健康/worker/V14 已核对。浏览器/业务/SQL 验收 NOT_RUN。未 merge main/push，准确运行和备份见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。
+
 ## 2026-12-08 Pass 详情 Recent events 已启动
 
 `codex/pass-recent-events` 的实现 `b4b532c` 已运行。Local history 改为 Recent events，只展示每类最近一笔 Issued、Returned、Registered 的名称和 MYT 时间，并提供 Open Audit。新 ADMIN 摘要查询直接从完整卡片历史各取最新一笔，不受原 100 条窗口限制；最多三条，缺失类型不伪造。当前权限/环境检查、pending/UNKNOWN 导航限制、Audit 与职员历史和原事件写入继续保留，无迁移或事件删除。

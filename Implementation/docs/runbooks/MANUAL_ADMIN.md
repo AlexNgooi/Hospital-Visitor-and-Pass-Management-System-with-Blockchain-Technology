@@ -1,5 +1,9 @@
 # Administrator management — local handoff
 
+## 2026-12-09 Pass details operational facts
+
+Pass details now displays visible pass code, status and category in its facts panel. Enrollment method and Data source are hidden from this UI; database columns, API validation, source/environment guards, lifecycle actions and Recent events/Open Audit are retained. Frontend build/lint/type checks and native startup/served source passed; visual/business acceptance remains user-run / NOT_RUN. Exact running worktree and backup: [native runtime](MANUAL_NATIVE.md). No schema/data migration or new test execution.
+
 ## 2026-12-08 Pass recent events
 
 Pass details replaces Local history with Recent events, showing the latest Issued, Returned and Registered card lifecycle event independently. Each entry contains the event label and MYT timestamp; missing types are omitted and the list is ordered newest first. The ADMIN recent-events API reads across the complete card history, not only its latest 100 rows. Actor/reason/assignment/proof detail remains outside this summary. Open Audit is the route to full history/details and is unavailable while a lifecycle command is pending/UNKNOWN. Existing full-history APIs, Audit records, staff pass history and all issue/return/enrollment writes remain unchanged. No migration or historical event rewrite.

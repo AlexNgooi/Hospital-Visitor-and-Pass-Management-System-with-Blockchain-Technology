@@ -1,5 +1,23 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-09 Pass details facts cleanup runtime
+
+Implementation `07e8211` on `codex/pass-details-cleanup` is running from `C:/Users/alexy/.codex/worktrees/pass-details-cleanup/FYP Dev`, based on the recent-events branch. Pass details hides Enrollment method and Data source; its facts panel retains visible pass code, status and category. Recent events/Open Audit, lifecycle actions, API/source guards and persisted provenance remain unchanged. No database or backend-source change.
+
+Frontend build/lint/test-source typing passed; unchanged backend package/classpath and worker build were prepared in the new worktree. Existing patient/worker configuration readiness passed. Complete backup `2026-12-08T16-04-59-905Z-4b421f` (2026-12-09 MYT) was verified before owned stop: nonempty 624989-byte SQL dump, matching original keys and complete marker/owner. Old launcher 30356 exited and ports/lock released. Restart reused original runtime-root, explicit patient and worker files and --no-migrate without private file copies/edits.
+
+Observed launcher 38744 READY, backend 5968 health HTTP200/Flyway disabled, frontend 8188 Admin cards HTTP200 and served detail source with the two labels absent and Recent events retained; managed worker 24880 connected. Application schema remains successful V14. JAR SHA256 `10587976142c81ebbe0ceb42df319c1f356d34df065949943751374ca01e55e4`. Browser/business/SQL acceptance remains user-run / NOT_RUN. No migration, reseed, MySQL restart, manual proof transaction, main merge or push. Logs: original runtime tmp/manual-demo-native/pass-details-cleanup-launcher.stdout.log/.stderr.log and shared backend/frontend/worker logs.
+
+Already running. For later stop/start, use the previous runtime command with this checkout path, preserving both explicit credential flags:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/pass-details-cleanup/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --patient-database-config 'C:/Users/alexy/AppData/Local/HSAAS/patient-dataset/patient-reader.native.env' --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+Documentation-only recording does not restart the app. Earlier runtime entries below are historical.
+
 ## 2026-12-08 Pass recent events runtime
 
 Implementation `b4b532c` on `codex/pass-recent-events` is running from `C:/Users/alexy/.codex/worktrees/pass-recent-events/FYP Dev`. Admin Pass details now shows Recent events: at most the latest Issued, Returned and Registered entry, newest first, with event name and MYT timestamp only. A dedicated ADMIN read selects each type across the complete card history, so Registered is not lost behind the old 100-event page. Open Audit leads to full history/details and is disabled during pending/UNKNOWN commands. Existing Audit, staff history and lifecycle writes are unchanged.
