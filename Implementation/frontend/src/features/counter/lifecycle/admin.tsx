@@ -169,7 +169,7 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
           <div className="lc-header"><Dialog.Title>Pass details</Dialog.Title><Dialog.Close asChild><Button variant="ghost" className="lc-icon-button" disabled={commands.locked} aria-label="Close card details"><X size={20} aria-hidden="true" /></Button></Dialog.Close></div>
           <Dialog.Description>View this card's details, manage its inventory status and see recent events.</Dialog.Description>
           {selected && <>
-            <dl className="lc-card-facts"><div><dt>Visible pass code</dt><dd>{selected.cardCode}</dd></div><div><dt>Status</dt><dd><span className={`lc-badge lc-${selected.status.toLowerCase()}`}>{selected.status}</span></dd></div><div><dt>Category</dt><dd>{selected.categoryCode}</dd></div><div><dt>Enrollment method</dt><dd>{selected.enrollmentMethod}</dd></div><div><dt>Data source</dt><dd>{selected.source}</dd></div></dl>
+            <dl className="lc-card-facts"><div><dt>Visible pass code</dt><dd>{selected.cardCode}</dd></div><div><dt>Status</dt><dd><span className={`lc-badge lc-${selected.status.toLowerCase()}`}>{selected.status}</span></dd></div><div><dt>Category</dt><dd>{selected.categoryCode}</dd></div></dl>
     {restore && <section className="lc-card-actions"><h3>Manual recovery</h3>
         <p className="lc-mode">Demonstration recovery policy: confirm the same visible card is in custody and safe for inventory reuse. Its old lost assignment stays closed and has no actual return time.</p>
         <label className="lc-check"><input type="checkbox" disabled={blocked} checked={recovered} onChange={event => setRecovered(event.target.checked)} />I confirm this card was physically recovered.</label>
