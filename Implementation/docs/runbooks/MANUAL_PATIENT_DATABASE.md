@@ -62,4 +62,12 @@ The imported dataset is expected to contain 40 patients, 3 Wards, 12 beds, 44 ad
 
 ## Delivery status
 
+### 2026-12-08 observed runtime after operator preparation
+
+The operator completed reader provisioning and all three active HSAAS Wards. Initial credentials failed authentication (sanitized MySQL 1045); the operator then updated patient-reader.native.env themselves. No password was printed/copied into source. Subsequent patient-check passed. Original app/worker configuration and signing keys were not edited/copied by the assistant.
+
+Implementation e1b912d is now running from this worktree after verified complete native app backup 2026-12-08T15-25-15-908Z-9131dd and owned stop/port/lock release. Launcher 31604, backend 15768, frontend 1920 and managed worker 4780 were observed. Health/login HTTP200, new served MRN metadata/copy, actual backend worktree/Flyway-disabled flags, one backend reader connection and 12 View rows passed readiness. No patient values or public MRN/registration commands were used as startup checks. App schema remains successful V14; no migration, dataset mutation or manual Blockchain transaction occurred. Exact backup/startup/source evidence: [native runtime](MANUAL_NATIVE.md). Browser/business, SQL test/fault/concurrency/restore acceptance remains NOT_RUN.
+
+### Earlier preparation checkpoint
+
 2026-12-08: branch `codex/patient-dataset-integration` is prepared independently of main. Backend skip-tests package/classpath, frontend build/lint/test-source typing, unchanged worker build, Node syntax, API JSON/reference checks and planning/diff checks passed. SQL test suites, browser/business/fault/concurrency checks and application switch are NOT_RUN. The first read-only `patient-check` did not reach READY; reader provisioning and the three missing active catalogue Wards remain operator prerequisites. The old application/worker have not been stopped. No app migration, dataset write, private app/worker configuration edit/copy, merge or push was performed. Record actual readiness/backup/startup evidence here after the prerequisites succeed.

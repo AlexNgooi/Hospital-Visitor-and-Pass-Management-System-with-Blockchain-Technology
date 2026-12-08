@@ -1,5 +1,25 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-08 Penjaga patient database runtime
+
+Implementation `e1b912d` on `codex/patient-dataset-integration` is running from `C:/Users/alexy/.codex/worktrees/patient-dataset-integration/FYP Dev`. Penjaga MRNs query the operator-imported independent patient database through a separate view-only account/pool. MRN syntax no longer requires DEMO-MRN; name/Ward/bed come from SQL and the matching active HSAAS Ward. Latest main UI, grant/CSRF/proof and manual staff review remain. Setup, limits and user-run MRNs: [patient database](MANUAL_PATIENT_DATABASE.md).
+
+The operator provisioned the reader, added WARD_3A/WARD_3B/WARD_4A and updated its private credential themselves. Read-only patient-check then passed: view-only grants, six view columns and active catalogue mappings. Backend skip-tests package/classpath, frontend build/lint/test-source typing, prepared unchanged worker build and syntax/API/planning/diff checks passed before switching.
+
+Native backup `2026-12-08T15-25-15-908Z-9131dd` was verified complete before owned stop: nonempty 594369-byte database.sql, keys.json matching original persisted keys and correct complete.json owner. The old launcher exited and all three app ports/lock released. Restart reused original runtime-root, app/worker private files and both explicit integration files with --no-migrate. No migration, reseed, MySQL restart, private app/worker config/key copy/edit, main merge or push occurred. This application backup excludes the independent patient schema; the integration does not modify that dataset.
+
+Observed: launcher 31604 READY; backend 15768 health HTTP200 and JVM user.dir in this worktree; frontend 1920 login HTTP200 and new served MRN rule/lookup copy; managed Sui worker 4780 connected. Patient View has 12 rows and one other reader connection (backend pool); no patient values were selected for readiness. App schema remains hsaas_manual_native V14 success and the backend explicitly disables Flyway. Packaged adapter bytes match compiled output. JAR SHA256: `3c35213a672ad91782e057ecf3ad1375fea3225d62e97a51e66d2eecf97729c3`.
+
+Browser/QR/MRN submission/approval, SQL test suites, fault/concurrency and restore acceptance remain user-run / NOT_RUN. No test registration or manual proof transaction was created. Entry: [HSAAS login](http://127.0.0.1:15417/login). Logs remain under original runtime-root: tmp/manual-demo-native/patient-dataset-integration-launcher.stdout.log/.stderr.log and shared backend/frontend/blockchain-worker logs. Already running; later deliberate restart:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/patient-dataset-integration/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --patient-database-config 'C:/Users/alexy/AppData/Local/HSAAS/patient-dataset/patient-reader.native.env' --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+Documentation-only recording does not restart the app. Earlier runtime entries below are historical.
+
 ## 2026-12-07 Admin row action icons
 
 The live app uses `c66b8c4` on `codex/hsaas-admin-icon-actions` at `C:/Users/alexy/.codex/worktrees/hsaas-admin-icon-actions/FYP Dev`. Staff and Destination use gear-only Edit buttons. Pass Management matches Audit with an eye-only View details button. Native hover labels and row-specific accessible names identify the existing actions.

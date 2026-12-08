@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-08 Penjaga 独立患者数据库已接入并启动
+
+`codex/patient-dataset-integration` 的源码 `e1b912d` 已运行，保留最新 main 界面。Penjaga 使用独立只读账号查询用户创建/导入的患者 View，不再以固定 MRN 返回固定姓名/床位。患者原表/临床字段无读取授权，普通 MRN 和前导零受支持，Ward 必须精确对应启用的系统目录。原 proof/context/expiry 与人工审核边界保留；兼容 wire 的 mock/SYNTHETIC 不代表固定应答。用户完成账号、三个 Ward 和私有密码配置后，权限/字段/Ward 只读就绪检查通过。
+
+后端 skip-tests 打包、前端 build/lint/测试源码类型、worker 构建及静态检查通过。核对完整 native 应用备份后切换，旧进程/端口/锁释放，新 launcher/backend/frontend/worker 就绪。已核对实际源码、后端 worktree、只读连接和 View 12 条在院记录数；未查询患者值作业务验收。原 runtime-root、app/worker 配置与历史密钥保留，--no-migrate，应用库 V14 success 不变。未 merge main/push、迁移、重新 seed 或修改患者资料。SQL测试、扫码/MRN/登记/审核/发卡与并发业务手测 NOT_RUN。准确启动/备份：[MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)；手测与边界：[患者数据库](../Implementation/docs/runbooks/MANUAL_PATIENT_DATABASE.md)。
+
 ## 2026-12-07 Admin 行操作图标已启动
 
 `codex/hsaas-admin-icon-actions` 的 `c66b8c4` 将 Staff 与 Destination 的 Edit 改为齿轮，Pass Management 的 View details 改为与 Audit 一致的眼睛图标。保留悬停提示、无障碍名称与原操作。前端构建、lint、测试源码类型检查、完整备份和运行就绪通过。浏览器悬停和业务验收 NOT_RUN，运行记录见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。

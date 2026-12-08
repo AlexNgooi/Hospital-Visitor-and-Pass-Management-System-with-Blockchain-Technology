@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-08 `codex/patient-dataset-integration` 已启动：Penjaga MRN 读取独立患者 View 和受限只读账号，保留最新 main 界面。用户完成患者资料导入、账号、三个 Ward 和私有密码配置后，完整应用备份与无迁移启动就绪已核对。业务手测仍由用户执行，未 merge main/push。准确状态见 [10](10_BASELINE_REVIEW.md)，测试入口见 [患者数据库](../Implementation/docs/runbooks/MANUAL_PATIENT_DATABASE.md)。
+
 2026-12-07 本轮 main 发布范围：无 Email 临时密码与首次个人改密、Edit modal 内重设、24小时有效期、账号错误 toast。用户明确要求同步本机和 GitHub main，来源 `codex/account-errors-toast` 至 `66bd4e2`；以下未merge/push描述保留当时交付阶段含义。已运行的 worktree 不因 Git 发布重启。准确发布/运行与未验收范围见 [10](10_BASELINE_REVIEW.md)。
 
 2026-12-07 `codex/account-errors-toast` 已启动：账号创建/编辑/重设错误使用共享 toast，管理员密码错误保留字段关联和回焦点；24小时临时密码不变。main 未修改/合并/推送。准确运行和未验收范围见 [10](10_BASELINE_REVIEW.md)。
