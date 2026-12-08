@@ -10,8 +10,8 @@ import { preserveToastInteraction } from "../../../components/ui/dialog-feedback
 import { formatMyt } from "../../../lib/time";
 import { lifecycleApi } from "./client";
 import { lifecycleAccessLost, lifecycleError, useLifecycleCommands } from "./commands";
-import type { Card, InventoryPage, InventoryReferences, History } from "./contracts";
-import { LifecycleHistory, Pager } from "./shared";
+import type { Card, InventoryPage, InventoryReferences, RecentEvents } from "./contracts";
+import { RecentLifecycleEvents, Pager } from "./shared";
 import { namedPass, passPrefixes } from "./pass-naming";
 import "./lifecycle.css";
 
@@ -35,7 +35,7 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
   const [recovered, setRecovered] = useState(false);
   const [checked, setChecked] = useState(false);
   const [reason, setReason] = useState("");
-  const [history, setHistory] = useState<History | null>(null);
+  const [history, setHistory] = useState<RecentEvents | null>(null);
   const [historyBusy, setHistoryBusy] = useState(false);
   const [historyError, setHistoryError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -86,7 +86,7 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
   /** Closing or changing the selected card fences late history responses without replaying a write. */
   async function loadHistory(card: Card) {
     const seq = ++historyGeneration.current; setHistoryBusy(true); setHistoryError("");
-    try { const events = await lifecycleApi.history(true, card.id); if (alive.current && seq === historyGeneration.current) setHistory(events); }
+    try { const events = await lifecycleApi.recentEvents(card.id); if (alive.current && seq === historyGeneration.current) setHistory(events); }
     catch (error) { if (alive.current && seq === historyGeneration.current) { setHistory(null); setHistoryError(lifecycleError(error)); if (lifecycleAccessLost(error)) deny(); } }
     finally { if (alive.current && seq === historyGeneration.current) setHistoryBusy(false); }
   }
@@ -167,7 +167,7 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
           onEscapeKeyDown={event => { if (commands.locked) event.preventDefault(); }}
           onPointerDownOutside={event => { if (commands.locked) event.preventDefault(); }}>
           <div className="lc-header"><Dialog.Title>Pass details</Dialog.Title><Dialog.Close asChild><Button variant="ghost" className="lc-icon-button" disabled={commands.locked} aria-label="Close card details"><X size={20} aria-hidden="true" /></Button></Dialog.Close></div>
-          <Dialog.Description>View this card's details, manage its inventory status and inspect local history.</Dialog.Description>
+          <Dialog.Description>View this card's details, manage its inventory status and see recent events.</Dialog.Description>
           {selected && <>
             <dl className="lc-card-facts"><div><dt>Visible pass code</dt><dd>{selected.cardCode}</dd></div><div><dt>Status</dt><dd><span className={`lc-badge lc-${selected.status.toLowerCase()}`}>{selected.status}</span></dd></div><div><dt>Category</dt><dd>{selected.categoryCode}</dd></div><div><dt>Enrollment method</dt><dd>{selected.enrollmentMethod}</dd></div><div><dt>Data source</dt><dd>{selected.source}</dd></div></dl>
     {restore && <section className="lc-card-actions"><h3>Manual recovery</h3>
@@ -181,9 +181,9 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
       <div className="lc-row"><Button disabled={blocked || !["REPORTED_LOST", "MISSING_DURING_CHECK"].includes(reason)} onClick={() => commands.submit(lifecycleApi.inventoryAction(selected.id, "mark-lost", { expectedVersion: selected.version, reasonCode: reason }), "Lost marking", done)}>Mark LOST and close active loan</Button>
         {selected.status === "AVAILABLE" && <Button variant="secondary" disabled={blocked || !["DAMAGED", "REMOVED_FROM_SERVICE"].includes(reason)} onClick={() => commands.submit(lifecycleApi.inventoryAction(selected.id, "disable", { expectedVersion: selected.version, reasonCode: reason }), "Card disabling", done)}>Disable available card</Button>}</div>
     </section>}
-    {historyBusy && <p role="status">Loading card history…</p>}
-    {historyError && <ToastNotice action={<Button variant="secondary" disabled={commands.locked} onClick={() => void loadHistory(selected)}>Retry card history</Button>}>{historyError}</ToastNotice>}
-    <LifecycleHistory items={history} />
+    {historyBusy && <p role="status">Loading recent events…</p>}
+    {historyError && <ToastNotice action={<Button variant="secondary" disabled={commands.locked} onClick={() => void loadHistory(selected)}>Retry recent events</Button>}>{historyError}</ToastNotice>}
+    <RecentLifecycleEvents items={history} auditDisabled={commands.locked} />
     {commands.recovery}
           </>}
           <div className="dialog-actions"><Dialog.Close asChild><Button variant="secondary" disabled={commands.locked}>Close</Button></Dialog.Close></div>

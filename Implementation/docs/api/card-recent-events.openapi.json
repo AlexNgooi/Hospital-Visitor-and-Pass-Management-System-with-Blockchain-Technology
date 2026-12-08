@@ -1,0 +1,110 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HSAAS pass recent events increment",
+    "version": "2026-12-08",
+    "description": "Read-only Admin inventory summary. Existing full history and Audit contracts remain unchanged."
+  },
+  "paths": {
+    "/api/admin/cards/{id}/recent-events": {
+      "get": {
+        "summary": "Get the latest Issued, Returned and Registered event for a card",
+        "description": "Current ADMIN session/epoch and card environment guards are revalidated. Each supported type is selected independently across the entire card lifecycle history, including a Registered event older than the latest 100 rows. Missing types are omitted. Results are ordered by occurredAt descending, then id descending; at most one row per type. No event/history row is modified or deleted. Full history/details are opened in Audit.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Zero to three safe summary rows, with distinct event types.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "#/components/schemas/RecentEvent"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid card identifier."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Current administrator authority required."
+          },
+          "404": {
+            "description": "Card unavailable in the current environment."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "HSAAS_SESSION"
+      }
+    },
+    "schemas": {
+      "RecentEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "eventType",
+          "occurredAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "ISSUED",
+              "RETURNED",
+              "CARD_REGISTERED"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

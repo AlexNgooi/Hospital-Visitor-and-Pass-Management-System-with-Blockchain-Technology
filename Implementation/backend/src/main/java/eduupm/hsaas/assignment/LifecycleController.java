@@ -126,6 +126,11 @@ public class LifecycleController {
     public List<EventView> history(@PathVariable String id,HttpServletRequest request,HttpServletResponse response) {
         noStore(response); return service.history(context(request),admin(request),id);
     }
+    /** Inventory details request a bounded summary; full audit/history reads remain separate. */
+    @GetMapping("/api/admin/cards/{id}/recent-events")
+    public List<RecentEventView> recentEvents(@PathVariable String id,HttpServletRequest request,HttpServletResponse response) {
+        noStore(response); return service.recentEvents(context(request),id);
+    }
     /** JSON commands never accept actor, session, source, UID or an arbitrary status patch. */
     private SafeResult write(HttpServletRequest request,HttpServletResponse response,String operation,String target,String key,String body) {
         noStore(response); return service.command(context(request),admin(request),operation,target,key,body);

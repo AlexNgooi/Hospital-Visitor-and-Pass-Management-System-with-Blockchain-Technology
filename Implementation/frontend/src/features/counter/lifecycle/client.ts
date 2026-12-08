@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { PassSelection, PassFilters } from "./contracts";
 import { apiClient } from "../../../lib/api-client";
 import { assignmentSchema, inventoryReferencesSchema, issueContextSchema, historySchema, jobSchema, pageSchema, revealSchema, safeResultSchema, sampleSchema } from "./contracts";
-import { inventoryPageSchema, passFeedSchema, passExportSchema } from "./contracts";
+import { inventoryPageSchema, passFeedSchema, passExportSchema, recentEventsSchema } from "./contracts";
 
 /** All commands snapshot exact bodies/keys in the shared memory-only transport; writes are never retried automatically. */
 export const lifecycleApi = {
@@ -34,4 +34,5 @@ export const lifecycleApi = {
   followup: (id: string, reasonCode: string) => apiClient.command(`/api/staff/assignments/${id}/followups`, { reasonCode }, safeResultSchema, { authRequired: true }),
   reveal: (id: string) => apiClient.command(`/api/staff/assignments/${id}/contact-reveal`, { reasonCode: "OVERDUE_RETURN_FOLLOWUP" }, revealSchema, { authRequired: true }),
   history: (admin: boolean, id: string, signal?: AbortSignal) => apiClient.get(`/api/${admin ? `admin/cards/${id}` : `staff/card-assignments/${id}`}/history`, historySchema, { signal, authRequired: true }),
+  recentEvents: (id: string, signal?: AbortSignal) => apiClient.get(`/api/admin/cards/${id}/recent-events`, recentEventsSchema, { signal, authRequired: true }),
 };

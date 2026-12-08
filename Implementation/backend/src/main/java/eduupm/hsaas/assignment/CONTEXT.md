@@ -1,5 +1,7 @@
 # 2026-11-16 atomic approval and issue
 
+2026-12-08: GET /api/admin/cards/{id}/recent-events is an ADMIN/current-session/environment-guarded no-store read. Three fixed parameterized latest-per-type subqueries select ISSUED, RETURNED and CARD_REGISTERED independently of the old 100-event page, returning at most three id/type/time summaries ordered newest first with deterministic id ties. Missing types remain absent. Actor/reason/assignment/proof details are excluded; full history and Audit APIs, lifecycle writes and evidence remain unchanged. No migration or event deletion; SQL/business acceptance remains user-run / NOT_RUN.
+
 2026-12-07 shared issue deadline: a new ISSUE/APPROVE_ISSUE batch must carry the same dueAt instant for every selected card, or null for all. ManualLifecycle checks equality after existing successful replay lookups; mixed deadlines fail DEADLINE_INVALID inside the atomic approval/issue transaction. Request shapes, canonical encodings/namespaces, independent assignment records/partial returns and historical due_at values remain unchanged. Existing successful commands replay their original result, including earlier per-pass deadlines. No migration or rewrite. SQL/business/replay/concurrency acceptance remains user-run / NOT_RUN.
 
 2026-12-07: physical handover no longer injects or calls a notification service. Issue, review, inventory, audit INSERT fix, idempotency and Sui capture remain in their original transaction. No new external message work is created.

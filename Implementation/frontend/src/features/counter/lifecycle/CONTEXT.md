@@ -1,5 +1,7 @@
 # 2026-11-16 combined review and issue
 
+2026-12-08: Admin Pass details replaces Local history with Recent events. The dedicated card recent-events read returns at most one latest ISSUED, RETURNED and CARD_REGISTERED event across complete card history; absent types are omitted. The modal shows only friendly event names and MYT timestamps, with Open Audit for full history/details. Audit navigation is unavailable while commands are pending/UNKNOWN. Existing generation fencing, auth clearing, errors/retry, modal focus and current staff pass history remain. No historical event is removed or fabricated. Browser/business acceptance remains user-run / NOT_RUN.
+
 2026-12-07 shared issue deadline supersedes per-pass editing below: ManualIssue keeps one MYT date/time or explicit no-deadline choice for every pass selected in one ISSUE/APPROVE_ISSUE command. Adding/removing/replacing cards preserves that choice; inventory refresh/No pass resets it. Cards appear as compact selected rows with labelled 44px minus buttons beside their codes; removal returns focus to the picker. One UTC value/null is serialized to every existing pass entry, preserving wire/encoding and immutable UNKNOWN recovery. Existing assignments, later separate issue batches and individual returns remain independent. Browser/business acceptance is user-run / NOT_RUN.
 
 ## Inventory naming

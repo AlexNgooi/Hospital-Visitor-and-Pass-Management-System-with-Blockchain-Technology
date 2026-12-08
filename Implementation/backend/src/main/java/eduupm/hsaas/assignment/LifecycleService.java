@@ -423,6 +423,14 @@ public final class LifecycleService {
             if(!current.environment().equals(properties.environment())) throw CardRules.unavailable(); var card=store.card(a.cardId(),false);
             return view(current,card.code(),card.status(),clock.instant()); });
     }
+    /** The Admin summary retains the same current authority and card environment guards as full history. */
+    List<RecentEventView> recentEvents(LifecycleSecurity.Context context,String id) {
+        security.preflight(context,true);
+        return tx.execute(status->{security.lock(context,true);
+            String card=LifecycleInput.uuid(id);
+            if(!store.card(card,false).environment().equals(properties.environment())) throw CardRules.unavailable();
+            return store.recentEvents(card);});
+    }
     List<EventView> history(LifecycleSecurity.Context context,boolean admin,String id) {
         security.preflight(context,admin);
         if(admin) return tx.execute(status->{security.lock(context,true);

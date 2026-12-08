@@ -125,6 +125,15 @@ final class LifecycleStore {
         return jdbc.query("SELECT id,assignment_id,event_type,actor_id,occurred_at,reason_code FROM lifecycle_events WHERE card_id=? ORDER BY occurred_at DESC,id DESC LIMIT 100",
                 (rs,n)->new EventView(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?"SYSTEM":Long.toString(rs.getLong(4)),time(rs,"occurred_at"),rs.getString(6)),card);
     }
+    /** Select the latest event of each summary type across the complete card history, not a truncated page. */
+    List<RecentEventView> recentEvents(String card) {
+        return jdbc.query("SELECT id,event_type,occurred_at FROM ("
+                + "(SELECT id,event_type,occurred_at FROM lifecycle_events WHERE card_id=? AND event_type='ISSUED' ORDER BY occurred_at DESC,id DESC LIMIT 1) UNION ALL "
+                + "(SELECT id,event_type,occurred_at FROM lifecycle_events WHERE card_id=? AND event_type='RETURNED' ORDER BY occurred_at DESC,id DESC LIMIT 1) UNION ALL "
+                + "(SELECT id,event_type,occurred_at FROM lifecycle_events WHERE card_id=? AND event_type='CARD_REGISTERED' ORDER BY occurred_at DESC,id DESC LIMIT 1)"
+                + ") recent_events ORDER BY occurred_at DESC,id DESC",
+                (rs,n)->new RecentEventView(rs.getString(1),rs.getString(2),time(rs,"occurred_at")),card,card,card);
+    }
     record Device(String id,boolean active,String activeJob,String environment) { }
     record Job(String id,String device,long actor,String owner,String purpose,String target,byte[] nonceDigest,byte[] leaseDigest,
             String keyVersion,Instant expires,String status,String environment) { @Override public String toString() { return "Job[REDACTED]"; } }
@@ -144,6 +153,8 @@ final class LifecycleStore {
             long version,String operationOrigin,String environment,String dataSource,String destinationId,String destinationCode,String destinationLabel,
             String issuedBy,String returnedBy,String closedBy) { }
     public record EventView(String id,String assignmentId,String eventType,String actorId,Instant occurredAt,String reasonCode) { }
+    /** The inventory summary excludes actor, reason, assignment and audit/proof details. */
+    public record RecentEventView(String id,String eventType,Instant occurredAt) { }
     public record Page<T>(int page,int pageSize,long total,List<T> items,Instant serverNow) { }
     public record JobView(String id,String deviceId,String purpose,String targetId,String status,Instant expiresAt,
             String nonce,String leaseToken,String scanResultId,String sampleCode,String source,Instant serverNow) {

@@ -56,6 +56,12 @@ export type Job = z.infer<typeof jobSchema>;
 export type Sample = z.infer<typeof sampleSchema>;
 export type SafeResult = z.infer<typeof safeResultSchema>;
 export type History = z.infer<typeof historySchema>;
+/** Inventory summaries allow one event per requested type and exclude full audit details. */
+export const recentEventsSchema = z.array(z.object({
+  id: uuid, eventType: z.enum(["ISSUED", "RETURNED", "CARD_REGISTERED"]), occurredAt: utc,
+}).strict()).max(3).refine(items => new Set(items.map(item => item.eventType)).size === items.length,
+  "Recent events must contain at most one event of each type");
+export type RecentEvents = z.infer<typeof recentEventsSchema>;
 export type Reveal = z.infer<typeof revealSchema>;
 export type CardPage = z.infer<ReturnType<typeof pageSchema<typeof cardSchema>>>;
 export type AssignmentPage = z.infer<ReturnType<typeof pageSchema<typeof assignmentSchema>>>;
