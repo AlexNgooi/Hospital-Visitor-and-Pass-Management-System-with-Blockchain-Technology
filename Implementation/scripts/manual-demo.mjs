@@ -12,6 +12,7 @@ import { createChildEnvironment } from './child-environment.mjs';
 import { blockchainConfiguration } from './blockchain-configuration.mjs';
 import { nativeBlockchainWorker } from './native-blockchain-worker.mjs';
 import { ManagedBlockchainWorker } from './managed-blockchain-worker.mjs';
+import { nativePatientDatabase } from './native-patient-database.mjs';
 
 /** Native MySQL launcher: manages its child applications, never the database service or schema lifecycle. */
 const implementation = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,6 +29,10 @@ if (blockchainOption >= 0) args.splice(blockchainOption, 2);
 const workerOption = args.indexOf('--blockchain-worker-config');
 const workerArgument = workerOption < 0 ? undefined : args[workerOption + 1];
 if (workerOption >= 0) args.splice(workerOption, 2);
+// Patient credentials are read in place and projected only to the backend child.
+const patientOption = args.indexOf('--patient-database-config');
+const patientArgument = patientOption < 0 ? undefined : args[patientOption + 1];
+if (patientOption >= 0) args.splice(patientOption, 2);
 const noMigrateOption = args.indexOf('--no-migrate'), noMigrate = noMigrateOption >= 0;
 if (noMigrate) args.splice(noMigrateOption, 1);
 const runtimeRoot = runtimeArgument ? resolve(runtimeArgument) : implementation;
@@ -40,6 +45,7 @@ const execute = promisify(execFile), children = [], logs = [];
 let environment, config, keys, control, stopping = false, interrupted = false, accepting = false, controlBusy = false;
 let blockchain = { mode: 'disabled', environment: {} };
 let workerConfiguration, managedWorker, workerLog;
+let patientEnvironment = { HSAAS_PATIENT_LOOKUP: 'manual' };
 let lockHeld = false;
 let stage = 'configuration: copy infra/.env.native.example.json to infra/.env.native.json and set credentials';
 
@@ -56,6 +62,13 @@ async function configure() {
       || config.user !== 'hsaas_manual_native' || typeof config.password !== 'string' || !config.password || config.password.startsWith('REPLACE_')
       || ![config.mysql, config.mysqldump].every(value => typeof value === 'string' && value.length)) throw new Error('Invalid configuration');
   const normalStart = ['start', 'resume'].includes(args[0]) && !args.includes('--initialize') && !args.includes('--restore');
+  if (normalStart || args[0] === 'patient-check') {
+    const patientPath = patientArgument ?? config.patientDatabaseConfig;
+    if (patientPath != null) {
+      stage = 'dummy patient database configuration: select its private view-only credential file';
+      patientEnvironment = await nativePatientDatabase(patientPath);
+    }
+  }
   if (normalStart) {
     const workerPath = workerArgument ?? config.blockchainWorkerConfig;
     if (workerPath != null) {
@@ -71,6 +84,29 @@ async function configure() {
 function sqlArgs(dump = false) {
   // mysql accepts connect-timeout; mysqldump 8.0 rejects it before producing a backup.
   return ['--no-defaults', '--protocol=TCP', '--host=127.0.0.1', `--port=${config.port}`, `--user=${config.user}`, ...(dump ? [] : ['--connect-timeout=3'])];
+}
+/** Patient readiness reads permissions and zero rows before the existing application is stopped. */
+async function checkPatientDatabase() {
+  if (patientEnvironment.HSAAS_PATIENT_LOOKUP !== 'database') throw new Error('Select a patient database credential file');
+  const result = await exec(config.mysql, ['--no-defaults', '--protocol=TCP', '--host=127.0.0.1',
+    `--port=${patientEnvironment.PATIENT_DB_PORT}`, '--user=hsaas_patient_reader', '--connect-timeout=3',
+    '--batch', '--skip-column-names', 'hsaas_patient_dummy', '--execute',
+    'SHOW GRANTS FOR CURRENT_USER(); SELECT mrn,patient_name,ward_code,ward_name,floor,bed_number FROM penjaga_patient_lookup WHERE 1=0'],
+  { env: { ...environment, MYSQL_PWD: patientEnvironment.PATIENT_DB_PASSWORD } });
+  const grants = result.stdout.trim().split(/\r?\n/);
+  const view = /^GRANT SELECT ON `hsaas_patient_dummy`\.`penjaga_patient_lookup` TO /;
+  if (!grants.some(grant => view.test(grant)) || grants.some(grant => grant.includes(' WITH GRANT OPTION')
+      || !view.test(grant) && !/^GRANT USAGE ON \*\.\* TO /.test(grant))) throw new Error('Patient reader must have view-only privileges');
+  // Only Ward codes are compared; patient names/clinical data never enter readiness output.
+  const wardResult = await exec(config.mysql, ['--no-defaults', '--protocol=TCP', '--host=127.0.0.1',
+    `--port=${patientEnvironment.PATIENT_DB_PORT}`, '--user=hsaas_patient_reader', '--connect-timeout=3',
+    '--batch', '--skip-column-names', 'hsaas_patient_dummy', '--execute',
+    'SELECT DISTINCT ward_code FROM penjaga_patient_lookup ORDER BY ward_code LIMIT 101'],
+  { env: { ...environment, MYSQL_PWD: patientEnvironment.PATIENT_DB_PASSWORD } });
+  const wardCodes = wardResult.stdout.trim().split(/\r?\n/).filter(Boolean);
+  const configured = (await sql("SELECT code FROM destinations WHERE destination_kind='WARD' AND active=1")).stdout.trim().split(/\r?\n/);
+  if (wardCodes.length > 100 || wardCodes.some(code => !/^[A-Za-z0-9_-]{1,32}$/.test(code) || !configured.includes(code)))
+    throw new Error('Patient Ward codes must match active HSAAS Wards');
 }
 async function sql(query) {
   return exec(config.mysql, [...sqlArgs(), '--batch', '--skip-column-names', database, '--execute', query],
@@ -91,6 +127,10 @@ async function preflight() {
     await access(resolve(implementation, 'sui-worker/dist/main.js'));
     await access(resolve(implementation, 'sui-worker/node_modules/@mysten/sui/package.json'));
     await access(resolve(implementation, 'sui-worker/node_modules/mysql2/package.json'));
+  }
+  if (patientEnvironment.HSAAS_PATIENT_LOOKUP === 'database') {
+    stage = 'dummy patient database/view readiness and view-only privileges';
+    await checkPatientDatabase();
   }
   stage = 'native MySQL connection: provision the dedicated schema/account per MANUAL_NATIVE.md';
   await sql('SELECT 1'); await exec(config.mysqldump, ['--version']);
@@ -222,14 +262,15 @@ async function start(initialize, restorePath) {
   const pendingKeys = resolve(output, 'runtime-keys.pending.json');
   await writeFile(pendingKeys, JSON.stringify(keys), { mode: 0o600 });
   await rename(pendingKeys, keysPath);
-  const env = { ...environment, ...blockchain.environment, HSAAS_DB_URL: `jdbc:mysql://127.0.0.1:${config.port}/${database}?connectionTimeZone=UTC`,
+  const env = { ...environment, ...blockchain.environment, ...patientEnvironment, HSAAS_DB_URL: `jdbc:mysql://127.0.0.1:${config.port}/${database}?connectionTimeZone=UTC`,
     HSAAS_DB_USER: config.user, HSAAS_DB_PASSWORD: config.password, HSAAS_PORT: String(backendPort), IDEMPOTENCY_HMAC_KEY: keys.hashing,
     SPRING_APPLICATION_JSON: JSON.stringify({ hsaas: { qr: { keys: { [keys.version]: keys.signing } } } }) };
   stage = 'backend readiness: Implementation/tmp/manual-demo-native/backend.log';
   const server = launch('java', ['-jar', 'target/hsaas-backend-0.0.1-SNAPSHOT.jar',
     ...(noMigrate ? ['--spring.flyway.enabled=false'] : []),
     '--spring.config.location=classpath:/application.yaml', '--spring.config.additional-location=', '--spring.config.import=',
-    '--server.address=127.0.0.1', '--hsaas.environment=test', '--hsaas.secure-cookie=false', '--hsaas.reader-mode=mock', '--hsaas.mrn-mode=mock',
+    '--server.address=127.0.0.1', '--hsaas.environment=test', '--hsaas.secure-cookie=false', '--hsaas.reader-mode=mock',
+    `--hsaas.mrn-mode=${patientEnvironment.HSAAS_PATIENT_LOOKUP === 'database' ? 'mock' : 'manual'}`,
     '--hsaas.notification-mode=disabled', `--hsaas.blockchain-mode=${blockchain.mode}`, '--hsaas.bootstrap.enabled=false',
     '--hsaas.qr.enabled=true', '--hsaas.registration.enabled=true', '--hsaas.review.enabled=true', '--hsaas.lifecycle.enabled=true',
     `--hsaas.qr.origin=http://127.0.0.1:${webPort}`, `--hsaas.qr.active-key=${keys.version}`, `--hsaas.hash-key-version=${keys.version}`,
@@ -276,13 +317,18 @@ try {
   // Reject malformed switches before reading private control or creating any runtime resources.
   if (blockchainOption >= 0 && (!blockchainArgument || blockchainArgument.startsWith('--') || !['start', 'resume'].includes(args[0]) || args.includes('--restore') || args.includes('--initialize'))
       || workerOption >= 0 && (!workerArgument || workerArgument.startsWith('--') || !['start', 'resume'].includes(args[0]) || args.includes('--restore') || args.includes('--initialize'))
+      || patientOption >= 0 && (!patientArgument || patientArgument.startsWith('--') || !['start', 'resume', 'patient-check'].includes(args[0]) || args.includes('--restore') || args.includes('--initialize'))
       || runtimeOption >= 0 && (!runtimeArgument || runtimeArgument.startsWith('--'))
       || noMigrate && !['start', 'resume', 'check'].includes(args[0])
       || noMigrate && args.some(value => ['--initialize', '--restore'].includes(value))) throw new Error('Invalid launch options');
   if (args.length === 1 && ['stop', 'backup'].includes(args[0])) { stage = 'private control'; await command(args[0]); }
   else {
     await configure();
-    if (args.length === 1 && args[0] === 'check') { await preflight(); console.log('Java, prepared files, native MySQL and ports checked. No services started or data changed.'); }
+    if (args.length === 1 && args[0] === 'patient-check') {
+      stage = 'dummy patient database/view readiness and view-only privileges';
+      await checkPatientDatabase(); console.log('READY patient database: view-only privileges, view columns and active Ward mappings checked.');
+    }
+    else if (args.length === 1 && args[0] === 'check') { await preflight(); console.log('Java, prepared files, native MySQL and ports checked. No services started or data changed.'); }
     else if (args.length === 1 && args[0] === 'schema-privileges') {
       // Report capabilities only: never expose connection settings or the raw account grant text.
       stage = 'native migration privilege check';

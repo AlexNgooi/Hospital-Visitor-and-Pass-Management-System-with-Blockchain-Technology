@@ -79,6 +79,8 @@ class ReviewMysqlTests {
 
     /** Explicit disposable connection and disabled integrations prevent native DB or production-policy fallback. */
     @DynamicPropertySource static void database(DynamicPropertyRegistry properties) {
+        // Existing disposable SQL tests opt into deterministic fixtures, never the native patient database.
+        properties.add("hsaas.patient-lookup", () -> "fixture");
         properties.add("spring.datasource.url", MYSQL::getJdbcUrl); properties.add("spring.datasource.username", MYSQL::getUsername);
         properties.add("spring.datasource.password", MYSQL::getPassword);
         properties.add("hsaas.environment", () -> "test"); properties.add("hsaas.secure-cookie", () -> "false");

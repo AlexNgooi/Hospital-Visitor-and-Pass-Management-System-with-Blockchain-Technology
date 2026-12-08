@@ -171,6 +171,7 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
       const valid = normalized.length > 0 && Array.from(normalized).length <= field.maxLength && !/[\p{Cc}\p{Cf}\p{Cs}]/u.test(raw)
         && (field.rule !== "DEMO_ID" || /^DEMO-[A-Z0-9]{4,24}$/.test(normalized))
         && (field.rule !== "DEMO_MRN" || /^DEMO-MRN-[A-Z0-9]{4,16}$/.test(normalized))
+        && (field.rule !== "MRN" || /^[A-Za-z0-9][A-Za-z0-9-]{0,24}$/.test(normalized))
         && (field.rule !== "IDENTIFICATION" || ((values.identificationType ?? "IC") === "IC"
           ? /^(?:[0-9]{12}|[0-9]{6}-[0-9]{2}-[0-9]{4})$/.test(normalized) : /^[A-Za-z0-9][A-Za-z0-9-]{4,29}$/.test(normalized)))
         && (field.rule !== "PHONE" || /^\+[0-9]{8,15}$/.test(normalized))
@@ -226,9 +227,9 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
     setValues(previous => ({ ...Object.fromEntries(Object.entries(previous).filter(([name]) => common.has(name as FieldName))),
       identificationType: value === "EXECUTIVE" ? previous.identificationType ?? "IC" : "IC" }));
   };
-  const feedbackText = feedback?.feedback === "MATCH" ? "Padanan demo. Pengesahan manual kakitangan masih diperlukan."
-    : feedback?.feedback === "NO_MATCH" ? "Tiada padanan demo. Semak input atau teruskan untuk pengesahan manual."
-    : feedback ? "Semakan demo tidak tersedia. Teruskan untuk pengesahan manual." : feedbackError;
+  const feedbackText = feedback?.feedback === "MATCH" ? "Rekod pesakit ditemui. Pengesahan kakitangan masih diperlukan."
+    : feedback?.feedback === "NO_MATCH" ? "Tiada rekod kemasukan aktif ditemui. Semak MRN atau dapatkan bantuan di kaunter."
+    : feedback ? "Semakan MRN tidak tersedia. Teruskan untuk pengesahan manual." : feedbackError;
   return <div className="registration-form">
     <ol className="registration-stepper" role="list" aria-label="Kemajuan pendaftaran">
       {stepTitles.map((title, index) => <li key={title} aria-current={index === step ? "step" : undefined}
@@ -283,13 +284,13 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
       })}
     </div>
     {step === 1 && category === "PENJAGA" && <div className="registration-mrn">
-      <Button variant="secondary" busy={checking} onClick={() => void checkMrn()}>Semak MRN demo</Button>
+      <Button variant="secondary" busy={checking} onClick={() => void checkMrn()}>Semak MRN</Button>
       <p className="muted">MRN yang lengkap disemak automatik apabila anda meninggalkan medan. Gunakan butang untuk cuba semula atau teruskan untuk pengesahan manual.</p>
-      {checking && <p role="status">Semakan MRN demo sedang dijalankan…</p>}
+      {checking && <p role="status">Semakan MRN sedang dijalankan…</p>}
       {feedbackText && <p className="registration-mrn-feedback" role={feedbackError ? "alert" : "status"}>{feedbackText}</p>}
-      {feedback?.patient && <section className="registration-mrn-result" aria-label="Pesakit MOCK / SYNTHETIC">
-        <span className="registration-mrn-source">MOCK / SYNTHETIC</span>
-        <h4><CheckCircle2 size={20} aria-hidden="true" />Rekod demo ditemui</h4>
+      {feedback?.patient && <section className="registration-mrn-result" aria-label="Maklumat pesakit">
+        <span className="registration-mrn-source">Semakan MRN</span>
+        <h4><CheckCircle2 size={20} aria-hidden="true" />Rekod pesakit ditemui</h4>
         <dl>
           <div><dt>Nama pesakit</dt><dd>{feedback.patient.patientName}</dd></div>
           <div><dt>Wad / Katil</dt><dd>{feedback.patient.wardLabel} / {feedback.patient.bed ?? "Tidak tersedia"}</dd></div>
@@ -308,7 +309,7 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
         : field.kind === "DESTINATION" ? field.name === "wardCode" && feedback?.patient ? feedback.patient.wardLabel
         : schema.destinations.find(destination => destination.code === values[field.name])?.label : values[field.name]}</dd></div>)}</dl></div>
       {category === "PENJAGA" && <>
-        {feedback?.patient && <p>MOCK / SYNTHETIC · {feedback.patient.patientName} · {feedback.patient.wardLabel} / {feedback.patient.bed ?? "Tidak tersedia"}</p>}
+        {feedback?.patient && <p>{feedback.patient.patientName} · {feedback.patient.wardLabel} / {feedback.patient.bed ?? "Tidak tersedia"}</p>}
         <p className="registration-policy">{schema.terms.text}</p>
         <div className="registration-ack"><input id="registration-termsAcknowledgement" type="checkbox" checked={termsAcknowledged}
           aria-invalid={Boolean(errors.termsAcknowledgement)} aria-describedby={errors.termsAcknowledgement ? "registration-terms-error" : undefined}

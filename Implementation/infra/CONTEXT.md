@@ -1,5 +1,6 @@
 # Native infrastructure contract
 
+2026-12-08: patient-dummy.setup.sql and patient-data.seed.sql are explicit operator artifacts for a separate synthetic schema, already imported by the user; startup never invokes them. Patient reader grants/example env support view-only lookup. Actual new reader credential/setup files live outside Git under the operator-selected local HSAAS directory; existing app/worker secrets are not edited/copied. No private credential belongs in this directory. Rollout: [patient runbook](../docs/runbooks/MANUAL_PATIENT_DATABASE.md).
 2026-12-07: native JSON has optional blockchainWorkerConfig (default null). An explicit absolute private worker env-file selection enables paired capture/managed worker startup and supplies only public coordinates to the backend; worker credentials stay in its own child environment. Current startup is MANUAL_NATIVE's automatic Blockchain section. Existing private files are not edited/read/copied during implementation; no runtime integration action occurs in checks.
 
 2026-12-07: main no longer ships a WhatsApp example/config loader or accepts its credentials. Private operator files are retained outside source and are not read or copied by the removal. The complete messaging setup is saved in the archive branch; native DB and public Sui templates remain.

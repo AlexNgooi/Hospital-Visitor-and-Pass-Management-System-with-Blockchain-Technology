@@ -11,7 +11,7 @@ export type FieldName = typeof fieldNames[number];
 const option = z.object({ value: z.string().max(32), label: z.string().max(120) }).strict();
 const field = z.object({
   name: z.enum(fieldNames), label: z.string().min(1).max(100), kind: z.enum(["TEXT", "PHONE", "SELECT", "DESTINATION", "DESTINATIONS"]),
-  maxLength: z.number().int().min(1).max(500), rule: z.enum(["TEXT", "PHONE", "DEMO_ID", "DEMO_MRN", "REFERENCE", "ENUM", "IDENTIFICATION", "REFERENCES"]),
+  maxLength: z.number().int().min(1).max(500), rule: z.enum(["TEXT", "PHONE", "DEMO_ID", "DEMO_MRN", "MRN", "REFERENCE", "ENUM", "IDENTIFICATION", "REFERENCES"]),
   hint: z.string().max(300), options: z.array(option).max(10),
 }).strict();
 export const schemaReply = z.object({

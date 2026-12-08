@@ -1,5 +1,6 @@
 # Reviewed OpenAPI generation input
 
+2026-12-08: [patient-lookup.openapi.json](patient-lookup.openapi.json) documents the existing anonymous MRN endpoint with current bounded MRN metadata, configured local SQL lookup, minimal snapshot/proof, retained mock/SYNTHETIC wire compatibility and manual failure path. It supplements the frozen generated foundation input; there is no patient-list or clinical read API. Rollout and exact field/access limits: [patient database](../runbooks/MANUAL_PATIENT_DATABASE.md).
 2026-12-07: the WhatsApp increment is removed from current main and available only in [the saved branch](https://github.com/AlexNgooi/Hospital-Visitor-and-Pass-Management-System-with-Blockchain-Technology/tree/codex/whatsapp-notification-archive). Frozen historical foundation OpenAPI/generated types remain unchanged and do not establish current routes. Registration legacy replay fields are inert; no active messaging API is published.
 
 `openapi.json` is an exact input mirror of

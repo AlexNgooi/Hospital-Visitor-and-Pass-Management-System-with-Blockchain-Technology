@@ -36,7 +36,7 @@ public final class RegistrationFields {
                 field("phone", "No. telefon", "PHONE", 16, "PHONE", "Gunakan nombor sintetik sahaja.", List.of())));
         if (category.equals("PENJAGA")) {
             result.add(field("currentAddress", "Alamat terkini", "TEXT", 500, "TEXT", "Gunakan alamat rekaan.", List.of()));
-            result.add(field("mrn", "MRN demo", "TEXT", 25, "DEMO_MRN", "Contoh sintetik: DEMO-MRN-4821", List.of()));
+            result.add(field("mrn", "MRN", "TEXT", 25, "MRN", "Masukkan MRN pesakit (1–25 huruf, nombor atau tanda sempang).", List.of()));
             result.add(field("wardCode", "Wad untuk pengesahan manual", "DESTINATION", 32, "REFERENCE", "Pilih hanya jika lookup tidak tersedia.", List.of()));
         } else if (category.equals("EXECUTIVE")) {
             result.add(field("wardCode", "Wad", "DESTINATION", 32, "REFERENCE", "", List.of()));
@@ -52,7 +52,9 @@ public final class RegistrationFields {
     /** Historical v2 records stay readable without requiring the newly collected Executive bed. */
     public static List<FieldSpec> storedFields(String category, String schema) {
         if (LEGACY_VERSION.equals(schema)) return legacyFields(category);
-        if (PREVIOUS_VERSION.equals(schema)) return fields(category).stream().filter(field -> !field.name().equals("bed")).toList();
+        if (PREVIOUS_VERSION.equals(schema)) return fields(category).stream().filter(field -> !field.name().equals("bed"))
+                .map(field -> field.name().equals("mrn") ? field("mrn", "MRN demo", "TEXT", 25, "DEMO_MRN",
+                        "DEMO-MRN- diikuti 4–16 huruf besar atau nombor.", List.of()) : field).toList();
         if (VERSION.equals(schema)) return fields(category);
         return List.of();
     }
@@ -138,6 +140,7 @@ public final class RegistrationFields {
             boolean valid = switch (field.rule()) {
                 case "ENUM" -> field.options().stream().anyMatch(option -> option.value().equals(value));
                 case "PHONE" -> value.matches("\\+[0-9]{8,15}");
+                case "MRN" -> validMrn(value);
                 case "DEMO_MRN" -> value.matches("DEMO-MRN-[A-Z0-9]{4,16}");
                 case "REFERENCE" -> selectableCode(value);
                 default -> true;
@@ -181,6 +184,8 @@ public final class RegistrationFields {
 
     /** The schema only presents catalogue codes which it can later accept, even though V1 allows longer codes. */
     public static boolean selectableCode(String value) { return value != null && value.matches("[A-Za-z0-9_-]{1,32}"); }
+    /** Syntax is bounded; only the independent patient source decides whether an MRN exists. */
+    public static boolean validMrn(String value) { return value != null && value.matches("[A-Za-z0-9][A-Za-z0-9-]{0,24}"); }
     public static ApiFailure invalid(String field) {
         return new ApiFailure(400, "VALIDATION_FAILED", "Check the registration fields.",
                 List.of(new ApiFailure.FieldError(field, "INVALID", "Semak maklumat ini.")));

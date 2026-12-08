@@ -61,13 +61,13 @@ public final class RegistrationService {
         });
     }
 
-    /** Mock lookup runs outside locks; both grant checks protect the original context across adapter work. */
+    /** Patient lookup runs outside locks; both grant checks protect the original context across adapter work. */
     public FeedbackReply validateMrn(String binding, String body) {
         var anonymous = entries.anonymous(binding);
         var input = RegistrationPayload.request(json, body, Set.of("formContext", "mrn"));
         var context = RegistrationPayload.context(input.path("formContext"));
         String mrn = RegistrationFields.normalized(RegistrationPayload.text(input.path("mrn"), "mrn", 100), 25, "mrn");
-        if (!mrn.matches("DEMO-MRN-[A-Z0-9]{4,16}")) throw RegistrationFields.invalid("mrn");
+        if (!RegistrationFields.validMrn(mrn)) throw RegistrationFields.invalid("mrn");
         tx.executeWithoutResult(status -> {
             var access = entries.lockGrant(binding, context);
             store.category("PENJAGA", access.scope().categoryScope());
@@ -83,7 +83,7 @@ public final class RegistrationService {
                         "mock", "SYNTHETIC", null, null, null);
             var patient = lookup.patient();
             var destinations = store.destinations().stream().filter(value -> value.code().equals(patient.wardCode()) && value.kind().equals("WARD")).toList();
-            // A fixture never reassigns a patient to an unrelated active location when its ward is disabled/missing.
+            // Hospital data must resolve to its exact active catalogue Ward; never substitute an unrelated location.
             if (destinations.isEmpty()) return new FeedbackReply("UNAVAILABLE", "mock", "SYNTHETIC", null, null, null);
             var destination = store.destination(patient.wardCode(), "wardCode");
             if (!destination.kind().equals("WARD")) return new FeedbackReply("UNAVAILABLE", "mock", "SYNTHETIC", null, null, null);
@@ -202,7 +202,7 @@ public final class RegistrationService {
                         DatabaseTime.instant(rs.getObject("created_at", LocalDateTime.class))), digest(token.asString()));
         if (rows.isEmpty()) { throw RegistrationFields.invalid("mrnValidationToken"); }
         var value = rows.getFirst();
-        if (!clock.instant().isBefore(value.expires())) { throw new ApiFailure(409, "MRN_VALIDATION_EXPIRED", "Repeat the demo check or continue for manual review."); }
+        if (!clock.instant().isBefore(value.expires())) { throw new ApiFailure(409, "MRN_VALIDATION_EXPIRED", "Repeat the MRN check or continue for manual review."); }
         var wards = jdbc.query("SELECT code FROM destinations WHERE id=?", (rs,n) -> rs.getString(1), value.ward());
         if (wards.isEmpty()) throw RegistrationFields.invalid("mrnValidationToken");
         String ward = wards.getFirst();
@@ -210,13 +210,13 @@ public final class RegistrationService {
                 || !value.mode().equals(properties.mrnMode()) || !value.adapter().equals(hospital.version())
                 || !RegistrationFields.VERSION.equals(value.schema()) || !"MATCH".equals(value.outcome()) || value.patientName() == null
                 || !MessageDigest.isEqual(value.fingerprint(), fingerprint(scope, parsed.context(), (String) form.get("mrn"), ward, value.keyVersion()))) {
-            throw new ApiFailure(409, "MRN_VALIDATION_CHANGED", "Repeat the demo check or continue for manual review.");
+            throw new ApiFailure(409, "MRN_VALIDATION_CHANGED", "Repeat the MRN check or continue for manual review.");
         }
         // Reject conflicting browser wards rather than silently accepting a tampered successful lookup snapshot.
         if (form.containsKey("wardCode") && !ward.equals(form.get("wardCode"))) throw RegistrationFields.invalid("formData.wardCode");
         form.put("wardCode", ward); form.put("patientName", value.patientName());
         if (value.bed() != null) form.put("bed", value.bed());
-        form.put("patientSource", "MOCK_SYNTHETIC"); form.put("patientAdapterVersion", value.adapter());
+        form.put("patientSource", hospital.patientSource()); form.put("patientAdapterVersion", value.adapter());
         form.put("patientResolvedAt", TIME.format(value.created()));
         return value.outcome();
     }

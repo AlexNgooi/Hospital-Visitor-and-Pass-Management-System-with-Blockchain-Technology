@@ -27,9 +27,20 @@ public class RegistrationConfiguration {
         }
         return new RegistrationStore(jdbc, json, clock, capabilities, properties.environment());
     }
-    /** The adapter is local synthetic/manual only and has no network/client-selected live mode. */
-    @Bean public HospitalVerificationPort hospitalFeedback(FoundationProperties properties) {
-        return new SyntheticHospitalAdapter(properties.mrnMode());
+    /** Database access is explicit and separate; deterministic fixtures require an explicit test-only selection. */
+    @Bean public HospitalVerificationPort hospitalFeedback(FoundationProperties properties, org.springframework.core.env.Environment environment) {
+        String source = environment.getProperty("hsaas.patient-lookup", "manual");
+        if (source.equals("manual")) return new SyntheticHospitalAdapter("manual");
+        if (!Set.of("development", "synthetic", "test").contains(properties.environment()) || !properties.mrnMode().equals("mock"))
+            throw new IllegalStateException("Dummy patient lookup requires synthetic MRN mode");
+        return switch (source) {
+            case "database" -> DummyPatientDatabase.open(environment);
+            case "fixture" -> {
+                if (!properties.environment().equals("test")) throw new IllegalStateException("Fixtures are test-only");
+                yield new SyntheticHospitalAdapter("mock");
+            }
+            default -> throw new IllegalStateException("Unknown patient lookup source");
+        };
     }
     @Bean public RegistrationService registrationService(JdbcTemplate jdbc, JsonMapper json, Clock clock, TransactionTemplate tx,
             QrEntryService entries, SessionCapabilities capabilities, RegistrationStore store, LocalAuditPort audit,

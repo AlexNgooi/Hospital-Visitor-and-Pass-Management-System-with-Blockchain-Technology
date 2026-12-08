@@ -56,6 +56,8 @@ class RegistrationMysqlTests {
 
     /** Every setting is explicit and secret material is public fixture data, not a file or inherited native URL. */
     @DynamicPropertySource static void database(DynamicPropertyRegistry properties) {
+        // Existing disposable SQL tests opt into deterministic fixtures, never the native patient database.
+        properties.add("hsaas.patient-lookup", () -> "fixture");
         properties.add("spring.datasource.url",MYSQL::getJdbcUrl);properties.add("spring.datasource.username",MYSQL::getUsername);properties.add("spring.datasource.password",MYSQL::getPassword);
         properties.add("hsaas.registration.enabled",()->"true");properties.add("hsaas.mrn-mode",()->"mock");
         properties.add("hsaas.qr.enabled",()->"true");properties.add("hsaas.qr.origin",()->"https://entry.example.test");

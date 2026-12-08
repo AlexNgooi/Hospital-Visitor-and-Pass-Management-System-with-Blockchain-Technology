@@ -44,6 +44,12 @@ hsaas:
   environment: ${HSAAS_ENVIRONMENT:production}
   reader-mode: ${READER_MODE:disabled}
   mrn-mode: ${MRN_MODE:manual}
+  # The secondary database is explicit; it is never a Flyway/JPA/application DataSource.
+  patient-lookup: ${HSAAS_PATIENT_LOOKUP:manual}
+  patient-database:
+    port: ${PATIENT_DB_PORT:3306}
+    user: ${PATIENT_DB_USER:}
+    password: ${PATIENT_DB_PASSWORD:}
   notification-mode: disabled
   blockchain-mode: ${BLOCKCHAIN_MODE:disabled}
   secure-cookie: true

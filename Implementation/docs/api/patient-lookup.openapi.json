@@ -1,0 +1,216 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HSAAS Penjaga patient lookup increment",
+    "version": "2026-12-08",
+    "description": "Existing anonymous MRN API with an explicit local synthetic SQL adapter. Fresh manual-registration-v3 MRN metadata uses rule MRN, maxLength 25, normalized pattern [A-Za-z0-9][A-Za-z0-9-]{0,24}. Historical v1/v2 rules and successful request encodings are preserved. This supplements the historical foundation specification; it does not authorize production hospital access."
+  },
+  "paths": {
+    "/api/public/mrn-validations": {
+      "post": {
+        "summary": "Look up the current minimal patient snapshot for an exact MRN",
+        "description": "Requires an active anonymous session, accepted original formContext, Penjaga grant scope, CSRF and existing rate limits. Adapter work occurs outside application domain locks; authority is rechecked afterward. Database mode queries the view only. A successful proof expires within five minutes or the earlier grant expiry; submission uses its immutable snapshot. Missing catalogue Ward mappings or ambiguous/invalid source data return UNAVAILABLE. No patient-list route exists.",
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MrnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Minimal feedback; patient and capability are present only on MATCH.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "const": "no-referrer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed context/MRN or unknown fields."
+          },
+          "403": {
+            "description": "Missing/expired/revoked original entry authority or CSRF failure."
+          },
+          "409": {
+            "description": "Original entry context no longer usable."
+          },
+          "429": {
+            "description": "Existing bounded registration rate limit exceeded."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "HSAAS_SESSION"
+      },
+      "CsrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN"
+      }
+    },
+    "schemas": {
+      "FormContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "grantReference",
+          "bindingVersion"
+        ],
+        "properties": {
+          "grantReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "bindingVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "MrnRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "formContext",
+          "mrn"
+        ],
+        "properties": {
+          "formContext": {
+            "$ref": "#/components/schemas/FormContext"
+          },
+          "mrn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Raw text is bounded, normalized by the existing printable NFC/trim policy, then limited to 25 characters and pattern [A-Za-z0-9][A-Za-z0-9-]{0,24}. Leading zeroes are preserved."
+          }
+        }
+      },
+      "PatientReply": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "patientName",
+          "wardCode",
+          "wardLabel",
+          "bed"
+        ],
+        "properties": {
+          "patientName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "wardCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,32}$"
+          },
+          "wardLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "bed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      },
+      "FeedbackReply": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "feedback",
+          "mode",
+          "source",
+          "validationToken",
+          "expiresAt",
+          "patient"
+        ],
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "enum": [
+              "MATCH",
+              "NO_MATCH",
+              "TIMEOUT",
+              "UNAVAILABLE"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "manual"
+            ],
+            "description": "Historical compatible mode vocabulary. Configured SQL lookup retains mock; this does not imply a fixed response."
+          },
+          "source": {
+            "const": "SYNTHETIC"
+          },
+          "validationToken": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "patient": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PatientReply"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "MATCH requires mode=mock and non-null token, expiry and patient. Every other outcome has null token, expiry and patient. A match never constitutes staff approval."
+      }
+    }
+  }
+}
