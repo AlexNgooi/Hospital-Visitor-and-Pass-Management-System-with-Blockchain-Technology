@@ -1,5 +1,11 @@
 # 当前状态与外部未决项
 
+## 2026-12-08 Pass 详情 Recent events 已启动
+
+`codex/pass-recent-events` 的实现 `b4b532c` 已运行。Local history 改为 Recent events，只展示每类最近一笔 Issued、Returned、Registered 的名称和 MYT 时间，并提供 Open Audit。新 ADMIN 摘要查询直接从完整卡片历史各取最新一笔，不受原 100 条窗口限制；最多三条，缺失类型不伪造。当前权限/环境检查、pending/UNKNOWN 导航限制、Audit 与职员历史和原事件写入继续保留，无迁移或事件删除。
+
+后端 skip-tests 打包、前端 build/lint/测试源码类型、worker 构建和静态检查通过；完整应用备份后无迁移启动，健康、实际后端 worktree、前端新源码、worker 连接及 V14 状态已核对。患者数据库和既有 Sui 私有配置沿用。新摘要 SQL、浏览器/模态框/链接与业务验收 NOT_RUN，由用户手测。未 merge main/push。准确备份与启动见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)，手测见 [MANUAL_ADMIN](../Implementation/docs/runbooks/MANUAL_ADMIN.md)。
+
 ## 2026-12-08 患者数据库接入 main 同步范围
 
 用户明确要求本机与 GitHub main 同步，发布来源 `codex/patient-dataset-integration` 至 `73f1b9f`，包含 `e1b912d` 患者数据库实现与实际启动记录。既有前后端/worker 构建、静态检查及启动就绪证据仍只证明所列源码与运行范围；SQL/浏览器/业务验收不因 Git 发布变为 PASS。运行继续使用该 worktree 的 `e1b912d` 实现、原 runtime-root/私有配置和配对 worker，不重复重启、执行迁移或复制患者数据/密钥。下文未 merge main/push 的说明属于原交付阶段。

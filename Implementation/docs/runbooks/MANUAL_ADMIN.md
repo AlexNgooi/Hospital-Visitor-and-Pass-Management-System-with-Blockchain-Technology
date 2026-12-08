@@ -1,5 +1,11 @@
 # Administrator management — local handoff
 
+## 2026-12-08 Pass recent events
+
+Pass details replaces Local history with Recent events, showing the latest Issued, Returned and Registered card lifecycle event independently. Each entry contains the event label and MYT timestamp; missing types are omitted and the list is ordered newest first. The ADMIN recent-events API reads across the complete card history, not only its latest 100 rows. Actor/reason/assignment/proof detail remains outside this summary. Open Audit is the route to full history/details and is unavailable while a lifecycle command is pending/UNKNOWN. Existing full-history APIs, Audit records, staff pass history and all issue/return/enrollment writes remain unchanged. No migration or historical event rewrite.
+
+Backend/frontend/worker builds and frontend lint/test-source typing passed; complete backup, no-migrate startup, served source and managed worker readiness were observed. Current worktree/backup/process records: [native runtime](MANUAL_NATIVE.md). Browser/business/SQL acceptance is NOT_RUN. Manually check a reused pass with many loans (at most three distinct types, latest Issued/Returned and original Registered), a newly registered pass (Registered only), and Open Audit navigation. Confirm pending/UNKNOWN commands still prevent navigation/dismissal and history read failures expose Retry recent events without fabricated entries. Source contract: [recent-events API](../api/card-recent-events.openapi.json).
+
 ## Current account flow - 2026-12-07
 
 The temporary-password/personal-setup workflow now supersedes all administrator-set-password and email-onboarding instructions below. The account list exposes Edit; Reset password lives inside its modal. Current behavior, API, sole-admin maintenance and user-run acceptance are in [MANUAL_PASSWORDS](MANUAL_PASSWORDS.md). Earlier check/runtime sections remain historical.

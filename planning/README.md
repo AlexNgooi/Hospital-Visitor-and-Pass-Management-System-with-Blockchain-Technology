@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-08 `codex/pass-recent-events` 已启动：Pass 详情仅展示每类最近一次 Issued、Returned、Registered，完整记录通过 Open Audit 查看。完整应用备份、必要构建/静态检查和无迁移启动就绪已核对，患者数据库/Sui worker 配置继续沿用。业务手测 NOT_RUN；未 merge main/push。准确状态见 [10](10_BASELINE_REVIEW.md)。
+
 2026-12-08 main 同步范围：用户明确要求将患者数据库接入同步到本机与 GitHub main，来源 `codex/patient-dataset-integration` 至 `73f1b9f`。范围包括只读患者 View 接入、普通 MRN 规则、导入/权限模板和运行交接；实际应用继续使用已启动的 worktree 与原 runtime-root，不因 Git 同步重启。下文未 merge/push 的表述保留原交付阶段含义，准确运行与未验收范围见 [10](10_BASELINE_REVIEW.md)。
 
 2026-12-08 `codex/patient-dataset-integration` 已启动：Penjaga MRN 读取独立患者 View 和受限只读账号，保留最新 main 界面。用户完成患者资料导入、账号、三个 Ward 和私有密码配置后，完整应用备份与无迁移启动就绪已核对。业务手测仍由用户执行，未 merge main/push。准确状态见 [10](10_BASELINE_REVIEW.md)，测试入口见 [患者数据库](../Implementation/docs/runbooks/MANUAL_PATIENT_DATABASE.md)。

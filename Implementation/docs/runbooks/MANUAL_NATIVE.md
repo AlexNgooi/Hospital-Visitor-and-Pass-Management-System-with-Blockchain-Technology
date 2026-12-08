@@ -1,5 +1,23 @@
 # 最新版：本机运行与多页面操作
 
+## 2026-12-08 Pass recent events runtime
+
+Implementation `b4b532c` on `codex/pass-recent-events` is running from `C:/Users/alexy/.codex/worktrees/pass-recent-events/FYP Dev`. Admin Pass details now shows Recent events: at most the latest Issued, Returned and Registered entry, newest first, with event name and MYT timestamp only. A dedicated ADMIN read selects each type across the complete card history, so Registered is not lost behind the old 100-event page. Open Audit leads to full history/details and is disabled during pending/UNKNOWN commands. Existing Audit, staff history and lifecycle writes are unchanged.
+
+Backend skip-tests package/classpath, frontend build/lint/test-source typing, prepared unchanged worker build and source/API/planning/diff checks passed. Complete backup `2026-12-08T15-56-42-839Z-5e3f61` was verified before owned stop: 606329-byte SQL dump, nonempty complete marker with correct owner, and keys matching original persisted keys. Old launcher 31604 exited and app ports/lock released. The replacement reused original runtime-root and explicit patient/worker configurations with --no-migrate. No migration, dataset mutation, MySQL restart, secret copy/edit, main merge or push.
+
+Observed launcher 30356 READY, backend 23564 health HTTP200 and JVM user.dir in this worktree, frontend 35752 Admin cards HTTP200 with served Recent events/summary-client/Audit link source, and managed worker 37720 connected. Backend explicitly disables Flyway; application schema remains successful V14. Packaged lifecycle controller/service/store bytes match compiled output. JAR SHA256: `eefe10c145ef84c87d83d30c39c832cd8769cb27e9ee583d5387e0bda6ff7162`. The new protected summary query, modal/link behavior and browser/business/SQL/fault/concurrency acceptance remain user-run / NOT_RUN; no test business record or manual proof transaction was created.
+
+Already running at [Pass management](http://127.0.0.1:15417/admin/cards). Logs remain under original runtime-root: tmp/manual-demo-native/pass-recent-events-launcher.stdout.log/.stderr.log and shared backend/frontend/blockchain-worker logs. For a later deliberate restart:
+
+```powershell
+Set-Location -LiteralPath 'C:/Users/alexy/.codex/worktrees/pass-recent-events/FYP Dev'
+node Implementation/scripts/manual-demo.mjs stop --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation'
+node Implementation/scripts/manual-demo.mjs start --runtime-root 'C:/Users/alexy/Documents/FYP Dev/Implementation' --no-migrate --patient-database-config 'C:/Users/alexy/AppData/Local/HSAAS/patient-dataset/patient-reader.native.env' --blockchain-worker-config 'C:/Users/alexy/AppData/Local/HSAAS/integration-20261201/project-testnet/blockchain-worker.native.env'
+```
+
+Documentation-only recording does not restart the app. Earlier runtime/publication entries below remain historical.
+
 2026-12-08 Git publication scope: the user explicitly requested local/GitHub main synchronization of patient-database integration through `73f1b9f`. Publication does not replace the already-running `e1b912d` implementation, restart the app/worker, migrate either database or copy private files. Earlier no-merge/no-push statements retain their source-delivery-stage meaning. Current runtime remains the patient-dataset worktree described below; publication scope belongs to planning/10_BASELINE_REVIEW.md.
 
 ## 2026-12-08 Penjaga patient database runtime
