@@ -1,5 +1,7 @@
 # 最新版：本机运行与多页面操作
 
+2026-12-08 Git publication scope: the user explicitly requested local/GitHub main synchronization of patient-database integration through `73f1b9f`. Publication does not replace the already-running `e1b912d` implementation, restart the app/worker, migrate either database or copy private files. Earlier no-merge/no-push statements retain their source-delivery-stage meaning. Current runtime remains the patient-dataset worktree described below; publication scope belongs to planning/10_BASELINE_REVIEW.md.
+
 ## 2026-12-08 Penjaga patient database runtime
 
 Implementation `e1b912d` on `codex/patient-dataset-integration` is running from `C:/Users/alexy/.codex/worktrees/patient-dataset-integration/FYP Dev`. Penjaga MRNs query the operator-imported independent patient database through a separate view-only account/pool. MRN syntax no longer requires DEMO-MRN; name/Ward/bed come from SQL and the matching active HSAAS Ward. Latest main UI, grant/CSRF/proof and manual staff review remain. Setup, limits and user-run MRNs: [patient database](MANUAL_PATIENT_DATABASE.md).

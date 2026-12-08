@@ -1,5 +1,9 @@
 # 当前状态与外部未决项
 
+## 2026-12-08 患者数据库接入 main 同步范围
+
+用户明确要求本机与 GitHub main 同步，发布来源 `codex/patient-dataset-integration` 至 `73f1b9f`，包含 `e1b912d` 患者数据库实现与实际启动记录。既有前后端/worker 构建、静态检查及启动就绪证据仍只证明所列源码与运行范围；SQL/浏览器/业务验收不因 Git 发布变为 PASS。运行继续使用该 worktree 的 `e1b912d` 实现、原 runtime-root/私有配置和配对 worker，不重复重启、执行迁移或复制患者数据/密钥。下文未 merge main/push 的说明属于原交付阶段。
+
 ## 2026-12-08 Penjaga 独立患者数据库已接入并启动
 
 `codex/patient-dataset-integration` 的源码 `e1b912d` 已运行，保留最新 main 界面。Penjaga 使用独立只读账号查询用户创建/导入的患者 View，不再以固定 MRN 返回固定姓名/床位。患者原表/临床字段无读取授权，普通 MRN 和前导零受支持，Ward 必须精确对应启用的系统目录。原 proof/context/expiry 与人工审核边界保留；兼容 wire 的 mock/SYNTHETIC 不代表固定应答。用户完成账号、三个 Ward 和私有密码配置后，权限/字段/Ward 只读就绪检查通过。

@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-08 main 同步范围：用户明确要求将患者数据库接入同步到本机与 GitHub main，来源 `codex/patient-dataset-integration` 至 `73f1b9f`。范围包括只读患者 View 接入、普通 MRN 规则、导入/权限模板和运行交接；实际应用继续使用已启动的 worktree 与原 runtime-root，不因 Git 同步重启。下文未 merge/push 的表述保留原交付阶段含义，准确运行与未验收范围见 [10](10_BASELINE_REVIEW.md)。
+
 2026-12-08 `codex/patient-dataset-integration` 已启动：Penjaga MRN 读取独立患者 View 和受限只读账号，保留最新 main 界面。用户完成患者资料导入、账号、三个 Ward 和私有密码配置后，完整应用备份与无迁移启动就绪已核对。业务手测仍由用户执行，未 merge main/push。准确状态见 [10](10_BASELINE_REVIEW.md)，测试入口见 [患者数据库](../Implementation/docs/runbooks/MANUAL_PATIENT_DATABASE.md)。
 
 2026-12-07 本轮 main 发布范围：无 Email 临时密码与首次个人改密、Edit modal 内重设、24小时有效期、账号错误 toast。用户明确要求同步本机和 GitHub main，来源 `codex/account-errors-toast` 至 `66bd4e2`；以下未merge/push描述保留当时交付阶段含义。已运行的 worktree 不因 Git 发布重启。准确发布/运行与未验收范围见 [10](10_BASELINE_REVIEW.md)。

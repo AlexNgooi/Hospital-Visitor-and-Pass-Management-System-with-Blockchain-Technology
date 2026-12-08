@@ -1,5 +1,7 @@
 # Local patient database integration
 
+2026-12-08 publication scope: the user explicitly requested local/GitHub main synchronization through branch checkpoint `73f1b9f`. The running `e1b912d` source, original runtime-root and explicit patient/worker credential selections remain in place without another restart. Earlier no-merge/no-push wording describes source delivery; SQL/browser/business acceptance remains user-run.
+
 This branch connects Penjaga MRN lookup to the separately owned `hsaas_patient_dummy` schema on loopback MySQL. The operator has already created the schema and imported the 40 generated patient profiles. Do not rerun setup/seed during application startup. All data remains synthetic even though patient values and admission numbers use natural formatting.
 
 ## Required operator preparation
