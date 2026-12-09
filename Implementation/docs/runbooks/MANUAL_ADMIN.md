@@ -1,5 +1,7 @@
 # Administrator management — local handoff
 
+2026-12-09 publication scope: the user explicitly requested local/GitHub main synchronization through `072559b`, including recent lifecycle summaries and hidden internal provenance facts. The existing worktree runtime continues without a restart; database provenance columns, historical audit/events and current user-run business acceptance boundaries are preserved. Earlier no-merge/no-push descriptions retain their original stage meaning.
+
 ## 2026-12-09 Pass details operational facts
 
 Pass details now displays visible pass code, status and category in its facts panel. Enrollment method and Data source are hidden from this UI; database columns, API validation, source/environment guards, lifecycle actions and Recent events/Open Audit are retained. Frontend build/lint/type checks and native startup/served source passed; visual/business acceptance remains user-run / NOT_RUN. Exact running worktree and backup: [native runtime](MANUAL_NATIVE.md). No schema/data migration or new test execution.

@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-09 main 同步范围：用户明确要求本机与 GitHub main 同步，来源 `codex/pass-details-cleanup` 至 `072559b`，同时包含 Recent events 摘要/Open Audit 与隐藏 Enrollment method、Data source。实际应用继续使用已启动的 worktree 和原 runtime-root，不因 Git 发布重启或迁移。下文未 merge/push 表述保留原交付阶段含义，准确运行及未验收范围见 [10](10_BASELINE_REVIEW.md)。
+
 2026-12-09 `codex/pass-details-cleanup` 已启动：Pass details 隐藏 Enrollment method、Data source，仅保留业务信息，数据库及 API 不变；Recent events 保留。必要检查、完整备份与无迁移启动就绪已核对，未 merge main/push。准确状态见 [10](10_BASELINE_REVIEW.md)。
 
 2026-12-08 `codex/pass-recent-events` 已启动：Pass 详情仅展示每类最近一次 Issued、Returned、Registered，完整记录通过 Open Audit 查看。完整应用备份、必要构建/静态检查和无迁移启动就绪已核对，患者数据库/Sui worker 配置继续沿用。业务手测 NOT_RUN；未 merge main/push。准确状态见 [10](10_BASELINE_REVIEW.md)。

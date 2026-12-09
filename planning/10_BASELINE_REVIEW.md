@@ -1,5 +1,9 @@
 # 当前状态与外部未决项
 
+## 2026-12-09 Pass 详情 main 同步范围
+
+用户明确要求本机与 GitHub main 同步，来源 `codex/pass-details-cleanup` 至 `072559b`。发布同时纳入 `b4b532c` 的 Recent events（每类最新 Issued、Returned、Registered 和 Open Audit）及 `07e8211` 的内部来源字段隐藏，数据库字段和原业务数据保留。既有构建/静态/启动就绪证据范围不扩大，SQL/浏览器/业务验收仍 NOT_RUN。实际运行继续使用已启动的 pass-details-cleanup worktree、原 runtime-root 和患者/worker 配置，不重复启动、迁移或复制私有文件。下文未 merge main/push 的描述属于原交付阶段。
+
 ## 2026-12-09 Pass 详情隐藏内部来源字段已启动
 
 `codex/pass-details-cleanup` 的实现 `07e8211` 已运行，基于 Recent events 最新分支。Pass details 隐藏 Enrollment method 和 Data source，信息区保留 Pass code、Status、Category；数据库字段/数据、API 校验、来源/环境边界及发还流程不变，Recent events/Open Audit 保留。前端构建/lint/测试源码类型及新 worktree 的后端/worker 准备通过；核对完整备份后沿用原 runtime-root 和患者/Sui 配置无迁移启动，新源码/健康/worker/V14 已核对。浏览器/业务/SQL 验收 NOT_RUN。未 merge main/push，准确运行和备份见 [MANUAL_NATIVE](../Implementation/docs/runbooks/MANUAL_NATIVE.md)。

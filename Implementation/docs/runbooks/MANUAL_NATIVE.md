@@ -1,5 +1,7 @@
 # 最新版：本机运行与多页面操作
 
+2026-12-09 Git publication scope: the user explicitly requested local/GitHub main synchronization through pass-details-cleanup checkpoint `072559b`, including Recent events/Open Audit and hidden method/source facts. Publication does not replace the already-running `07e8211` UI implementation, restart app/worker processes, migrate data or copy private files. Earlier no-merge/no-push wording retains its source-delivery-stage meaning. Current runtime remains the pass-details-cleanup worktree below.
+
 ## 2026-12-09 Pass details facts cleanup runtime
 
 Implementation `07e8211` on `codex/pass-details-cleanup` is running from `C:/Users/alexy/.codex/worktrees/pass-details-cleanup/FYP Dev`, based on the recent-events branch. Pass details hides Enrollment method and Data source; its facts panel retains visible pass code, status and category. Recent events/Open Audit, lifecycle actions, API/source guards and persisted provenance remain unchanged. No database or backend-source change.
