@@ -58,3 +58,9 @@
 .lc-followup { display: grid; gap: 12px; border-top: 1px solid var(--border); padding-top: 20px; }
 .lc-contact { padding: 12px; background: #fff6dd; border: 1px solid #e8d294; border-radius: 8px; }
 @media (max-width: 640px) { .lc-panel { padding: 16px; } .lc-scan { padding: 14px; } .lc-row > .lc-field { width: 100%; } .lc-table th, .lc-table td { padding: 10px 8px; } }
+
+.lc-activities { overflow-wrap: anywhere; }
+.lc-activities summary { cursor: pointer; line-height: 1.6; }
+.lc-activities summary span { display: block; }
+.lc-activity-facts { display: grid; gap: 6px; padding: 8px 0; }
+.lc-token { color: var(--muted); font-size: 14px; }

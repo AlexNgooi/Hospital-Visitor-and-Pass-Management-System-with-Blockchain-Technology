@@ -19,7 +19,7 @@ public class FoundationController {
     /** Bootstrap does not publish counter scope, staff accounts, form fields, or fake task states. */
     @GetMapping({"/api/public/config/registration","/api/admin/integrations"})
     public Capabilities capabilities() {
-        return new Capabilities(1,properties.environment(),properties.readerMode(),properties.mrnMode(),"NOT_ENABLED",properties.blockchainMode().equals("testnet")?"TESTNET_CONFIGURED":"NOT_ENABLED",properties.blockchainMode().equals("testnet")?"LOCAL_WITH_TESTNET_PROOFS":"LOCAL_ONLY");
+        return new Capabilities(1,properties.environment(),properties.readerMode(),properties.mrnMode(),"NOT_ENABLED",properties.blockchainMode().equals("testnet")?"TESTNET_CONFIGURED":"NOT_ENABLED","LOCAL_ONLY");
     }
 
     /** Derived states describe configured capabilities, not successful external delivery. */

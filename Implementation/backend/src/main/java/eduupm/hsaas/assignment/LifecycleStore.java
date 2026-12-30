@@ -17,6 +17,14 @@ final class LifecycleStore {
     static final String ASSIGNMENT_SOURCE="((a.operation_origin='SIMULATED' AND a.data_origin='SIMULATED') OR (a.operation_origin='MANUAL' AND a.data_origin='SYNTHETIC'))";
     final JdbcTemplate jdbc;
     LifecycleStore(JdbcTemplate jdbc) { this.jdbc=jdbc; }
+    /** The source row and its pass-only queue entry share the caller's transaction. */
+    void queueActivity(String card,String event,String type,Instant occurred) {
+        if(Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM flyway_schema_history WHERE version='15' AND success=1)",Boolean.class))) {
+            jdbc.update("CALL queue_pass_activity(?,?,?,?,'LIVE',NULL,'')",card,event,type,DatabaseTime.sql(occurred));
+        }
+    }
+
     /** Freeze canonical stock codes and generated references; arbitrary legacy labels remain current read context. */
     eduupm.hsaas.common.LocalAuditPort.Snapshot auditSnapshot(String card,String assignment,eduupm.hsaas.common.LocalAuditPort.Snapshot base) {
         var stock=jdbc.queryForMap("SELECT card_code,category_code FROM cards WHERE id=?",card);

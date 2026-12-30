@@ -21,6 +21,7 @@
     "start": "node dist/main.js",
     "wallet:create": "node dist/wallet.js",
     "wallet:provision": "node dist/provision.js",
-    "deployment:inspect": "node dist/inspect.js"
+    "deployment:inspect": "node dist/inspect.js",
+    "history": "node dist/history.js"
   }
 }

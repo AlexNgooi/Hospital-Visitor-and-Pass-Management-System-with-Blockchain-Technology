@@ -129,40 +129,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/blockchain-proofs/{id}/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject unavailable blockchain operation */
-        post: operations["disabledProofverify"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/blockchain-proofs/{id}/retry": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject unavailable blockchain operation */
-        post: operations["disabledProofretry"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/device/scan-jobs/claim": {
         parameters: {
             query?: never;
@@ -242,7 +208,7 @@ export interface components {
             /** @constant */
             notificationStatus: "NOT_ENABLED";
             /** @constant */
-            blockchainStatus: "NOT_ENABLED";
+            blockchainStatus: "NOT_ENABLED" | "TESTNET_CONFIGURED";
             /** @constant */
             auditStatus: "LOCAL_ONLY";
         };
@@ -464,42 +430,6 @@ export interface operations {
             };
             401: components["responses"]["Error"];
             403: components["responses"]["Error"];
-            503: components["responses"]["Error"];
-        };
-    };
-    disabledProofverify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Unused opaque target while this integration is disabled. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            401: components["responses"]["Error"];
-            403: components["responses"]["Error"];
-            409: components["responses"]["Error"];
-            503: components["responses"]["Error"];
-        };
-    };
-    disabledProofretry: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Unused opaque target while this integration is disabled. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            401: components["responses"]["Error"];
-            403: components["responses"]["Error"];
-            409: components["responses"]["Error"];
             503: components["responses"]["Error"];
         };
     };

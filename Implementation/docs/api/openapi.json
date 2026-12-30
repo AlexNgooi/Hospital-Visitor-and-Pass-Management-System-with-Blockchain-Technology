@@ -219,80 +219,6 @@
         }
       }
     },
-    "/api/admin/blockchain-proofs/{id}/verify": {
-      "post": {
-        "operationId": "disabledProofverify",
-        "summary": "Reject unavailable blockchain operation",
-        "security": [
-          {
-            "sessionCookie": [],
-            "csrfHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Unused opaque target while this integration is disabled."
-          }
-        ],
-        "responses": {
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        }
-      }
-    },
-    "/api/admin/blockchain-proofs/{id}/retry": {
-      "post": {
-        "operationId": "disabledProofretry",
-        "summary": "Reject unavailable blockchain operation",
-        "security": [
-          {
-            "sessionCookie": [],
-            "csrfHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Unused opaque target while this integration is disabled."
-          }
-        ],
-        "responses": {
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        }
-      }
-    },
     "/api/device/scan-jobs/claim": {
       "post": {
         "operationId": "disabledDeviceClaim",
@@ -502,7 +428,7 @@
           },
           "blockchainStatus": {
             "type": "string",
-            "const": "NOT_ENABLED"
+            "enum": ["NOT_ENABLED", "TESTNET_CONFIGURED"]
           },
           "auditStatus": {
             "type": "string",

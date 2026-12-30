@@ -147,7 +147,6 @@ class HsaasBackendApplicationTests {
         assertThat(denied.body()).doesNotContain(FIXTURE_PASSWORD,"SQLException","stackTrace");
         assertThat(browser.get("/api/admin/integrations").statusCode()).isEqualTo(200);
         browser.csrf();
-        assertThat(browser.post("/api/admin/blockchain-proofs/1/verify",Map.of(),true).statusCode()).isEqualTo(409);
         assertThat(browser.post("/api/integrations/whatsapp/webhook",Map.of(),false).statusCode()).isEqualTo(409);
         assertThat(browser.post("/api/device/scan-jobs/claim",Map.of(),false).statusCode()).isEqualTo(409);
     }

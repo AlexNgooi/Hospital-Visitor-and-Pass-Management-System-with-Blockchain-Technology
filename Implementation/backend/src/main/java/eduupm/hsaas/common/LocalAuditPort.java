@@ -17,9 +17,6 @@ public class LocalAuditPort {
     private final Clock clock;
     public LocalAuditPort(JdbcTemplate jdbc,JsonMapper json,Clock clock) { this.jdbc=jdbc; this.json=json; this.clock=clock; }
 
-    @org.springframework.beans.factory.annotation.Autowired
-    private eduupm.hsaas.blockchain.BlockchainCapture blockchain;
-
     /** No form data, credentials, MRN, or free notes are accepted by this structural whitelist. */
     @Transactional(propagation=Propagation.MANDATORY)
     public String append(Action action,String targetKind,String targetId,Long actorId,Snapshot snapshot) {
@@ -47,7 +44,6 @@ public class LocalAuditPort {
         // Keep the seven columns and bindings aligned; an audit failure rolls back the caller's business write.
         jdbc.update("INSERT INTO audit_events(event_id,action,target_ref,actor_id,snapshot_version,safe_snapshot,occurred_at) VALUES(?,?,?,?,?,?,?)",
                 id,action.name(),targetKind+":"+targetId,actorId,snapshot.formatVersion(),json.writeValueAsString(snapshot),DatabaseTime.sql(clock.instant()));
-        if(blockchain!=null)blockchain.append(id,action.name(),targetKind,targetId,actorId,assignment);
         return id;
     }
     /** Restricts values as well as field names, preventing a nominal status field from carrying PII. */
@@ -59,7 +55,7 @@ public class LocalAuditPort {
             throw new IllegalArgumentException("Invalid audit state");
         }
     }
-    /** These local actions never enqueue notification or blockchain work while those integrations are disabled. */
+    /** System audit actions are stored locally. */
     public enum Action {
         PASSWORD_CHANGED,PASSWORD_RESET,STAFF_EMAIL_REQUESTED,REGISTRATION_SUBMITTED,REGISTRATION_VERIFIED,REGISTRATION_REJECTED,REGISTRATION_NO_PASS,ADMIN_CHANGED,ADMIN_BOOTSTRAPPED,
         CARD_REGISTERED,CARD_RENAMED,ISSUED,RETURNED,OVERDUE,MARKED_LOST,DISABLED,RESTORED,

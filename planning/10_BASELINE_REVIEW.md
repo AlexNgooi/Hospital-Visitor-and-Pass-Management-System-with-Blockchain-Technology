@@ -1,5 +1,9 @@
 # 当前状态与外部未决项
 
+## 2026-12-30 实体 Pass 与本机 main 同步范围
+
+用户授权将 codex/pass-token-implementation 同步至本地及 GitHub main。当前运行版来自该 worktree，沿用原 runtime-root 和已配置的患者查询、专用 Testnet worker。基线是 V15，已核对无迁移启动、健康检查、前端源码和 worker 连接。发布及补录证据见 [Pass token 运行指南](../Implementation/docs/runbooks/MANUAL_PASS_TOKENS.md)。页面布局、归还流程和新电话输入的浏览器及业务验收由用户执行，NOT_RUN。以下为历史记录。
+
 ## 2026-12-09 Pass 详情 main 同步范围
 
 用户明确要求本机与 GitHub main 同步，来源 `codex/pass-details-cleanup` 至 `072559b`。发布同时纳入 `b4b532c` 的 Recent events（每类最新 Issued、Returned、Registered 和 Open Audit）及 `07e8211` 的内部来源字段隐藏，数据库字段和原业务数据保留。既有构建/静态/启动就绪证据范围不扩大，SQL/浏览器/业务验收仍 NOT_RUN。实际运行继续使用已启动的 pass-details-cleanup worktree、原 runtime-root 和患者/worker 配置，不重复启动、迁移或复制私有文件。下文未 merge main/push 的描述属于原交付阶段。

@@ -234,10 +234,14 @@ async function command(action) {
 async function start(initialize, restorePath) {
   const classpath = await preflight();
   if (noMigrate) {
-    // Historical blockchain proof reads still require the installed V13 schema.
+    // Local history reads require the original V13 receipt table.
     stage = 'integrated schema prerequisite: review and apply V13 before no-migrate startup';
     const installed = Number((await sql("SELECT COUNT(DISTINCT version) FROM flyway_schema_history WHERE version='13' AND success=1")).stdout.trim());
     if (installed !== 1) throw new Error('Integrated migrations are required');
+    if (blockchain.mode === 'testnet') {
+      const tokens = await sql("SELECT COUNT(*) FROM flyway_schema_history WHERE version='15' AND success=1");
+      if (tokens.stdout.trim() !== '1') throw new Error('Pass token schema required');
+    }
   }
   await mkdir(output, { recursive: true });
   stage = 'exclusive launcher lock: another launch or an interrupted launch requires inspection';
@@ -308,7 +312,7 @@ async function start(initialize, restorePath) {
     managedWorker = new ManagedBlockchainWorker(() => launch(process.execPath, ['dist/main.js', '--watch'],
       { ...environment, ...workerConfiguration.environment }, 'blockchain-worker.log', resolve(implementation, 'sui-worker'), true),
     message => console.log(message));
-    console.log('Starting managed Blockchain worker; proof synchronization is asynchronous.');
+    console.log('Starting managed pass token worker.');
     managedWorker.start();
   }
 }

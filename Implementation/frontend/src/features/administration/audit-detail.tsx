@@ -2,7 +2,6 @@ import { Button } from "../../components/ui/primitives";
 import { safeError } from "../../lib/errors";
 import { formatMyt } from "../../lib/time";
 import type { AuditContext, AuditEvent } from "./contracts";
-import { BlockchainProof } from "./blockchain-proof";
 import { auditValue, staffLabel, type Staff } from "./audit-display";
 import type { useAuditDetails } from "./use-audit-details";
 
@@ -16,7 +15,7 @@ export function AuditSubject({ context, fallback }: { context?: AuditContext | n
   return <div className="audit-subject"><strong>{title}</strong>{context && <span>{category ? `${auditValue(category.value, "CATEGORY")} · ` : ""}{kinds[context.kind] ?? context.kind}{context.basis === "CURRENT" ? " · Current reference" : context.basis === "UNAVAILABLE" ? " · Details unavailable" : ""}</span>}</div>;
 }
 
-/** Business facts stay above proof internals; explicit name reads are cleared on selection or authority changes. */
+/** Explicit name reads are cleared on selection or authority changes. */
 export function AuditEventDetails({ event, title, users, details }: { event: AuditEvent; title: string; users: Staff[]; details: ReturnType<typeof useAuditDetails> }) {
   const loaded = details.data?.event.id === event.id ? details.data : null;
   const selected = loaded?.event ?? event, context = selected.context;
@@ -37,7 +36,6 @@ export function AuditEventDetails({ event, title, users, details }: { event: Aud
     </section>}
     {recorded.length > 0 && <section><h3>Related event records</h3>{facts(recorded)}</section>}
     {current.length > 0 && <details className="audit-current-context"><summary>Current record context</summary><p className="audit-context-note">These values describe the record now, rather than its state at the event time.</p>{facts(current)}</details>}
-    <BlockchainProof key={event.id} eventId={event.id} users={users} />
     <details className="audit-identifiers"><summary>Internal identifiers</summary><dl><dt>Record ID</dt><dd>{event.target}</dd><dt>Audit event ID</dt><dd>{event.id}</dd><dt>Actor account ID</dt><dd>{event.actorId ?? (event.action === "REGISTRATION_SUBMITTED" ? "Anonymous visitor" : "System")}</dd>{context?.registrationId && <><dt>Registration ID</dt><dd>{context.registrationId}</dd></>}</dl></details>
   </>;
 }

@@ -23,7 +23,7 @@ export class ManagedBlockchainWorker {
       clearTimeout(deadline);
       // Reset backoff only after sustained uptime, not a rapid ready/crash cycle.
       this.stableTimer = setTimeout(() => { this.failures = 0; }, 60000);
-      this.report('Blockchain worker connected. Queued proofs synchronize automatically in the background.');
+      this.report(message.active ? 'Pass token worker connected.' : 'Pass token worker connected in local-only mode.');
     });
     child.once('close', () => {
       clearTimeout(deadline);

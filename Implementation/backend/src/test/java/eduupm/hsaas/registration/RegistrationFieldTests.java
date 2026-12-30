@@ -44,6 +44,32 @@ class RegistrationFieldTests {
         assertThatThrownBy(() -> RegistrationFields.validate("PENJAGA", json.readTree(json.writeValueAsString(wrong)))).isInstanceOf(ApiFailure.class);
     }
 
+    /** Current registrations store one callable form while retaining the original request for replay. */
+    @Test void mobilePrefixesNormalizeBeforeStorage() {
+        var form = new LinkedHashMap<String, Object>();
+        form.put("fullName", "Demo Visitor");
+        form.put("identificationType", "IC");
+        form.put("identificationNumber", "000000000001");
+        form.put("company", "Demo Company");
+        form.put("destinationCodes", List.of("DEMO_LOCATION_A"));
+        for (String input : List.of("0123456789", "012-345 6789", "123456789", "60123456789", "+60 12 345 6789")) {
+            form.put("phone", input);
+            assertThat(RegistrationFields.validateCurrent("VENDOR", json.valueToTree(form)))
+                    .containsEntry("phone", "+60123456789");
+        }
+        form.put("phone", "01112345678");
+        assertThat(RegistrationFields.validateCurrent("VENDOR", json.valueToTree(form)))
+                .containsEntry("phone", "+601112345678");
+        form.put("phone", "+999123456789");
+        assertThat(RegistrationFields.validateCurrent("VENDOR", json.valueToTree(form)))
+                .containsEntry("phone", "+999123456789");
+        for (String input : List.of("0123", "012345678901", "012ABC6789", "012\t3456789", "23456789")) {
+            form.put("phone", input);
+            assertThatThrownBy(() -> RegistrationFields.validateCurrent("VENDOR", json.valueToTree(form)))
+                    .isInstanceOf(ApiFailure.class);
+        }
+    }
+
     /** Printable surrounding spaces normalize, but original leading/trailing/interior controls always fail. */
     @Test void originalControlsCannotDisappearDuringTrimming() {
         assertThat(RegistrationFields.normalized("  Demo Visitor  ", 100, "formData.fullName")).isEqualTo("Demo Visitor");

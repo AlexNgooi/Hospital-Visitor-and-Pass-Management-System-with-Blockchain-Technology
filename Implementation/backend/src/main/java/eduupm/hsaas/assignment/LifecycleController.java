@@ -126,6 +126,15 @@ public class LifecycleController {
     public List<EventView> history(@PathVariable String id,HttpServletRequest request,HttpServletResponse response) {
         noStore(response); return service.history(context(request),admin(request),id);
     }
+    /** Read a stable window of the physical pass, including earlier loans and renames. */
+    @GetMapping("/api/admin/cards/{id}/activities")
+    public PassActivities.Page activities(@PathVariable String id,
+            @RequestParam(defaultValue="0") int offset, @RequestParam(required=false) Integer total,
+            @RequestParam(defaultValue="false") boolean newest,
+            HttpServletRequest request,HttpServletResponse response) {
+        noStore(response);
+        return service.activities(context(request),id,offset,total,newest);
+    }
     /** Inventory details request a bounded summary; full audit/history reads remain separate. */
     @GetMapping("/api/admin/cards/{id}/recent-events")
     public List<RecentEventView> recentEvents(@PathVariable String id,HttpServletRequest request,HttpServletResponse response) {

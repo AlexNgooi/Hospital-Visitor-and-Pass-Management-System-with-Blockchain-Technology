@@ -52,10 +52,10 @@ export const reservedSlots: readonly FeatureSlot[] = [
   },
   {
     path: "/admin/settings",
-    label: "Operational settings",
+    label: "Pass settings",
     role: "ADMIN",
     icon: Settings,
-    element: createElement(PendingFeature, { label: "Operational settings" }),
+    element: createElement(PendingFeature, { label: "Pass settings" }),
   },
   {
     path: "/admin/audit",

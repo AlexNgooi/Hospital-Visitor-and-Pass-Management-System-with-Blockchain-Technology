@@ -56,12 +56,17 @@ export type Job = z.infer<typeof jobSchema>;
 export type Sample = z.infer<typeof sampleSchema>;
 export type SafeResult = z.infer<typeof safeResultSchema>;
 export type History = z.infer<typeof historySchema>;
-/** Inventory summaries allow one event per requested type and exclude full audit details. */
-export const recentEventsSchema = z.array(z.object({
-  id: uuid, eventType: z.enum(["ISSUED", "RETURNED", "CARD_REGISTERED"]), occurredAt: utc,
-}).strict()).max(3).refine(items => new Set(items.map(item => item.eventType)).size === items.length,
-  "Recent events must contain at most one event of each type");
-export type RecentEvents = z.infer<typeof recentEventsSchema>;
+/** Only the authorized card timeline and its public transaction references reach the modal. */
+export const activityPageSchema = z.object({
+  total: version, confirmed: version, tokenId: z.string().nullable(),
+  items: z.array(z.object({
+    sequence: version, eventType: z.string(), occurredAt: utc, actor: z.string(), reason: z.string().nullable(),
+    loan: version.nullable(), previousState: z.string().nullable(), state: z.string().nullable(),
+    origin: z.string(), status: z.string(), digest: z.string().nullable(), confirmedAt: utc.nullable(),
+    legacyDigest: z.string().nullable(), legacyCheck: z.string().nullable(),
+  }).strict()).max(25),
+}).strict();
+export type ActivityPage = z.infer<typeof activityPageSchema>;
 export type Reveal = z.infer<typeof revealSchema>;
 export type CardPage = z.infer<ReturnType<typeof pageSchema<typeof cardSchema>>>;
 export type AssignmentPage = z.infer<ReturnType<typeof pageSchema<typeof assignmentSchema>>>;

@@ -10,8 +10,8 @@ import { preserveToastInteraction } from "../../../components/ui/dialog-feedback
 import { formatMyt } from "../../../lib/time";
 import { lifecycleApi } from "./client";
 import { lifecycleAccessLost, lifecycleError, useLifecycleCommands } from "./commands";
-import type { Card, InventoryPage, InventoryReferences, RecentEvents } from "./contracts";
-import { RecentLifecycleEvents, Pager } from "./shared";
+import type { Card, InventoryPage, InventoryReferences, ActivityPage } from "./contracts";
+import { ActivityHistory, Pager } from "./shared";
 import { namedPass, passPrefixes } from "./pass-naming";
 import "./lifecycle.css";
 
@@ -35,7 +35,8 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
   const [recovered, setRecovered] = useState(false);
   const [checked, setChecked] = useState(false);
   const [reason, setReason] = useState("");
-  const [history, setHistory] = useState<RecentEvents | null>(null);
+  const [history, setHistory] = useState<(ActivityPage & { offset: number; newest: boolean }) | null>(null);
+  const historyRequest = useRef<AbortController | null>(null);
   const [historyBusy, setHistoryBusy] = useState(false);
   const [historyError, setHistoryError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,7 +51,7 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
   const inventoryHeading = useRef<HTMLHeadingElement>(null);
   const restoreCardFocus = useRef(false);
   const alive = useRef(true); const generation = useRef(0); const historyGeneration = useRef(0);
-  const deny = useCallback(() => { historyGeneration.current++; setDenied(true); setEnrolling(false); setPassNumber(""); setData(null); setSelected(null); setHistory(null); setHistoryBusy(false); setHistoryError(""); setReferences(null); }, []);
+  const deny = useCallback(() => { historyGeneration.current++; historyRequest.current?.abort(); setDenied(true); setEnrolling(false); setPassNumber(""); setData(null); setSelected(null); setHistory(null); setHistoryBusy(false); setHistoryError(""); setReferences(null); }, []);
   const commands = useLifecycleCommands(deny);
   const blocked = denied || commands.locked || busy;
   useEffect(() => {
@@ -65,7 +66,7 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
       restoreCardFocus.current = false;
     }
   }, [blocked, selected]);
-  const reset = () => { historyGeneration.current++; setSelected(null); setEnrolling(false); setHistory(null); setHistoryBusy(false); setHistoryError(""); setReason(""); setRecovered(false); setChecked(false); };
+  const reset = () => { historyGeneration.current++; historyRequest.current?.abort(); setSelected(null); setEnrolling(false); setHistory(null); setHistoryBusy(false); setHistoryError(""); setReason(""); setRecovered(false); setChecked(false); };
   const refresh = useCallback(async () => {
     const seq = ++generation.current; setBusy(true); setError("");
     try {
@@ -76,7 +77,7 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
     } catch (error) { if (alive.current && generation.current === seq) { setData(null); setError(lifecycleError(error)); if (lifecycleAccessLost(error)) deny(); } }
     finally { if (alive.current && generation.current === seq) setBusy(false); }
   }, [page, filters, deny]);
-  const cancelReads = useCallback(() => { generation.current++; historyGeneration.current++; }, []);
+  const cancelReads = useCallback(() => { generation.current++; historyGeneration.current++; historyRequest.current?.abort(); }, []);
   useEffect(() => {
     alive.current = true; let active = true;
     queueMicrotask(() => { if (active) void refresh(); });
@@ -84,9 +85,12 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
   }, [refresh, cancelReads]);
   const done = () => { reset(); if (page !== 0) setPage(0); else void refresh(); };
   /** Closing or changing the selected card fences late history responses without replaying a write. */
-  async function loadHistory(card: Card) {
+  async function loadHistory(card: Card, offset = 0, newest = false, total?: number) {
+    historyRequest.current?.abort();
+    const controller = new AbortController();
+    historyRequest.current = controller;
     const seq = ++historyGeneration.current; setHistoryBusy(true); setHistoryError("");
-    try { const events = await lifecycleApi.recentEvents(card.id); if (alive.current && seq === historyGeneration.current) setHistory(events); }
+    try { const events = await lifecycleApi.activities(card.id, offset, total, newest, controller.signal); if (alive.current && seq === historyGeneration.current) setHistory({ ...events, offset, newest }); }
     catch (error) { if (alive.current && seq === historyGeneration.current) { setHistory(null); setHistoryError(lifecycleError(error)); if (lifecycleAccessLost(error)) deny(); } }
     finally { if (alive.current && seq === historyGeneration.current) setHistoryBusy(false); }
   }
@@ -119,7 +123,7 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
       <AdminFilterDialog title="Filter passes" description="Search the complete authorized inventory and choose visitor type and status." disabled={blocked || !references}>
         {close => <InventoryFilters query={filters} references={references} disabled={blocked || !references} onCancel={close} onApply={next => { setPage(0); setFilters(next); close(); }} />}
       </AdminFilterDialog>
-      <Link to="/admin/settings" className="button button-secondary" aria-label="Return defaults and existing settings">Settings</Link>
+      <Link to="/admin/settings" className="button button-secondary" aria-label="Pass settings">Settings</Link>
       <Button variant="secondary" busy={busy} disabled={commands.locked || denied} onClick={() => void refresh()}>Refresh</Button><Button ref={enrollTrigger} disabled={blocked || !references} onClick={() => { reset(); setPassNumber(""); setEnrollError(""); setEnrolling(true); }}><Plus size={18} aria-hidden="true" />Add pass</Button></div></header>
     <p className="muted">Synthetic demonstration inventory · Issue and return actions are handled by counter staff.</p>{commands.notice}{!enrolling && !selected && commands.recovery}
     {denied && <StatusPanel kind="error" title="Current access must be rechecked" action={<Button onClick={recheck}>Recheck session</Button>}>Inventory and selections have been cleared.</StatusPanel>}
@@ -181,9 +185,10 @@ function InventoryWorkspace({ recheck }: { recheck: () => void }) {
       <div className="lc-row"><Button disabled={blocked || !["REPORTED_LOST", "MISSING_DURING_CHECK"].includes(reason)} onClick={() => commands.submit(lifecycleApi.inventoryAction(selected.id, "mark-lost", { expectedVersion: selected.version, reasonCode: reason }), "Lost marking", done)}>Mark LOST and close active loan</Button>
         {selected.status === "AVAILABLE" && <Button variant="secondary" disabled={blocked || !["DAMAGED", "REMOVED_FROM_SERVICE"].includes(reason)} onClick={() => commands.submit(lifecycleApi.inventoryAction(selected.id, "disable", { expectedVersion: selected.version, reasonCode: reason }), "Card disabling", done)}>Disable available card</Button>}</div>
     </section>}
-    {historyBusy && <p role="status">Loading recent events…</p>}
-    {historyError && <ToastNotice action={<Button variant="secondary" disabled={commands.locked} onClick={() => void loadHistory(selected)}>Retry recent events</Button>}>{historyError}</ToastNotice>}
-    <RecentLifecycleEvents items={history} auditDisabled={commands.locked} />
+    {historyBusy && <p role="status">Loading activity history…</p>}
+    {historyError && <ToastNotice action={<Button variant="secondary" disabled={commands.locked} onClick={() => void loadHistory(selected)}>Retry activity history</Button>}>{historyError}</ToastNotice>}
+    {history && <ActivityHistory data={history} cardId={selected.id} disabled={commands.locked || historyBusy}
+      load={(offset, newest, total) => void loadHistory(selected, offset, newest, total)} />}
     {commands.recovery}
           </>}
           <div className="dialog-actions"><Dialog.Close asChild><Button variant="secondary" disabled={commands.locked}>Close</Button></Dialog.Close></div>

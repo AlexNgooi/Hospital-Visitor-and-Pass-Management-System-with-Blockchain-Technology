@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Plus, RefreshCw, Settings, X } from "lucide-react";
-import { Button } from "../../components/ui/primitives";
+import { Button, InputField } from "../../components/ui/primitives";
 import { ToastNotice } from "../../components/ui/toast";
 import { preserveToastInteraction } from "../../components/ui/dialog-feedback";
 import { apiClient } from "../../lib/api-client";
@@ -9,7 +9,6 @@ import { referencesSchema, savedSchema, type Reference } from "./contracts";
 import { useRemote, useSave } from "./hooks";
 import { LoadNotice } from "./data";
 import { AdminFilterDialog } from "./filter-dialog";
-import { ReferenceForm } from "./settings";
 
 /** The catalogue controls future registrations; disabling or renaming never rewrites captured visit destinations. */
 export function DestinationsPage() {
@@ -56,7 +55,7 @@ export function DestinationsPage() {
     }} onEscapeKeyDown={event => { if (save.busy) event.preventDefault(); }} onPointerDownOutside={event => { if (save.busy) event.preventDefault(); }}>
       <div className="admin-dialog-heading"><Dialog.Title>{editing === "new" ? "Add destination" : "Edit destination"}</Dialog.Title><Dialog.Close asChild><Button variant="ghost" disabled={save.busy} aria-label="Close destination form"><X size={20} aria-hidden="true" /></Button></Dialog.Close></div>
       <Dialog.Description>Changes are recorded automatically. Codes stay fixed. Inactive destinations remain in history and are excluded from new registrations.</Dialog.Description>
-      {editing && <ReferenceForm key={editing === "new" ? "new" : `${editing.id}:${editing.version}`} kind="destinations" reference={editing === "new" ? null : editing} busy={save.busy} onCancel={() => setEditing(null)} onSave={body => {
+      {editing && <DestinationForm key={editing === "new" ? "new" : `${editing.id}:${editing.version}`} reference={editing === "new" ? null : editing} busy={save.busy} onCancel={() => setEditing(null)} onSave={body => {
         const path = `/api/admin/destinations${editing === "new" ? "" : `/${editing.id}`}`;
         void save.run(() => apiClient.command(path, body, savedSchema, { method: editing === "new" ? "POST" : "PATCH", authRequired: true }).execute(), () => setEditing(null));
       }} />}
@@ -72,5 +71,27 @@ function DestinationFilters({ initial, apply, cancel }: { initial: { search: str
     <label className="admin-field">Type<select value={draft.kind} onChange={event => setDraft({ ...draft, kind: event.target.value })}><option value="ALL">All types</option><option value="WARD">Ward</option><option value="OTHER">Other destination</option></select></label>
     <label className="admin-field">Status<select value={draft.state} onChange={event => setDraft({ ...draft, state: event.target.value })}><option value="ALL">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select></label>
     <div className="dialog-actions"><Button variant="secondary" onClick={cancel}>Cancel</Button><Button type="submit">Apply filters</Button></div>
+  </form>;
+}
+
+/** Destination edits retain the original code and require explicit deactivation confirmation. */
+function DestinationForm({ reference, busy, onCancel, onSave }: { reference: Reference | null; busy: boolean; onCancel: () => void; onSave: (value: unknown) => void }) {
+  const [code, setCode] = useState(""), [name, setName] = useState(reference?.name ?? "");
+  const [destinationKind, setDestinationKind] = useState(reference?.kind ?? "OTHER");
+  const [active, setActive] = useState(reference?.active ?? true), [confirmed, setConfirmed] = useState(false);
+  const unchanged = reference !== null && name.trim() === reference.name && active === reference.active && destinationKind === reference.kind;
+  return <form className="admin-edit-form" onSubmit={(event) => {
+    event.preventDefault();
+    if (unchanged) return;
+    onSave(reference ? { version: reference.version, name, active, kind: destinationKind }
+      : { code, name, kind: destinationKind });
+  }}>
+    <h3>{reference ? `Edit ${reference.code}` : "New reference"}</h3>
+    {!reference && <InputField id="reference-code" label="Code" required maxLength={32} pattern="[A-Z][A-Z0-9_-]{0,63}" value={code} onChange={(event) => setCode(event.target.value)} />}
+    <InputField id="reference-name" label="Display name" required maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
+    {reference && <label className="admin-check"><input type="checkbox" checked={active} onChange={(event) => { setActive(event.target.checked); setConfirmed(false); }} />Active reference</label>}
+    <label className="admin-field">Destination type<select value={destinationKind} onChange={event => setDestinationKind(event.target.value as "WARD" | "OTHER")}><option value="WARD">Ward</option><option value="OTHER">Other destination</option></select></label>
+    {reference?.active && !active && <label className="admin-check"><input type="checkbox" required checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />Confirm deactivation for future operations.</label>}
+    <div className="admin-actions"><Button variant="secondary" disabled={busy} onClick={onCancel}>Cancel</Button><Button type="submit" busy={busy} disabled={Boolean(unchanged)}>Save reference</Button></div>
   </form>;
 }

@@ -20,6 +20,15 @@ interface Draft {
 }
 interface Pending { readonly command: Command<Receipt>; readonly original: Draft }
 const common = new Set<FieldName>(["fullName", "identificationType", "identificationNumber", "phone"]);
+/** Mirror the server's Malaysian mobile prefixes without changing the original submission. */
+function phoneForReview(value: string): string {
+  const compact = value.replace(/[\p{Zs}-]/gu, "");
+  if (/^01[0-9]{8,9}$/.test(compact)) return "+60" + compact.slice(1);
+  if (/^1[0-9]{8,9}$/.test(compact)) return "+60" + compact;
+  if (/^601[0-9]{8,9}$/.test(compact)) return "+" + compact;
+  return compact;
+}
+
 const contextKey = (entry: EntryGrant) => entry.formContext.grantReference + ":" + entry.formContext.bindingVersion;
 const stepTitles = ["Maklumat pelawat", "Butiran lawatan", "Semak pendaftaran"];
 const compactStepLabels = ["Pelawat", "Lawatan", "Semak"];
@@ -174,10 +183,12 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
         && (field.rule !== "MRN" || /^[A-Za-z0-9][A-Za-z0-9-]{0,24}$/.test(normalized))
         && (field.rule !== "IDENTIFICATION" || ((values.identificationType ?? "IC") === "IC"
           ? /^(?:[0-9]{12}|[0-9]{6}-[0-9]{2}-[0-9]{4})$/.test(normalized) : /^[A-Za-z0-9][A-Za-z0-9-]{4,29}$/.test(normalized)))
-        && (field.rule !== "PHONE" || /^\+[0-9]{8,15}$/.test(normalized))
+        && (field.rule !== "PHONE" || /^\+[0-9]{8,15}$/.test(phoneForReview(normalized)))
         && (field.rule !== "ENUM" || field.options.some(option => option.value === normalized))
         && (field.kind !== "DESTINATION" || selectableDestinations.some(option => option.code === normalized));
-      if (!valid) next[field.name] = "Semak maklumat ini.";
+      if (!valid) next[field.name] = field.rule === "PHONE"
+        ? "Masukkan nombor telefon seperti 0123456789 atau +60123456789."
+        : "Semak maklumat ini.";
     }
     return next;
   };
@@ -271,7 +282,7 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
         }
 
         const hint = field.rule === "DEMO_MRN" ? "Contoh sintetik: DEMO-MRN-4821"
-          : field.rule === "PHONE" ? "Contoh sintetik: +999123456789" : field.hint;
+          : field.hint;
         // IC accepts digits without separators. Keep the full keyboard for MRN and driving licences.
         const isIc = field.rule === "IDENTIFICATION" && (values.identificationType ?? "IC") === "IC";
         return <RegistrationField key={field.name} id={id} label={field.label}
@@ -304,7 +315,8 @@ function RegistrationForm({ entry, port, initial, onDraft, onSubmit }: {
       {definitions.map(field => <div key={field.name}>
       <dt>{field.name === "relationship" ? "Hubungan"
         : field.name.endsWith("Purpose") ? "Tujuan" : field.label}</dt>
-      <dd>{field.name === "identificationType" ? values.identificationType ?? "IC" : field.kind === "DESTINATIONS"
+      <dd>{field.rule === "PHONE" ? phoneForReview(values[field.name] ?? "")
+        : field.name === "identificationType" ? values.identificationType ?? "IC" : field.kind === "DESTINATIONS"
         ? (values[field.name] ?? "").split(",").map(code => schema.destinations.find(item => item.code === code)?.label).join(", ")
         : field.kind === "DESTINATION" ? field.name === "wardCode" && feedback?.patient ? feedback.patient.wardLabel
         : schema.destinations.find(destination => destination.code === values[field.name])?.label : values[field.name]}</dd></div>)}</dl></div>

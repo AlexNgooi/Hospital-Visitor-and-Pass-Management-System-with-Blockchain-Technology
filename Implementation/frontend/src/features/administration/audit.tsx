@@ -41,16 +41,19 @@ function todayMyt() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/
 
 /** Filters stay in an explicit modal; both independent historical feeds retain their existing scope and identities. */
 export function AuditPage() {
-  const [query, setQuery] = useState(() => { const today = todayMyt(); return new URLSearchParams({ from: today, to: today }).toString(); });
+  const [query, setQuery] = useState(() => { const cardId = new URLSearchParams(window.location.search).get("cardId");
+    if (cardId) return new URLSearchParams({ cardId }).toString();
+    const today = todayMyt(); return new URLSearchParams({ from: today, to: today }).toString(); });
   const users = useRemote("/api/admin/users", usersSchema);
   const applied = new URLSearchParams(query), actor = applied.get("actorId"), action = applied.get("action"), module = applied.get("module");
   return <div className="admin-page admin-task-page admin-system-audit"><header className="admin-heading"><div><h1>System audit</h1><p>Review staff actions and recorded system changes.</p></div><div className="admin-actions">
-    <AdminFilterDialog title="Filter system audit" description="Choose MYT dates, staff, event action and module. The action filter applies only to business events." disabled={users.busy}>
+    {applied.has("cardId") && <Button variant="secondary" onClick={() => setQuery(new URLSearchParams({ from: todayMyt(), to: todayMyt() }).toString())}>All passes</Button>}
+    {!applied.has("cardId") && <AdminFilterDialog title="Filter system audit" description="Choose MYT dates, staff, event action and module. The action filter applies only to business events." disabled={users.busy}>
       {close => <AuditFilters query={query} users={users.data ?? []} disabled={users.busy || Boolean(users.error)} onCancel={close} onApply={next => { setQuery(next); close(); }} />}
-    </AdminFilterDialog>
+    </AdminFilterDialog>}
   </div></header>
-    <div className="admin-local-notice"><ShieldCheck size={18} aria-hidden="true" /><strong>Who did what, and which record changed</strong><span>Open details for changes and related records. Selected events also have a separate Testnet proof.</span></div>
-    <p className="admin-applied-summary">{applied.get("from")} — {applied.get("to")} · MYT · {actor ? users.data?.find(user => user.id === actor)?.fullName ?? `Staff ID ${actor}` : "All staff / system"} · {action ? actions[action] ?? action : "All actions"} · {module ? modules[module] : "All modules"}</p>
+    <div className="admin-local-notice"><ShieldCheck size={18} aria-hidden="true" /><strong>Who did what, and which record changed</strong><span>Open details for changes and related records. Audit records are stored locally.</span></div>
+    <p className="admin-applied-summary">{applied.has("cardId") ? "Selected pass · All dates" : `${applied.get("from")} — ${applied.get("to")} · MYT`} · {actor ? users.data?.find(user => user.id === actor)?.fullName ?? `Staff ID ${actor}` : "All staff / system"} · {action ? actions[action] ?? action : "All actions"} · {module ? modules[module] : "All modules"}</p>
     <LoadNotice busy={users.busy} error={users.error} reload={users.reload} /><AuditResults key={query} query={query} users={users.data ?? []} />
   </div>;
 }
@@ -129,7 +132,7 @@ function AuditResults({ query, users }: { query: string; users: { id: string; fu
             <Dialog.Title ref={modalTitle} tabIndex={-1}>{event ? "Event details" : "Change details"}</Dialog.Title>
             <Dialog.Close asChild><Button className="lc-icon-button" variant="ghost" aria-label="Close audit details"><X size={20} aria-hidden="true" /></Button></Dialog.Close>
           </div>
-          <Dialog.Description>{event ? "View the event, related records and any available proof." : "Compare the previous and saved values for this configuration change."}</Dialog.Description>
+          <Dialog.Description>{event ? "View the event, related records." : "Compare the previous and saved values for this configuration change."}</Dialog.Description>
           <div className="admin-audit-detail">
             {event && <AuditEventDetails event={event} title={activityLabel(event, actions[event.action] ?? event.action)} users={users} details={details} />}
             {change && <>

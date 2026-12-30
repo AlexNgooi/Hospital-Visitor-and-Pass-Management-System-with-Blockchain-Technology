@@ -1,5 +1,7 @@
 # Sui Testnet：本机实现与启用边界
 
+当前分支的 Pass token 与本地审计方案见[运行指南](../Implementation/docs/runbooks/MANUAL_PASS_TOKENS.md)。以下为 V13 历史说明。
+
 更新：2026-11-30。本分支已实现 Blockchain 源码，默认仍 disabled。没有执行 V13、运行应用/数据库/worker、配置项目签名钱包、发布 Move 或提交项目交易。当前交付状态与检查范围见 [10](10_BASELINE_REVIEW.md)，完整启用/恢复/手测见 [MANUAL_BLOCKCHAIN](../Implementation/docs/runbooks/MANUAL_BLOCKCHAIN.md)。
 
 ## 已确认范围与当前实现
@@ -8,7 +10,7 @@
 - Pass transaction 使用同一 audit eventId，关联 pass/assignment/registration、发放/实际归还时间、期限、状态与独立 issuedBy/returnedBy；两个视图不重复提交。Counter staff 是账号角色，不重建 counter。LOST 关闭不是实际归还。
 - 私有数据库保存固定 canonical snapshot、32-byte nonce 和随机 actor mapping。密码及 hash、姓名、IC、MRN、电话、患者/登记原文不进入快照或链；链只有随机 event/actor 标识和 commitment/schema。配置绑定 full genesis/package/registry，核验还检查实际 registry 类型、publisher 和 receipt。
 - LocalAuditPort 与业务同事务写 V13 durable outbox；disabled 不写 queue/mapping；旧事件不补发。worker 使用 45-second lease/fencing，释放数据库锁后才签名/查询/提交。签名 bytes/signature/digest 在提交前持久保存；UNKNOWN 先对账，只有显式恢复命令可重播原签名原 digest，不重签。
-- ADMIN 的 proof read/verify/retry 已接入 System audit，显示实际状态、错误、deployment、checkpoint 和发还经办职员；配置完成不等于链成功。新接口由 [Blockchain OpenAPI](../Implementation/docs/api/blockchain.openapi.json) 描述，既有基础生成镜像不改写。
+- ADMIN 的 proof read/verify/retry 已接入 System audit，显示实际状态、错误、deployment、checkpoint 和发还经办职员；配置完成不等于链成功。新接口由 [实体 Pass 活动](../Implementation/docs/runbooks/MANUAL_PASS_TOKENS.md) 描述，既有基础生成镜像不改写。
 - 本机 Node/官方 SDK/CLI 访问远程 Testnet，不自建 fullnode/validator、不引入容器、Mainnet或真实币。Testnet 可清空，数据库/匹配证据备份不可替代；证明不能独立证明实体交付。
 
 ## 工具与钱包

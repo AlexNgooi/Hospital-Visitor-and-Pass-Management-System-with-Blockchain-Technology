@@ -1,5 +1,7 @@
 # HSAAS 当前规划
 
+2026-12-30 main 同步范围包括独立实体 Pass token、完整历史、仅本地 System Audit、Pass settings 精简、职员卡号展示和马来西亚电话号码输入。当前本机状态见 [10](10_BASELINE_REVIEW.md)，部署与手测见 [Pass token 指南](../Implementation/docs/runbooks/MANUAL_PASS_TOKENS.md)。
+
 2026-12-09 main 同步范围：用户明确要求本机与 GitHub main 同步，来源 `codex/pass-details-cleanup` 至 `072559b`，同时包含 Recent events 摘要/Open Audit 与隐藏 Enrollment method、Data source。实际应用继续使用已启动的 worktree 和原 runtime-root，不因 Git 发布重启或迁移。下文未 merge/push 表述保留原交付阶段含义，准确运行及未验收范围见 [10](10_BASELINE_REVIEW.md)。
 
 2026-12-09 `codex/pass-details-cleanup` 已启动：Pass details 隐藏 Enrollment method、Data source，仅保留业务信息，数据库及 API 不变；Recent events 保留。必要检查、完整备份与无迁移启动就绪已核对，未 merge main/push。准确状态见 [10](10_BASELINE_REVIEW.md)。

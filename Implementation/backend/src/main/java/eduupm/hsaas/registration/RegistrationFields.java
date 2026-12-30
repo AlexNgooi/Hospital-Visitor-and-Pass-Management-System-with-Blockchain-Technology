@@ -33,7 +33,7 @@ public final class RegistrationFields {
                 field("identificationType", "Jenis pengenalan", "SELECT", 5, "ENUM", "", category.equals("EXECUTIVE")
                         ? List.of(new Option("IC", "IC"), new Option("LESEN", "Lesen")) : List.of(new Option("IC", "IC"))),
                 field("identificationNumber", category.equals("EXECUTIVE") ? "No. IC / Lesen" : "No. IC", "TEXT", 30, "IDENTIFICATION", "IC: 12 digit. Lesen: 5–30 huruf/nombor/tanda sempang.", List.of()),
-                field("phone", "No. telefon", "PHONE", 16, "PHONE", "Gunakan nombor sintetik sahaja.", List.of())));
+                field("phone", "No. telefon", "PHONE", 24, "PHONE", "Contoh sintetik: 012-345 6789 atau +60123456789.", List.of())));
         if (category.equals("PENJAGA")) {
             result.add(field("currentAddress", "Alamat terkini", "TEXT", 500, "TEXT", "Gunakan alamat rekaan.", List.of()));
             result.add(field("mrn", "MRN", "TEXT", 25, "MRN", "Masukkan MRN pesakit (1–25 huruf, nombor atau tanda sempang).", List.of()));
@@ -136,7 +136,9 @@ public final class RegistrationFields {
                 }
                 result.put(field.name(), List.copyOf(codes)); continue;
             }
-            String value = normalized(RegistrationPayload.text(node, "formData." + field.name(), 8192), field.maxLength(), "formData." + field.name());
+            String raw = RegistrationPayload.text(node, "formData." + field.name(), 8192);
+            String trimmed = normalized(raw, field.maxLength(), "formData." + field.name());
+            String value = field.rule().equals("PHONE") ? normalizePhone(trimmed) : trimmed;
             boolean valid = switch (field.rule()) {
                 case "ENUM" -> field.options().stream().anyMatch(option -> option.value().equals(value));
                 case "PHONE" -> value.matches("\\+[0-9]{8,15}");
@@ -154,6 +156,15 @@ public final class RegistrationFields {
         if (!identityValid) throw invalid("formData.identificationNumber");
         if (type.equals("IC")) result.put("identificationNumber", number.replace("-", ""));
         return result;
+    }
+
+    /** Only infer Malaysia for unprefixed mobile numbers. Keep explicit international numbers intact. */
+    static String normalizePhone(String value) {
+        String compact = value.replaceAll("[\\p{Zs}-]", "");
+        if (compact.matches("01[0-9]{8,9}")) return "+60" + compact.substring(1);
+        if (compact.matches("1[0-9]{8,9}")) return "+60" + compact;
+        if (compact.matches("601[0-9]{8,9}")) return "+" + compact;
+        return compact;
     }
 
     /** Persisted normalization is explicit in this schema; the request HMAC uses original parsed values instead. */

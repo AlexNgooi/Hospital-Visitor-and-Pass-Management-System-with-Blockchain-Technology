@@ -4,49 +4,57 @@ import { bcs } from '@mysten/sui/bcs';
 import { Transaction } from '@mysten/sui/transactions';
 import { normalizeSuiAddress } from '@mysten/sui/utils';
 import type { Configuration } from './config.js';
-import { uuidBytes, type Job } from './evidence.js';
+import { activity, uuidBytes, type Job } from './evidence.js';
 
-const Receipt = bcs.struct('Receipt', { event_id: bcs.vector(bcs.u8()), commitment: bcs.vector(bcs.u8()), actor: bcs.vector(bcs.u8()), schema: bcs.u64() });
-/** The only remote endpoint is official Testnet; the live genesis, registry type and publisher are checked per job. */
+const Activity = bcs.struct('Activity', {
+  event_key: bcs.vector(bcs.u8()), kind: bcs.u8(), occurred_ms: bcs.u64(), origin: bcs.u8(),
+  commitment: bcs.vector(bcs.u8()), legacy_reference: bcs.vector(bcs.u8()),
+});
+
 export class Chain {
   readonly client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443',
     fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) }) });
   constructor(private readonly config: Configuration) {}
   get address(): string { return this.config.signer.toSuiAddress(); }
-  async binding(job: Job): Promise<void> {
-    if (job.chain_identifier !== this.config.chain || job.package_id !== this.config.packageId || job.registry_id !== this.config.registryId)
-      throw new Error('BINDING_MISMATCH');
+  async binding() {
     this.client.cache.clear();
-    const actual = await this.client.getChainIdentifier({ signal: AbortSignal.timeout(10000) });
-    if (actual.chainIdentifier !== job.chain_identifier) throw new Error('BINDING_MISMATCH');
-    const { object } = await this.client.getObject({ objectId: job.registry_id, include: { json: true }, signal: AbortSignal.timeout(10000) });
-    if (object.type !== `${job.package_id}::audit::Registry` || !object.json || String(object.json.schema) !== '1'
-        || !/^0x[0-9a-fA-F]{64}$/.test(String(object.json.publisher))
-        || normalizeSuiAddress(String(object.json.publisher)) !== this.config.signer.toSuiAddress()) throw new Error('BINDING_MISMATCH');
+    const actual = await this.client.getChainIdentifier();
+    const { object } = await this.client.getObject({ objectId: this.config.registryId, include: { json: true } });
+    if (actual.chainIdentifier !== this.config.chain || object.type !== `${this.config.packageId}::audit::PassIndex`
+        || normalizeSuiAddress(String(object.json?.publisher)) !== this.address) throw new Error('BINDING_MISMATCH');
   }
-  /** Missing objects are distinguished from transport failures; RPC errors never mean absence. */
-  async receipt(job: Job): Promise<{ digest: string; checkpoint: string | null } | undefined> {
-    let field;
+
+  private async field(parentId: string, type: string, bytes: Uint8Array) {
     try {
-      field = (await this.client.getDynamicField({ parentId: job.registry_id,
-        name: { type: 'vector<u8>', bcs: bcs.vector(bcs.u8()).serialize(uuidBytes(job.event_id)).toBytes() },
-        signal: AbortSignal.timeout(10000) })).dynamicField;
+      return (await this.client.getDynamicField({ parentId, name: { type, bcs: bytes } })).dynamicField;
     } catch (error) {
       if (error instanceof ObjectError && error.reason === 'notFound') return undefined;
       throw error;
     }
-    if (field.value.type !== `${job.package_id}::audit::Receipt`) throw new Error('CHAIN_MISMATCH');
-    let actual;
-    try { actual = Receipt.parse(field.value.bcs); }
-    catch { throw new Error('CHAIN_MISMATCH'); }
-    if (Buffer.from(actual.event_id).toString('hex') !== Buffer.from(uuidBytes(job.event_id)).toString('hex')
-        || Buffer.from(actual.commitment).toString('hex') !== job.payload_hash
-        || Buffer.from(actual.actor).toString('hex') !== Buffer.from(uuidBytes(job.actor_token)).toString('hex')
-        || actual.schema !== '1' || !field.previousTransaction) throw new Error('CHAIN_MISMATCH');
-    const transaction = await this.transaction(field.previousTransaction);
-    if (!transaction?.status.success) throw new Error('CHAIN_MISMATCH');
-    return { digest: transaction.digest, checkpoint: transaction.checkpoint };
   }
+
+  /** A missing transaction lookup is distinct from an absent or conflicting activity. */
+  async receipt(job: Job) {
+    if (job.chain_id !== this.config.chain || job.package_id !== this.config.packageId ||
+        job.index_id !== this.config.registryId) throw new Error('BINDING_MISMATCH');
+    const entry = await this.field(job.index_id, 'vector<u8>', bcs.vector(bcs.u8()).serialize(uuidBytes(job.pass_key)).toBytes());
+    if (!entry) {
+      if (job.sequence_no || job.token_id) throw new Error('CHAIN_MISMATCH');
+      return undefined;
+    }
+    const token = normalizeSuiAddress(Buffer.from(entry.value.bcs).toString('hex'));
+    if (entry.value.bcs.length !== 32 || (job.token_id && token !== job.token_id)) throw new Error('CHAIN_MISMATCH');
+    const field = await this.field(token, 'u64', bcs.u64().serialize(job.sequence_no).toBytes());
+    if (!field) {
+      if (!job.sequence_no) throw new Error('CHAIN_MISMATCH');
+      return undefined;
+    }
+    if (field.value.type !== `${job.package_id}::audit::Activity` ||
+        !Buffer.from(Activity.serialize(activity(job)).toBytes()).equals(Buffer.from(field.value.bcs)) ||
+        !field.previousTransaction || job.digest && job.digest !== field.previousTransaction) throw new Error('CHAIN_MISMATCH');
+    return { token, digest: field.previousTransaction };
+  }
+
   async transaction(digest: string) {
     try {
       const result = await this.client.getTransaction({ digest, signal: AbortSignal.timeout(10000) });
@@ -56,37 +64,44 @@ export class Chain {
       throw error;
     }
   }
-  /** Building and signing happen without database locks; caller persists these exact bytes before executing them. */
   async sign(job: Job) {
-    const { balance } = await this.client.getBalance({ owner: this.address, signal: AbortSignal.timeout(10000) });
+    const { balance } = await this.client.getBalance({ owner: this.address });
     if (BigInt(balance.balance) < BigInt(this.config.gas)) throw new Error('LOW_TESTNET_GAS');
     const tx = new Transaction();
-    tx.setSender(this.config.signer.toSuiAddress()); tx.setGasBudget(this.config.gas);
-    tx.moveCall({ target: `${job.package_id}::audit::commit`, arguments: [tx.object(job.registry_id),
-      tx.pure.vector('u8', uuidBytes(job.event_id)), tx.pure.vector('u8', Buffer.from(job.payload_hash, 'hex')),
-      tx.pure.vector('u8', uuidBytes(job.actor_token))] });
+    tx.setSender(this.address);
+    tx.setGasBudget(this.config.gas);
+    // Faucet funds can reside in the address balance without a spendable coin object.
+    if (BigInt(balance.coinBalance) < BigInt(this.config.gas) &&
+        BigInt(balance.addressBalance) >= BigInt(this.config.gas)) {
+      const { systemState } = await this.client.getCurrentSystemState();
+      const { referenceGasPrice } = await this.client.getReferenceGasPrice();
+      tx.setGasPrice(referenceGasPrice);
+      tx.setGasPayment([]);
+      tx.setExpiration({ ValidDuring: {
+        minEpoch: String(systemState.epoch), maxEpoch: String(BigInt(systemState.epoch) + 1n),
+        minTimestamp: null, maxTimestamp: null, chain: this.config.chain,
+        nonce: crypto.getRandomValues(new Uint32Array(1))[0]!,
+      } });
+    }
+    const record = activity(job);
+    const creating = job.sequence_no === 0;
+    if (!creating && !job.token_id) throw new Error('LOCAL_MISMATCH');
+    const target = creating ? job.index_id : job.token_id!;
+    const { object } = await this.client.getObject({ objectId: target });
+    if (object.owner.$kind !== 'Shared') throw new Error('CHAIN_MISMATCH');
+    const shared = tx.sharedObjectRef({ objectId: target, initialSharedVersion: object.owner.Shared.initialSharedVersion, mutable: true });
+    tx.moveCall({
+      target: `${job.package_id}::audit::${creating ? 'create_pass' : 'append_activity'}`,
+      arguments: [shared, tx.pure.vector('u8', uuidBytes(job.pass_key)),
+        ...(creating ? [] : [tx.pure.u64(job.sequence_no)]), tx.pure.vector('u8', record.event_key),
+        tx.pure.u8(record.kind), tx.pure.u64(record.occurred_ms), tx.pure.u8(record.origin),
+        tx.pure.vector('u8', record.commitment), tx.pure.vector('u8', record.legacy_reference)],
+    });
     const bytes = await tx.build({ client: this.client });
     const { signature } = await this.config.signer.signTransaction(bytes);
     return { bytes: Buffer.from(bytes).toString('base64'), signature, digest: await tx.getDigest() };
   }
-  /** Replays must contain exactly the expected commitment call, without unrelated transfers, calls or oversized gas. */
-  async validateSigned(job: Job): Promise<void> {
-    try { await this.validateSignedContents(job); }
-    catch { throw new Error('LOCAL_MISMATCH'); }
-  }
-  private async validateSignedContents(job: Job): Promise<void> {
-    if (!job.signed_bytes || !job.signed_signature || !job.submitted_digest) throw new Error('LOCAL_MISMATCH');
-    const tx = Transaction.from(job.signed_bytes), data = tx.getData(), call = data.commands[0]?.MoveCall;
-    if (data.sender !== this.address || data.commands.length !== 1 || !call || data.inputs.length !== 4
-        || call.package !== job.package_id || call.module !== 'audit' || call.function !== 'commit' || call.typeArguments.length
-        || call.arguments.length !== 4 || call.arguments.some((arg, index) => arg.$kind !== 'Input' || arg.Input !== index)
-        || data.inputs[0]?.Object?.SharedObject?.objectId !== job.registry_id
-        || !data.inputs[0]?.Object?.SharedObject?.mutable
-        || data.gasData.owner !== this.address || !data.gasData.budget || BigInt(data.gasData.budget) > BigInt(this.config.gas)
-        || await tx.getDigest() !== job.submitted_digest) throw new Error('LOCAL_MISMATCH');
-    const expected = [uuidBytes(job.event_id), Buffer.from(job.payload_hash, 'hex'), uuidBytes(job.actor_token)];
-    if (expected.some((value, index) => data.inputs[index + 1]?.Pure?.bytes !== bcs.vector(bcs.u8()).serialize(value).toBase64())) throw new Error('LOCAL_MISMATCH');
-  }
+
   async execute(bytes: string, signature: string) {
     return this.client.executeTransaction({ transaction: Buffer.from(bytes, 'base64'), signatures: [signature], signal: AbortSignal.timeout(10000) });
   }

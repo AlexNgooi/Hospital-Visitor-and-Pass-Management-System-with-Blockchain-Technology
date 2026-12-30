@@ -249,6 +249,7 @@ final class ManualLifecycle {
                 store.auditSnapshot(card,assignment,new LocalAuditPort.Snapshot(previous,state,oldVersion,version,"SYNTHETIC_MANUAL")),assignment);
         store.jdbc.update("INSERT INTO lifecycle_events(id,assignment_id,card_id,registration_id,event_type,actor_id,occurred_at,reason_code,commitment_event_id) VALUES(?,?,?,?,?,?,?,?,?)",
                 uuid(),assignment,card,registration,type,actor,DatabaseTime.sql(now),reason,commitment);
+        store.queueActivity(card,commitment,type,now);
     }
     record ReturnDefault(String key,Integer hours,long version) { }
     private record Plan(String target,String registration,List<String> cards,List<String> assignments) { }

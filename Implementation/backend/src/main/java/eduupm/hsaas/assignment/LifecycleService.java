@@ -310,6 +310,7 @@ public final class LifecycleService {
                 (assignment!=null && store.assignment(assignment,false).origin().equals("MANUAL")) || store.card(card,false).origin().equals("SYNTHETIC")?"SYNTHETIC_MANUAL":"SIMULATED")),assignment);
         store.jdbc.update("INSERT INTO lifecycle_events(id,assignment_id,card_id,registration_id,event_type,actor_id,occurred_at,reason_code,commitment_event_id) VALUES(?,?,?,?,?,?,?,?,?)",
                 uuid(),assignment,card,registration,type,actor,DatabaseTime.sql(now),reason,event);
+        store.queueActivity(card,event,type,now);
     }
     /** One assignment per transaction bounds lock duration; failures retry on a later monitor tick without external work. */
     public void markOverdueBatch() {
@@ -422,6 +423,15 @@ public final class LifecycleService {
         return tx.execute(status->{security.lock(context,false); var current=store.assignment(a.id(),false);
             if(!current.environment().equals(properties.environment())) throw CardRules.unavailable(); var card=store.card(a.cardId(),false);
             return view(current,card.code(),card.status(),clock.instant()); });
+    }
+    PassActivities.Page activities(LifecycleSecurity.Context context,String id,int offset,Integer total,boolean newest) {
+        security.preflight(context,true);
+        return tx.execute(status->{
+            security.lock(context,true);
+            String card=LifecycleInput.uuid(id);
+            if(!store.card(card,false).environment().equals(properties.environment())) throw CardRules.unavailable();
+            return PassActivities.read(store.jdbc,card,offset,total,newest);
+        });
     }
     /** The Admin summary retains the same current authority and card environment guards as full history. */
     List<RecentEventView> recentEvents(LifecycleSecurity.Context context,String id) {

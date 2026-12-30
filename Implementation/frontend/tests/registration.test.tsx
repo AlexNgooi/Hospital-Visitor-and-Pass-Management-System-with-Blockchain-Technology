@@ -42,12 +42,12 @@ function setup(schemaFailure=false) {
   render(<RegistrationPage port={port} entryPort={qr} vault={vault}/>);
   return {port,qr,execute};
 }
-async function identity(category="PENJAGA") {
+async function identity(category="PENJAGA", phone="+999123456789") {
   await screen.findByLabelText("Nama penuh");
   fireEvent.change(screen.getByLabelText("Kategori pelawat"),{target:{value:category}});
   fireEvent.change(screen.getByLabelText("Nama penuh"),{target:{value:"Demo Visitor"}});
   fireEvent.change(screen.getByLabelText("Nombor dokumen"),{target:{value:"DEMO-VISITOR01"}});
-  fireEvent.change(screen.getByLabelText("Telefon"),{target:{value:"+999123456789"}});
+  fireEvent.change(screen.getByLabelText("Telefon"),{target:{value:phone}});
   fireEvent.click(screen.getByRole("button",{name:"Seterusnya"}));
   await screen.findByRole("heading",{name:"Butiran lawatan"});
 }
@@ -85,6 +85,16 @@ describe("synthetic registration form",()=>{
     await screen.findByLabelText("Nama penuh");
     expect(port.schema).toHaveBeenCalledTimes(2);
     expect(vi.mocked(port.schema).mock.calls.every(call=>call[0]===entry.formContext)).toBe(true);
+  });
+  it("previews the Malaysian prefix but submits the original phone input", async () => {
+    const {port} = setup();
+    await identity("VENDOR", "012-345 6789");
+    await visit("VENDOR");
+    fireEvent.click(screen.getByRole("button", {name:"Seterusnya"}));
+    await screen.findByText("+60123456789");
+    fireEvent.click(screen.getByLabelText("Saya telah membaca dan mengakui notis demo ini."));
+    fireEvent.click(screen.getByRole("button", {name:"Hantar pendaftaran"}));
+    expect(vi.mocked(port.submission).mock.calls[0][0].formData.phone).toBe("012-345 6789");
   });
   for(const category of ["PENJAGA","EXECUTIVE","VENDOR","CONTRACTOR"]) {
     it("submits the "+category+" whitelist and only displays a minimal reference",async()=>{

@@ -26,7 +26,7 @@
 .pass-status { display:inline-flex; align-items:center; gap:5px; font-weight:600; white-space:nowrap; }
 .pass-status svg { flex-shrink:0; }
 .pass-visitor-name { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:16em; }
-.pass-reference { font-family:ui-monospace,monospace; font-size:13px; white-space:nowrap; }
+.pass-code { font-weight:600; }
 .pass-table td.pass-empty { text-align:center; padding:32px 12px; color:var(--muted); }
 .pass-scroll-sentinel { height:1px; }
 .pass-read-status { text-align:center; font-size:13px; padding:10px; color:var(--muted); }

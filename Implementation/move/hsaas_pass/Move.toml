@@ -1,0 +1,6 @@
+[package]
+name = "hsaas_pass"
+edition = "2024"
+
+[addresses]
+hsaas_pass = "0x0"

@@ -21,7 +21,10 @@ public class AuditReadService {
     public AuditReadService(JdbcTemplate jdbc,TransactionTemplate tx,AdminAccess access,Clock clock,AuditContextService contexts,RegistrationReportingPort roots,FoundationProperties properties,LocalAuditPort audit){this.jdbc=jdbc;this.tx=new TransactionTemplate(tx.getTransactionManager());this.tx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);this.access=access;this.clock=clock;this.contexts=contexts;this.roots=roots;this.properties=properties;this.audit=audit;}
     /** Date, actor and action filters use parameters; duplicate or unknown fields fail closed. */
     public Page read(Proof proof,MultiValueMap<String,String> query){
-        if(query.entrySet().stream().anyMatch(e->!Set.of("from","to","actorId","action","page","module").contains(e.getKey())||e.getValue().size()!=1))throw AdminInputs.invalid();
+        if(query.entrySet().stream().anyMatch(e->!Set.of("from","to","actorId","action","page","module","cardId").contains(e.getKey())||e.getValue().size()!=1))throw AdminInputs.invalid();
+        String card=query.getFirst("cardId");
+        if(card!=null && (!card.matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}") ||
+                query.keySet().stream().anyMatch(k->!Set.of("page","cardId").contains(k)))) throw AdminInputs.invalid();
         var dates=new org.springframework.util.LinkedMultiValueMap<String,String>();for(String key:List.of("from","to"))if(query.containsKey(key))dates.add(key,query.getFirst(key));
         var range=ReportFilter.parse(dates,clock);Long actor=query.containsKey("actorId")?AdminInputs.id(query.getFirst("actorId")):null;
         String action=query.getFirst("action");if(action!=null&&Arrays.stream(LocalAuditPort.Action.values()).noneMatch(a->a.name().equals(action)))throw AdminInputs.invalid();
@@ -39,12 +42,19 @@ public class AuditReadService {
         int offset=page*100;
         return tx.execute(status->{access.require(proof);var args=new ArrayList<Object>(List.of(range.start(),range.end()));
             String scope=actor==null?"":" AND actor_id=?";if(actor!=null)args.add(actor);
-            var auditArgs=new ArrayList<>(args);String actionScope=action==null?"":" AND action=?";if(action!=null)auditArgs.add(action);auditArgs.add(offset);
-            var events=jdbc.query("SELECT event_id,action,target_ref,actor_id,safe_snapshot,occurred_at FROM audit_events WHERE occurred_at>=? AND occurred_at<?"+scope+eventModule+actionScope+" ORDER BY occurred_at DESC,event_id DESC LIMIT 101 OFFSET ?",(rs,n)->new Event(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:Long.toString(rs.getLong(4)),rs.getString(5),DatabaseTime.instant(rs.getObject(6,LocalDateTime.class)),null,null),auditArgs.toArray());
+            if(card!=null) {
+                args.set(0,LocalDateTime.of(1000,1,1,0,0));
+                args.set(1,LocalDateTime.of(9999,12,31,23,59,59));
+            }
+            var auditArgs=new ArrayList<>(args);
+            String cardScope=card==null?"":" AND target_ref=? AND EXISTS(SELECT 1 FROM cards WHERE id=? AND environment=?)";
+            if(card!=null) Collections.addAll(auditArgs,"CARD:"+card,card,properties.environment());
+            String actionScope=action==null?"":" AND action=?";if(action!=null)auditArgs.add(action);auditArgs.add(offset);
+            var events=jdbc.query("SELECT event_id,action,target_ref,actor_id,safe_snapshot,occurred_at FROM audit_events WHERE occurred_at>=? AND occurred_at<?"+scope+eventModule+cardScope+actionScope+" ORDER BY occurred_at DESC,event_id DESC LIMIT 101 OFFSET ?",(rs,n)->new Event(rs.getString(1),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:Long.toString(rs.getLong(4)),rs.getString(5),DatabaseTime.instant(rs.getObject(6,LocalDateTime.class)),null,null),auditArgs.toArray());
             events=withDestinationActions(events);
             // History uses the same MYT/actor filters; action filters apply to the event stream only and are labelled in the UI.
             args.add(offset);
-            var history=jdbc.query("SELECT id,entity_kind,entity_id,previous_version,version,previous_value,current_value,reason_code,actor_id,changed_at FROM administration_history WHERE changed_at>=? AND changed_at<?"+scope+historyModule+" ORDER BY changed_at DESC,id DESC LIMIT 101 OFFSET ?",(rs,n)->new Change(Long.toString(rs.getLong(1)),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:rs.getLong(4),rs.getLong(5),rs.getString(6),rs.getString(7),rs.getString(8),Long.toString(rs.getLong(9)),DatabaseTime.instant(rs.getObject(10,LocalDateTime.class)),null),args.toArray());
+            var history=jdbc.query("SELECT id,entity_kind,entity_id,previous_version,version,previous_value,current_value,reason_code,actor_id,changed_at FROM administration_history WHERE changed_at>=? AND changed_at<?"+scope+historyModule+(card==null?"":" AND 1=0")+" ORDER BY changed_at DESC,id DESC LIMIT 101 OFFSET ?",(rs,n)->new Change(Long.toString(rs.getLong(1)),rs.getString(2),rs.getString(3),rs.getObject(4)==null?null:rs.getLong(4),rs.getLong(5),rs.getString(6),rs.getString(7),rs.getString(8),Long.toString(rs.getLong(9)),DatabaseTime.instant(rs.getObject(10,LocalDateTime.class)),null),args.toArray());
             var requests=new ArrayList<AuditContextService.Request>();
             events.stream().limit(100).forEach(e->requests.add(new AuditContextService.Request(e.id(),e.target(),e.snapshot())));
             history.stream().limit(100).forEach(h->requests.add(new AuditContextService.Request("change:"+h.id(),h.kind()+":"+h.target(),null)));

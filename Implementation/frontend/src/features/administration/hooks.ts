@@ -17,7 +17,7 @@ export function useRemote<T>(path: string, schema: z.ZodType<T>, poll = 0, backg
     let alive = true, inFlight = false, unauthorized = false;
     const controller = new AbortController();
     async function load(background = false) {
-      // Proof status reads stay quiet and pause in hidden tabs; commands remain explicit and never poll.
+      // Background reads stay quiet and pause in hidden tabs; commands remain explicit and never poll.
       if (inFlight || unauthorized || background && backgroundPolling && document.hidden) return;
       inFlight = true;
       if (!background || !backgroundPolling) setBusy(true);

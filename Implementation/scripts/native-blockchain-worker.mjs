@@ -3,7 +3,7 @@ import { isAbsolute } from 'node:path';
 import { parseEnv } from 'node:util';
 
 const names = new Set(['BLOCKCHAIN_MODE', 'HSAAS_SUI_WORKER_ENABLED', 'SUI_CHAIN_IDENTIFIER', 'SUI_PACKAGE_ID',
-  'SUI_REGISTRY_ID', 'SUI_SIGNER_FILE', 'SUI_GAS_BUDGET_MIST', 'SUI_WORKER_DB_HOST', 'SUI_WORKER_DB_PORT',
+  'SUI_REGISTRY_ID', 'SUI_PASS_TOKENS', 'SUI_SIGNER_FILE', 'SUI_GAS_BUDGET_MIST', 'SUI_WORKER_DB_HOST', 'SUI_WORKER_DB_PORT',
   'SUI_WORKER_DB_NAME', 'SUI_WORKER_DB_USER', 'SUI_WORKER_DB_PASSWORD']);
 
 /** Explicit native opt-in reads one private file in place; secrets belong only to the worker child environment. */
@@ -27,6 +27,9 @@ export async function nativeBlockchainWorker(path, native, capture, explicitCapt
   // One source of public coordinates prevents a running worker from silently targeting another deployment.
   if (explicitCapture && (capture.mode !== 'testnet' || Object.entries(binding).some(([name, value]) => capture.environment[name] !== value)))
     throw new Error('Capture and worker deployment must match');
-  return { capture: { mode: 'testnet', environment: binding },
+  // The legacy registry cannot accept pass tokens. Existing worker files stay connected in local mode.
+  const active = values.SUI_PASS_TOKENS === 'true';
+  if (explicitCapture && !active) throw new Error('Pass token deployment must be enabled explicitly');
+  return { capture: active ? { mode: 'testnet', environment: binding } : { mode: 'disabled', environment: {} },
     environment: { ...values, HSAAS_SUI_WORKER_ENABLED: 'true' } };
 }

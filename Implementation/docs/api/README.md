@@ -49,7 +49,7 @@ The incremental admin OpenAPI now describes password/confirmPassword creation, o
 
 ## 2026-11-30 Blockchain increment
 
-[blockchain.openapi.json](blockchain.openapi.json) owns the V13 ADMIN proof read/verify/retry contract and configured capability values. Frontend uses feature-local runtime schemas; frozen foundation/generated contracts remain unchanged. Writes enqueue database work only; native worker owns remote Testnet I/O. [MANUAL_BLOCKCHAIN](../runbooks/MANUAL_BLOCKCHAIN.md) records encoding, reconciliation, disabled defaults and NOT_RUN runtime checks.
+[Pass activity history](../runbooks/MANUAL_PASS_TOKENS.md) describes the local ADMIN timeline and optional Testnet worker. System Audit stores local records only.
 
 ## 2026-12-06 readable audit increment
 

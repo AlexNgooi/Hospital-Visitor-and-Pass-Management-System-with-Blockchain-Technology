@@ -100,10 +100,11 @@ async function main() {
   const statements = [
     'SET SESSION innodb_lock_wait_timeout=10', 'SET TRANSACTION ISOLATION LEVEL SERIALIZABLE', 'START TRANSACTION',
     'CREATE TEMPORARY TABLE pass_name_guard (n INT NOT NULL CHECK (n=0))',
-    'CREATE TEMPORARY TABLE pass_name_plan (id CHAR(36) PRIMARY KEY,old_code VARBINARY(64),new_code VARBINARY(64) UNIQUE,temp_code VARBINARY(64) UNIQUE,category VARCHAR(16),state VARCHAR(16),old_version BIGINT,enrolled_at DATETIME(6),source VARCHAR(16))',
+    'CREATE TEMPORARY TABLE pass_name_plan (id CHAR(36) PRIMARY KEY,old_code VARBINARY(64),new_code VARBINARY(64) UNIQUE,temp_code VARBINARY(64) UNIQUE,category VARCHAR(16),state VARCHAR(16),old_version BIGINT,enrolled_at DATETIME(6),source VARCHAR(16),event_id CHAR(36))',
   ];
   if (plan.cards.length) statements.push(`INSERT INTO pass_name_plan VALUES ${plan.cards.map(card =>
-    `('${card.id}',0x${card.oldHex},${hex(card.newCode)},${hex(card.temporaryCode)},'${card.category}','${card.status}',${card.version},'${card.enrolledAt}','${card.source}')`).join(',')}`);
+    `('${card.id}',0x${card.oldHex},${hex(card.newCode)},${hex(card.temporaryCode)},'${card.category}','${card.status}',${card.version},'${card.enrolledAt}','${card.source}',UUID())`).join(',')}`);
+  const tokenSchema = (await sql("SELECT COUNT(*) FROM flyway_schema_history WHERE version='15' AND success=1")).stdout.trim() === '1';
   statements.push(
     // Full-range card locks also fence concurrent enrollment; no registration/assignment row is rewritten.
     'SELECT id FROM cards ORDER BY id FOR UPDATE',
@@ -115,9 +116,12 @@ async function main() {
     'UPDATE cards c JOIN pass_name_plan p ON p.id=c.id SET c.card_code=p.new_code,c.version=p.old_version+1 WHERE p.old_code<>p.new_code',
     `INSERT INTO pass_name_guard SELECT IF(ROW_COUNT()=${changed},0,1)`,
     // The maintenance actor is deliberately null, not an impersonated administrator. Audit contains no labels or PII.
-    "INSERT INTO audit_events(event_id,action,target_ref,actor_id,snapshot_version,safe_snapshot,occurred_at) SELECT UUID(),'CARD_RENAMED',CONCAT('CARD:',id),NULL,1,JSON_OBJECT('previousState',state,'state',state,'previousVersion',old_version,'version',old_version+1,'origin','LOCAL'),UTC_TIMESTAMP(6) FROM pass_name_plan WHERE old_code<>new_code",
+    'SET @pass_renamed_at=UTC_TIMESTAMP(6)',
+    "INSERT INTO audit_events(event_id,action,target_ref,actor_id,snapshot_version,safe_snapshot,occurred_at) SELECT event_id,'CARD_RENAMED',CONCAT('CARD:',id),NULL,1,JSON_OBJECT('previousState',state,'state',state,'previousVersion',old_version,'version',old_version+1,'origin','LOCAL'),@pass_renamed_at FROM pass_name_plan WHERE old_code<>new_code",
     `INSERT INTO pass_name_guard SELECT IF(ROW_COUNT()=${changed},0,1)`,
     'INSERT INTO pass_name_guard SELECT IF(NOT EXISTS(SELECT 1 FROM cards c JOIN pass_name_plan p ON p.id=c.id WHERE BINARY c.card_code<>p.new_code OR c.version<>p.old_version+IF(p.old_code<>p.new_code,1,0) OR c.status<>p.state),0,1)',
+    ...tokenSchema ? plan.cards.filter(card => card.oldHex !== Buffer.from(card.newCode, 'ascii').toString('hex').toUpperCase()).map(card =>
+      `CALL queue_pass_activity('${card.id}',(SELECT event_id FROM pass_name_plan WHERE id='${card.id}'),'CARD_RENAMED',@pass_renamed_at,'LIVE',NULL,'')`) : [],
     'COMMIT', `SELECT 'COMMITTED-${plan.id}'`,
   );
   stage = 'atomic rename (if interrupted, inspect the saved plan before retrying)';

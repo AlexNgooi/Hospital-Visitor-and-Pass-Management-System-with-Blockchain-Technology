@@ -13,7 +13,7 @@ import "./redesign.css";
 export const administrationFeatures: readonly FeatureSlot[] = [
   { path: "/admin/users", label: "Staff management", role: "ADMIN", icon: Users, element: <AccountPage /> },
   { path: "/admin/destinations", label: "Destination management", role: "ADMIN", icon: MapPin, element: <DestinationsPage /> },
-  { path: "/admin/settings", label: "Operational settings", role: "ADMIN", icon: Settings, element: <SettingsPage /> },
+  { path: "/admin/settings", label: "Pass settings", role: "ADMIN", icon: Settings, element: <SettingsPage /> },
   { path: "/admin/report-details", label: "Report details", role: "ADMIN", icon: FileBarChart, element: <ReportDetailsPage /> },
   // Retain bookmarked report links while presenting one canonical Overview task.
   { path: "/admin/reports", label: "Overview", role: "ADMIN", icon: FileBarChart, element: <Navigate to="/admin" replace /> },

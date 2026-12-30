@@ -28,16 +28,19 @@ export async function configuration() {
   const signer = Ed25519Keypair.fromSecretKey(key);
   const gas = Number(process.env.SUI_GAS_BUDGET_MIST ?? '10000000');
   if (!Number.isSafeInteger(gas) || gas < 1000000 || gas > 50000000) throw new Error('INVALID_GAS_BUDGET');
+  return { chain, packageId, registryId, signer, gas, database: databaseConfiguration() };
+}
+
+/** Local-only startup checks connectivity without opening a signing key. */
+export function databaseConfiguration() {
   const database = required('SUI_WORKER_DB_NAME');
   if (!/^hsaas_[a-zA-Z0-9_]+$/.test(database) || database.toLowerCase() === 'hsaas_db') throw new Error('DEDICATED_DATABASE_REQUIRED');
   const host = process.env.SUI_WORKER_DB_HOST ?? '127.0.0.1';
   if (!['127.0.0.1', 'localhost', '::1'].includes(host)) throw new Error('LOCAL_DATABASE_REQUIRED');
   const port = Number(process.env.SUI_WORKER_DB_PORT ?? '3306');
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('INVALID_DATABASE_PORT');
-  return { chain, packageId, registryId, signer, gas,
-    database: { host, port, database, user: required('SUI_WORKER_DB_USER'), password: required('SUI_WORKER_DB_PASSWORD'),
-      timezone: 'Z', dateStrings: true, supportBigNumbers: true, bigNumberStrings: true, connectionLimit: 2,
-      connectTimeout: 5000, enableKeepAlive: true },
-  };
+  return {host, port, database, user: required('SUI_WORKER_DB_USER'), password: required('SUI_WORKER_DB_PASSWORD'),
+    timezone: 'Z', dateStrings: true, supportBigNumbers: true, bigNumberStrings: true, connectionLimit: 2,
+    connectTimeout: 5000, enableKeepAlive: true };
 }
 export type Configuration = Awaited<ReturnType<typeof configuration>>;
